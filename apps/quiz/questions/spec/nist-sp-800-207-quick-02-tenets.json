@@ -1,0 +1,552 @@
+{
+  "format": "spec-understanding-quiz",
+  "version": 1,
+  "id": "nist-sp-800-207-quick-02-tenets",
+  "title": "NIST SP 800-207 ゼロトラスト サクッと 2/4: 7 つの基本原則と前提",
+  "status": "draft",
+  "effort": "quick",
+  "spec": {
+    "id": "pdf-0290d6ece2487428",
+    "status": "adopted",
+    "repository": "maronnjapan/readRFCInMobile",
+    "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+    "path": "apps/quiz/specs/nist-sp-800-207.txt"
+  },
+  "references": [
+    {
+      "id": "ideal-goal",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 182,
+      "endLine": 182,
+      "reason": "§2.1: 基本原則は理想的な目標であること",
+      "excerpt": "Many definitions and discussions of ZT stress the concept of removing wide-area perimeter defenses (e.g., enterprise firewalls) as a factor. However, most of these definitions continue to define themselves in relation to perimeters in some way (such as micro-segmentation or micro-perimeters; see Section 3.1) as part of the functional capabilities of a ZTA. The following is an attempt to define ZT and ZTA in terms of basic tenets that should be involved rather than what is excluded. These tenets are the ideal goal, though it must be acknowledged that not all tenets may be fully implemented in their purest form for a given strategy."
+    },
+    {
+      "id": "tenet-resources",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 186,
+      "endLine": 186,
+      "reason": "§2.1 基本原則 1: すべてのデータソースとコンピューティングサービスはリソース",
+      "excerpt": "1. All data sources and computing services are considered resources. A network may be composed of multiple classes of devices. A network may also have small footprint devices that send data to aggregators/storage, software as a service (SaaS), systems sending instructions to actuators, and other functions. Also, an enterprise may decide to classify personally owned devices as resources if they can access enterprise-owned resources."
+    },
+    {
+      "id": "tenet-communication",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 187,
+      "endLine": 187,
+      "reason": "§2.1 基本原則 2: ネットワークの場所にかかわらず通信を保護する",
+      "excerpt": "2. All communication is secured regardless of network location. Network location alone does not imply trust. Access requests from assets located on enterprise-owned network infrastructure (e.g., inside a legacy network perimeter) must meet the same security requirements as access requests and communication from any other nonenterprise-owned network. In other words, trust should not be automatically granted based on the device being on enterprise network infrastructure. All communication should be done in the most secure manner available, protect confidentiality and integrity, and provide source authentication."
+    },
+    {
+      "id": "tenet-per-session",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 188,
+      "endLine": 188,
+      "reason": "§2.1 基本原則 3: セッション単位のアクセスと、別のリソースへの自動付与の否定",
+      "excerpt": "3. Access to individual enterprise resources is granted on a per-session basis. Trust in the requester is evaluated before the access is granted. Access should also be granted with the least privileges needed to complete the task. This could mean only “sometime recently” for this particular transaction and may not occur directly before initiating a session or performing a transaction with a resource. However, authentication and authorization to one resource will not automatically grant access to a different resource."
+    },
+    {
+      "id": "tenet-dynamic-policy",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 189,
+      "endLine": 189,
+      "reason": "§2.1 基本原則 4: 動的ポリシー、ポリシーの意味、行動属性",
+      "excerpt": "4. Access to resources is determined by dynamic policy—including the observable state of client identity, application/service, and the requesting asset—and may include other behavioral and environmental attributes. An organization protects resources by defining what resources it has, who its members are (or ability to authenticate users from a federated community), and what access to resources those members need. For zero trust, client identity can include the user account (or service identity) and any associated attributes assigned by the enterprise to that account or artifacts to authenticate automated tasks. Requesting asset state can include device characteristics such as software versions installed, network location, time/date of request, previously observed behavior, and installed credentials. Behavioral attributes include, but not limited to, automated subject analytics, device analytics, and measured deviations from observed usage patterns. Policy is the set of access rules based on attributes that an organization assigns to a subject, data asset, or application. Environmental attributes may include such factors as requestor"
+    },
+    {
+      "id": "tenet-monitor-assets",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 193,
+      "endLine": 193,
+      "reason": "§2.1 基本原則 5: 資産の完全性とセキュリティ態勢の監視、CDM",
+      "excerpt": "5. The enterprise monitors and measures the integrity and security posture of all owned and associated assets. No asset is inherently trusted. The enterprise evaluates the security posture of the asset when evaluating a resource request. An enterprise implementing a ZTA should establish a continuous diagnostics and mitigation (CDM) or similar system to monitor the state of devices and applications and should apply patches/fixes as needed. Assets that are discovered to be subverted, have known vulnerabilities, and/or are not managed by the enterprise may be treated differently (including denial of all connections to enterprise resources) than devices owned by or associated with the enterprise that are deemed to be in their most secure state. This may also apply to associated devices (e.g., personally owned devices) that may be allowed to access some resources but not others. This, too, requires a robust monitoring and reporting system in place to provide actionable data about the current state of enterprise resources."
+    },
+    {
+      "id": "tenet-dynamic-auth",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 194,
+      "endLine": 194,
+      "reason": "§2.1 基本原則 6: 動的な認証と認可、MFA、再認証と再認可",
+      "excerpt": "6. All resource authentication and authorization are dynamic and strictly enforced before access is allowed. This is a constant cycle of obtaining access, scanning and assessing threats, adapting, and continually reevaluating trust in ongoing communication. An enterprise implementing a ZTA would be expected to have Identity, Credential, and Access Management (ICAM) and asset management systems in place. This includes the use of multifactor authentication (MFA) for access to some or all enterprise resources. Continual monitoring with possible reauthentication and reauthorization occurs throughout user transactions, as defined and enforced by policy (e.g., time-based, new resource requested, resource modification, anomalous subject activity detected) that strives to achieve a balance of security, availability, usability, and cost-efficiency."
+    },
+    {
+      "id": "tenet-collect",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 195,
+      "endLine": 195,
+      "reason": "§2.1 基本原則 7: 情報を可能な限り多く収集して利用する",
+      "excerpt": "7. The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture. An enterprise should collect data about asset security posture, network traffic and access requests, process that data, and use any insight gained to improve policy creation and enforcement. This data can also be used to provide context for access requests from subjects (see Section 3.3.1)."
+    },
+    {
+      "id": "tenet-scope",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 197,
+      "endLine": 197,
+      "reason": "§2.1: 基本原則が適用される範囲と、エンタープライズ外のユーザー",
+      "excerpt": "The above tenets attempt to be technology agnostic. For example, “user identification (ID)” could include several factors such as username/password, certificates, and onetime password. These tenets apply to work done within an organization or in collaboration with one or more partner organizations and not to anonymous public or consumer-facing business processes. An organization cannot impose internal policies on external actors (e.g., customers or general internet users) but may be able to implement some ZT-based policies on nonenterprise users who have a special relationship with the organization (e.g. registered customers, employee dependents, etc.)."
+    },
+    {
+      "id": "assume-no-trust-zone",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 203,
+      "endLine": 203,
+      "reason": "§2.2 前提 1: プライベートネットワーク全体を暗黙的信頼ゾーンとみなさない",
+      "excerpt": "1. The entire enterprise private network is not considered an implicit trust zone. Assets should always act as if an attacker is present on the enterprise network, and communication should be done in the most secure manner available (see tenet 2 above). This entails actions such as authenticating all connections and encrypting all traffic."
+    },
+    {
+      "id": "assume-byod",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 204,
+      "endLine": 204,
+      "reason": "§2.2 前提 2: エンタープライズが所有しないデバイスと BYOD",
+      "excerpt": "2. Devices on the network may not be owned or configurable by the enterprise. Visitors and/or contracted services may include nonenterprise-owned assets that need network access to perform their role. This includes bring-your-own-device (BYOD) policies that allow enterprise subjects to use nonenterprise-owned devices to access enterprise resources."
+    },
+    {
+      "id": "assume-posture",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 205,
+      "endLine": 205,
+      "reason": "§2.2 前提 3: PEP を介したセキュリティ態勢の評価と、その継続",
+      "excerpt": "3. No resource is inherently trusted. Every asset must have its security posture evaluated via a PEP before a request is granted to an enterprise-owned resource (similar to tenet 6 above for assets as well as subjects). This evaluation should be continual for as long as the session lasts. Enterprise-owned devices may have artifacts that enable authentication and provide a confidence level higher than the same request coming from nonenterprise-owned devices. Subject credentials alone are insufficient for device authentication to an enterprise resource."
+    },
+    {
+      "id": "assume-local-network",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 207,
+      "endLine": 207,
+      "reason": "§2.2 前提 5: ローカルのネットワーク接続を完全には信頼できない",
+      "excerpt": "5. Remote enterprise subjects and assets cannot fully trust their local network connection. Remote subjects should assume that the local (i.e., nonenterprise-owned) network is hostile. Assets should assume that all traffic is being monitored and potentially modified. All connection requests should be authenticated and authorized, and all communications should be done in the most secure manner possible (i.e., provide confidentiality, integrity protection, and source authentication). See the tenets of ZTA above."
+    },
+    {
+      "id": "assume-consistent",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 208,
+      "endLine": 208,
+      "reason": "§2.2 前提 6: 移動しても一貫したセキュリティポリシーと態勢",
+      "excerpt": "6. Assets and workflows moving between enterprise and nonenterprise infrastructure should have a consistent security policy and posture. Assets and workloads should retain their security posture when moving to or from enterprise-owned infrastructure. This includes devices that move from enterprise networks to nonenterprise networks (i.e. remote users). This also includes workloads migrating from on-premises data centers to nonenterprise cloud instances."
+    }
+  ],
+  "questions": [
+    {
+      "id": "tenets-ideal-goal",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "基本原則は理想的な目標であり、すべてが最も純粋な形で完全に実装されるとは限らない。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "ideal-goal"
+      ]
+    },
+    {
+      "id": "all-are-resources",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "基本原則では、すべてのデータソースとコンピューティングサービスを、リソースとみなす。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-resources"
+      ]
+    },
+    {
+      "id": "same-requirements-inside",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "エンタープライズのネットワーク内からのアクセスリクエストには、外部からのものより緩いセキュリティ要件を適用する。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-communication"
+      ]
+    },
+    {
+      "id": "per-session-access",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "個々のエンタープライズリソースへのアクセスは、どの単位で付与されますか？",
+      "options": [
+        "ネットワークセグメント単位",
+        "セッション単位",
+        "ユーザーアカウント単位"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-per-session"
+      ]
+    },
+    {
+      "id": "no-auto-access-other-resource",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "あるリソースへの認証と認可が済めば、別のリソースへのアクセスも自動的に付与される。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-per-session"
+      ]
+    },
+    {
+      "id": "dynamic-policy",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "リソースへのアクセスは、何によって決定されますか？",
+      "options": [
+        "静的なポリシー",
+        "動的ポリシー",
+        "資産の所有形態"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-dynamic-policy"
+      ]
+    },
+    {
+      "id": "policy-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "基本原則の説明で、この用語が表すものはどれですか？",
+      "options": [
+        "属性に基づくアクセスルールの集合",
+        "観測された利用パターンの記録",
+        "発行済みのクレデンシャルの一覧"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-dynamic-policy"
+      ],
+      "term": "policy（ポリシー）"
+    },
+    {
+      "id": "behavioral-attributes-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語の例として挙げられているものはどれですか？",
+      "options": [
+        "観測された利用パターンからの逸脱の測定結果",
+        "ユーザーアカウントに割り当てられた関連属性",
+        "デバイスにインストールされているクレデンシャル"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-dynamic-policy"
+      ],
+      "term": "behavioral attributes（行動属性）"
+    },
+    {
+      "id": "no-asset-inherently-trusted",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "基本原則では、エンタープライズが所有する資産は、本質的に信頼されるものとして扱う。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-monitor-assets"
+      ]
+    },
+    {
+      "id": "cdm-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "基本原則の説明で、このシステムが担うとされる役割はどれですか？",
+      "options": [
+        "ユーザーアカウントと ID レコードを管理する",
+        "サブジェクトに証明書を発行して記録する",
+        "デバイスとアプリケーションの状態を監視する"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-monitor-assets"
+      ],
+      "term": "CDM（継続的診断と緩和）システム"
+    },
+    {
+      "id": "mfa-expected",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ZTA を導入するエンタープライズが、リソースへのアクセスに使うとされる認証はどれですか？",
+      "options": [
+        "MAC アドレスによる認証",
+        "ユーザー名とパスワードだけの認証",
+        "多要素認証（MFA）"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-dynamic-auth"
+      ]
+    },
+    {
+      "id": "reauth-during-transaction",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ZTA では、ユーザーのトランザクションの途中でも、再認証や再認可が行われることがある。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-dynamic-auth"
+      ]
+    },
+    {
+      "id": "collect-as-much-as-possible",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "エンタープライズは、資産や通信の現在の状態に関する情報を、どれだけ収集しますか？",
+      "options": [
+        "侵害が疑われるときだけ",
+        "必要最小限だけ",
+        "可能な限り多く"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-collect"
+      ]
+    },
+    {
+      "id": "special-relationship-users",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "ZT に基づくポリシーの一部を実施できる場合があるのは、どのエンタープライズ外のユーザーですか？",
+      "options": [
+        "一般のインターネットユーザー",
+        "登録顧客や従業員の扶養家族",
+        "匿名の一般向けサービスの利用者"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "tenet-scope"
+      ]
+    },
+    {
+      "id": "private-network-not-trust-zone",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "エンタープライズのプライベートネットワーク全体は、暗黙的信頼ゾーンとみなされる。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "assume-no-trust-zone"
+      ]
+    },
+    {
+      "id": "byod-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語が表す方針はどれですか？",
+      "options": [
+        "エンタープライズ所有のデバイスの社外への持ち出しを認める",
+        "訪問者へのエンタープライズ所有のデバイスの貸し出しを認める",
+        "エンタープライズ所有ではないデバイスでのリソース利用を認める"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "assume-byod"
+      ],
+      "term": "BYOD（bring your own device）ポリシー"
+    },
+    {
+      "id": "posture-evaluated-via-pep",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "リクエストが許可される前に、資産のセキュリティ態勢は、何を介して評価されますか？",
+      "options": [
+        "VPN",
+        "PEP",
+        "DNS"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "assume-posture"
+      ]
+    },
+    {
+      "id": "evaluation-continues",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "資産のセキュリティ態勢の評価は、いつまで継続すべきですか？",
+      "options": [
+        "セッションが続く間",
+        "最初の認証が終わるまで",
+        "デバイスを登録するまで"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "assume-posture"
+      ]
+    },
+    {
+      "id": "local-network-hostile",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "リモートのサブジェクトは、ローカルのネットワークを、どのようなものと想定すべきですか？",
+      "options": [
+        "敵対的なもの",
+        "信頼できるもの",
+        "エンタープライズ所有と同等のもの"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "assume-local-network"
+      ]
+    },
+    {
+      "id": "consistent-posture-when-moving",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "資産やワークロードは、エンタープライズ外のインフラストラクチャへ移動しても、セキュリティ態勢を維持すべきである。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "assume-consistent"
+      ]
+    }
+  ],
+  "solutions": {
+    "tenets-ideal-goal": {
+      "answer": 0,
+      "explanation": "§2.1。基本原則は理想的な目標ですが、特定の戦略において、すべての基本原則が最も純粋な形で完全に実装されるとは限らないことを、認識しておく必要があります。"
+    },
+    "all-are-resources": {
+      "answer": 0,
+      "explanation": "§2.1。すべてのデータソースとコンピューティングサービスは、リソースとみなされます。個人所有のデバイスも、エンタープライズ所有のリソースにアクセスできる場合は、リソースに分類してかまいません。"
+    },
+    "same-requirements-inside": {
+      "answer": 1,
+      "explanation": "§2.1。エンタープライズ所有のネットワークインフラストラクチャ上にある資産からのアクセスリクエストは、エンタープライズ所有ではないほかのネットワークからのものと、同じセキュリティ要件を満たさなければなりません。"
+    },
+    "per-session-access": {
+      "answer": 1,
+      "explanation": "§2.1。個々のエンタープライズリソースへのアクセスは、セッション単位で付与されます。リクエスト元に対する信頼は、アクセスが付与される前に評価されます。"
+    },
+    "no-auto-access-other-resource": {
+      "answer": 1,
+      "explanation": "§2.1。あるリソースに対する認証と認可によって、別のリソースへのアクセスが自動的に付与されることはありません。"
+    },
+    "dynamic-policy": {
+      "answer": 1,
+      "explanation": "§2.1。リソースへのアクセスは、動的ポリシーによって決定されます。動的ポリシーには、クライアントの ID、アプリケーション/サービス、リクエスト元の資産について観測可能な状態が含まれます。"
+    },
+    "policy-term": {
+      "answer": 0,
+      "explanation": "§2.1。ポリシーとは、組織がサブジェクト、データ資産、アプリケーションに割り当てる属性に基づく、アクセスルールの集合です。"
+    },
+    "behavioral-attributes-term": {
+      "answer": 0,
+      "explanation": "§2.1。行動属性には、自動化されたサブジェクト分析、デバイス分析、観測された利用パターンからの逸脱の測定結果などが含まれます。"
+    },
+    "no-asset-inherently-trusted": {
+      "answer": 1,
+      "explanation": "§2.1。本質的に信頼される資産は存在しません。エンタープライズは、リソースリクエストを評価する際に、その資産のセキュリティ態勢を評価します。"
+    },
+    "cdm-term": {
+      "answer": 2,
+      "explanation": "§2.1。ZTA を導入するエンタープライズは、デバイスとアプリケーションの状態を監視するために、CDM またはそれに類するシステムを確立し、必要に応じてパッチや修正を適用すべきです。"
+    },
+    "mfa-expected": {
+      "answer": 2,
+      "explanation": "§2.1。ZTA を導入するエンタープライズには、ICAM と資産管理のシステムが整備されていることが期待されます。これには、一部またはすべてのエンタープライズリソースへのアクセスでの多要素認証（MFA）の使用が含まれます。"
+    },
+    "reauth-during-transaction": {
+      "answer": 0,
+      "explanation": "§2.1。再認証と再認可を伴う場合がある継続的な監視は、ポリシーによって定義および実施されるとおりに、ユーザーのトランザクションの全期間を通じて行われます。"
+    },
+    "collect-as-much-as-possible": {
+      "answer": 2,
+      "explanation": "§2.1。エンタープライズは、資産、ネットワークインフラストラクチャ、通信の現在の状態に関する情報を可能な限り多く収集し、それをセキュリティ態勢の改善に利用します。"
+    },
+    "special-relationship-users": {
+      "answer": 1,
+      "explanation": "§2.1。組織は、一般のインターネットユーザーのような外部の主体に内部ポリシーを課すことはできません。登録顧客や従業員の扶養家族のように、組織と特別な関係にあるユーザーには、ZT に基づくポリシーの一部を実施できる場合があります。"
+    },
+    "private-network-not-trust-zone": {
+      "answer": 1,
+      "explanation": "§2.2。エンタープライズのプライベートネットワーク全体が、暗黙的信頼ゾーンとみなされることはありません。資産は、エンタープライズネットワーク上に攻撃者が存在するかのように、常に振る舞うべきです。"
+    },
+    "byod-term": {
+      "answer": 2,
+      "explanation": "§2.2。BYOD（私物デバイスの持ち込み）ポリシーは、エンタープライズのサブジェクトが、エンタープライズ所有ではないデバイスを使ってエンタープライズリソースにアクセスすることを認めるものです。"
+    },
+    "posture-evaluated-via-pep": {
+      "answer": 1,
+      "explanation": "§2.2。エンタープライズ所有のリソースに対するリクエストが許可される前に、すべての資産は、PEP を介してセキュリティ態勢を評価されなければなりません。"
+    },
+    "evaluation-continues": {
+      "answer": 0,
+      "explanation": "§2.2。資産のセキュリティ態勢の評価は、セッションが続く間、継続的に行うべきです。"
+    },
+    "local-network-hostile": {
+      "answer": 0,
+      "explanation": "§2.2。リモートのサブジェクトは、ローカルな（エンタープライズ所有ではない）ネットワークが敵対的であると想定すべきです。資産は、すべてのトラフィックが監視されており、改変される可能性があると想定すべきです。"
+    },
+    "consistent-posture-when-moving": {
+      "answer": 0,
+      "explanation": "§2.2。資産やワークロードは、エンタープライズ所有のインフラストラクチャへ移動する場合も、そこから移動する場合も、そのセキュリティ態勢を維持すべきです。"
+    }
+  },
+  "inconsistencies": []
+}

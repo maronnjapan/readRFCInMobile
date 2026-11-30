@@ -1,0 +1,513 @@
+{
+  "format": "spec-understanding-quiz",
+  "version": 1,
+  "id": "rfc-9449-quick-02-proof",
+  "title": "RFC 9449 DPoP サクッと 2/4: DPoP proof の中身",
+  "status": "draft",
+  "effort": "quick",
+  "spec": {
+    "id": "rfc-9449",
+    "status": "adopted",
+    "repository": "maronnjapan/readRFCInMobile",
+    "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+    "path": "rfcs/rfc9449.txt"
+  },
+  "references": [
+    {
+      "id": "proof-overview",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 339,
+      "endLine": 341,
+      "reason": "§4: DPoP proof の概要と、リクエストごとに一意な DPoP proof",
+      "excerpt": "   DPoP introduces the concept of a DPoP proof, which is a JWT created\n   by the client and sent with an HTTP request using the DPoP header\n   field.  Each HTTP request requires a unique DPoP proof."
+    },
+    {
+      "id": "not-access-control",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 351,
+      "endLine": 357,
+      "reason": "§4: DPoP proof だけではアクセス制御の判断を下せないこと",
+      "excerpt": "   The DPoP proof demonstrates possession of a key and, by itself, is\n   not an authentication or access control mechanism.  When presented in\n   conjunction with a key-bound access token as described in\n   Section 7.1, the DPoP proof provides additional assurance about the\n   legitimacy of the client to present the access token.  However, a\n   valid DPoP proof JWT is not sufficient alone to make access control\n   decisions."
+    },
+    {
+      "id": "jose-header",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 395,
+      "endLine": 409,
+      "reason": "§4.2: JOSE ヘッダーの typ・alg・jwk",
+      "excerpt": "   A DPoP proof is a JWT [RFC7519] that is signed (using JSON Web\n   Signature (JWS) [RFC7515]) with a private key chosen by the client\n   (see below).  The JOSE Header of a DPoP JWT MUST contain at least the\n   following parameters:\n\n   typ:  A field with the value dpop+jwt, which explicitly types the\n      DPoP proof JWT as recommended in Section 3.11 of [RFC8725].\n\n   alg:  An identifier for a JWS asymmetric digital signature algorithm\n      from [IANA.JOSE.ALGS].  It MUST NOT be none or an identifier for a\n      symmetric algorithm (Message Authentication Code (MAC)).\n\n   jwk:  Represents the public key chosen by the client in JSON Web Key\n      (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515].\n      It MUST NOT contain a private key."
+    },
+    {
+      "id": "payload-claims",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 411,
+      "endLine": 430,
+      "reason": "§4.2: ペイロードに必須の jti・htm・htu・iat",
+      "excerpt": "   The payload of a DPoP proof MUST contain at least the following\n   claims:\n\n   jti:  Unique identifier for the DPoP proof JWT.  The value MUST be\n      assigned such that there is a negligible probability that the same\n      value will be assigned to any other DPoP proof used in the same\n      context during the time window of validity.  Such uniqueness can\n      be accomplished by encoding (base64url or any other suitable\n      encoding) at least 96 bits of pseudorandom data or by using a\n      version 4 Universally Unique Identifier (UUID) string according to\n      [RFC4122].  The jti can be used by the server for replay detection\n      and prevention; see Section 11.1.\n\n   htm:  The value of the HTTP method (Section 9.1 of [RFC9110]) of the\n      request to which the JWT is attached.\n\n   htu:  The HTTP target URI (Section 7.1 of [RFC9110]) of the request\n      to which the JWT is attached, without query and fragment parts.\n\n   iat:  Creation timestamp of the JWT (Section 4.1.6 of [RFC7519])."
+    },
+    {
+      "id": "conditional-claims",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 432,
+      "endLine": 445,
+      "reason": "§4.2: 決まった場合に必須になる ath と nonce",
+      "excerpt": "   When the DPoP proof is used in conjunction with the presentation of\n   an access token in protected resource access (see Section 7), the\n   DPoP proof MUST also contain the following claim:\n\n   ath:  Hash of the access token.  The value MUST be the result of a\n      base64url encoding (as defined in Section 2 of [RFC7515]) the\n      SHA-256 [SHS] hash of the ASCII encoding of the associated access\n      token's value.\n\n   When the authentication server or resource server provides a DPoP-\n   Nonce HTTP header in a response (see Sections 8 and 9), the DPoP\n   proof MUST also contain the following claim:\n\n   nonce:  A recent nonce provided via the DPoP-Nonce HTTP header."
+    },
+    {
+      "id": "other-claims",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 447,
+      "endLine": 448,
+      "reason": "§4.2: その他の JOSE ヘッダーパラメーターとクレーム",
+      "excerpt": "   A DPoP proof MAY contain other JOSE Header Parameters or claims as\n   defined by extension, profile, or deployment-specific requirements."
+    },
+    {
+      "id": "covered-parts",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 475,
+      "endLine": 483,
+      "reason": "§4.2: DPoP proof の対象になる HTTP リクエストの部分",
+      "excerpt": "   Of the HTTP request, only the HTTP method and URI are included in the\n   DPoP JWT; therefore, only these two message parts are covered by the\n   DPoP proof.  The idea is to sign just enough of the HTTP data to\n   provide reasonable proof of possession with respect to the HTTP\n   request.  This design approach of using only a minimal subset of the\n   HTTP header data is to avoid the substantial difficulties inherent in\n   attempting to normalize HTTP messages.  Nonetheless, DPoP proofs can\n   be extended to contain other information of the HTTP request (see\n   also Section 11.7)."
+    },
+    {
+      "id": "checks-signature",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 487,
+      "endLine": 501,
+      "reason": "§4.3: DPoP proof の検査項目 (ヘッダーと署名)",
+      "excerpt": "   To validate a DPoP proof, the receiving server MUST ensure the\n   following:\n\n   1.   There is not more than one DPoP HTTP request header field.\n   2.   The DPoP HTTP request header field value is a single and well-\n        formed JWT.\n   3.   All required claims per Section 4.2 are contained in the JWT.\n   4.   The typ JOSE Header Parameter has the value dpop+jwt.\n   5.   The alg JOSE Header Parameter indicates a registered asymmetric\n        digital signature algorithm [IANA.JOSE.ALGS], is not none, is\n        supported by the application, and is acceptable per local\n        policy.\n   6.   The JWT signature verifies with the public key contained in the\n        jwk JOSE Header Parameter.\n   7.   The jwk JOSE Header Parameter does not contain a private key."
+    },
+    {
+      "id": "normalization",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 518,
+      "endLine": 521,
+      "reason": "§4.3: htu を比較する前の正規化",
+      "excerpt": "   To reduce the likelihood of false negatives, servers SHOULD employ\n   syntax-based normalization (Section 6.2.2 of [RFC3986]) and scheme-\n   based normalization (Section 6.2.3 of [RFC3986]) before comparing the\n   htu claim."
+    },
+    {
+      "id": "any-order",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 523,
+      "endLine": 523,
+      "reason": "§4.3: 検査の順序",
+      "excerpt": "   These checks may be performed in any order."
+    }
+  ],
+  "questions": [
+    {
+      "id": "unique-proof-per-request",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "同じ DPoP proof を、複数の HTTP リクエストで使い回してよい。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "proof-overview"
+      ]
+    },
+    {
+      "id": "proof-alone-not-access-control",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "有効な DPoP proof があれば、それだけでアクセス制御の判断を下せる。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "not-access-control"
+      ]
+    },
+    {
+      "id": "typ-value",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "DPoP proof の JOSE ヘッダーで、typ の値はどれですか？",
+      "options": [
+        "DPoP",
+        "dpop+jwt",
+        "JWT"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "jose-header"
+      ]
+    },
+    {
+      "id": "alg-asymmetric",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "DPoP proof の alg に指定できるのは、どの種類のアルゴリズムですか？",
+      "options": [
+        "非対称のデジタル署名アルゴリズム",
+        "対称鍵を使う MAC アルゴリズム",
+        "署名を行わない none"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "jose-header"
+      ]
+    },
+    {
+      "id": "jwk-public-key",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "DPoP proof の JOSE ヘッダーパラメーターのうち、クライアントが選んだ公開鍵を表すものはどれですか？",
+      "options": [
+        "typ",
+        "alg",
+        "jwk"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "jose-header"
+      ]
+    },
+    {
+      "id": "jti-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "DPoP proof のこのクレームが表すものはどれですか？",
+      "options": [
+        "DPoP proof の一意な識別子",
+        "DPoP proof の作成時刻",
+        "アクセストークンのハッシュ"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "payload-claims"
+      ],
+      "term": "jti クレーム"
+    },
+    {
+      "id": "jti-replay",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "サーバーは、jti を何のために使えますか？",
+      "options": [
+        "署名アルゴリズムの選択",
+        "リプレイの検出と防止",
+        "アクセストークンの復号"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "payload-claims"
+      ]
+    },
+    {
+      "id": "htm-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "DPoP proof のこのクレームに入れる値はどれですか？",
+      "options": [
+        "リクエストの HTTP メソッド",
+        "リクエストの Content-Type",
+        "リクエストの Host ヘッダー"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "payload-claims"
+      ],
+      "term": "htm クレーム"
+    },
+    {
+      "id": "htu-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "DPoP proof のこのクレームに入れる値はどれですか？",
+      "options": [
+        "認可サーバーの発行者識別子",
+        "リクエストの HTTP ターゲット URI",
+        "クライアントのリダイレクト URI"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "payload-claims"
+      ],
+      "term": "htu クレーム"
+    },
+    {
+      "id": "htu-without-query",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "htu クレームには、クエリ部分とフラグメント部分を含めた URI を入れる。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "payload-claims"
+      ]
+    },
+    {
+      "id": "iat-claim",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "DPoP proof の作成時刻のタイムスタンプを表すクレームはどれですか？",
+      "options": [
+        "jti",
+        "exp",
+        "iat"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "payload-claims"
+      ]
+    },
+    {
+      "id": "ath-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "DPoP proof のこのクレームが表すものはどれですか？",
+      "options": [
+        "クライアントの公開鍵のハッシュ",
+        "DPoP proof の一意な識別子",
+        "アクセストークンのハッシュ"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "conditional-claims"
+      ],
+      "term": "ath クレーム"
+    },
+    {
+      "id": "ath-when-required",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ath クレームが DPoP proof に必須になるのは、どのときですか？",
+      "options": [
+        "認可サーバーに認可コードを送るとき",
+        "保護されたリソースにアクセストークンを提示するとき",
+        "認可サーバーにリフレッシュトークンを送るとき"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "conditional-claims"
+      ]
+    },
+    {
+      "id": "nonce-claim-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "DPoP proof のこのクレームに入れる値はどれですか？",
+      "options": [
+        "サーバーから提供された最近の nonce",
+        "クライアントが自分で生成した乱数",
+        "ID Token に含まれている nonce"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "conditional-claims"
+      ],
+      "term": "nonce クレーム"
+    },
+    {
+      "id": "always-required-claim",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "jti・ath・nonce のうち、どの DPoP proof にも必須のクレームはどれですか？",
+      "options": [
+        "jti",
+        "ath",
+        "nonce"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "payload-claims",
+        "conditional-claims"
+      ]
+    },
+    {
+      "id": "other-claims-allowed",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "DPoP proof には、拡張などで定義されたその他のクレームを含めてもよい。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "other-claims"
+      ]
+    },
+    {
+      "id": "covered-parts",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "HTTP リクエストのうち、DPoP proof の対象になる部分はどれですか？",
+      "options": [
+        "メッセージの本文",
+        "すべてのヘッダーフィールド",
+        "HTTP メソッドと URI"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "covered-parts"
+      ]
+    },
+    {
+      "id": "signature-verified-with-jwk",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "DPoP proof の署名は、その proof の jwk ヘッダーパラメーターに含まれる公開鍵で検証する。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "checks-signature"
+      ]
+    },
+    {
+      "id": "htu-normalization",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "htu クレームを比較する前に URI を正規化することは、どの強さの要件ですか？",
+      "options": [
+        "MUST",
+        "SHOULD",
+        "MAY"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "normalization"
+      ]
+    },
+    {
+      "id": "checks-any-order",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "DPoP proof の検査は、任意の順序で行うことができる。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "any-order",
+        "checks-signature"
+      ]
+    }
+  ],
+  "solutions": {
+    "unique-proof-per-request": {
+      "answer": 1,
+      "explanation": "§4。HTTP リクエストごとに、一意な DPoP proof が必要です。"
+    },
+    "proof-alone-not-access-control": {
+      "answer": 1,
+      "explanation": "§4。DPoP proof は鍵の所有を示すもので、それ自体は認証やアクセス制御の仕組みではありません。有効な DPoP proof だけでは、アクセス制御の判断を下すのに十分ではありません。"
+    },
+    "typ-value": {
+      "answer": 1,
+      "explanation": "§4.2。typ の値は dpop+jwt で、DPoP proof JWT の型を明示します。"
+    },
+    "alg-asymmetric": {
+      "answer": 0,
+      "explanation": "§4.2。alg は JWS の非対称デジタル署名アルゴリズムの識別子です。none や、対称アルゴリズム (MAC) の識別子であってはなりません (MUST NOT)。"
+    },
+    "jwk-public-key": {
+      "answer": 2,
+      "explanation": "§4.2。jwk は、クライアントが選んだ公開鍵を JSON Web Key (JWK) 形式で表します。秘密鍵を含んではなりません (MUST NOT)。"
+    },
+    "jti-term": {
+      "answer": 0,
+      "explanation": "§4.2。jti は DPoP proof JWT の一意な識別子です。有効な時間枠の間に同じコンテキストで使われる他の DPoP proof と値が重なる確率が、無視できるほど小さくなるように割り当てます。"
+    },
+    "jti-replay": {
+      "answer": 1,
+      "explanation": "§4.2。サーバーは、リプレイの検出と防止に jti を使えます。"
+    },
+    "htm-term": {
+      "answer": 0,
+      "explanation": "§4.2。htm は、JWT が付加されるリクエストの HTTP メソッドの値です。"
+    },
+    "htu-term": {
+      "answer": 1,
+      "explanation": "§4.2。htu は、JWT が付加されるリクエストの HTTP ターゲット URI です。"
+    },
+    "htu-without-query": {
+      "answer": 1,
+      "explanation": "§4.2。htu に入れるのは、クエリ部分とフラグメント部分を除いた HTTP ターゲット URI です。"
+    },
+    "iat-claim": {
+      "answer": 2,
+      "explanation": "§4.2。iat は、JWT の作成時刻のタイムスタンプです。"
+    },
+    "ath-term": {
+      "answer": 2,
+      "explanation": "§4.2。ath はアクセストークンのハッシュです。アクセストークンの値の ASCII エンコーディングに対する SHA-256 ハッシュを、base64url エンコードした値にします。"
+    },
+    "ath-when-required": {
+      "answer": 1,
+      "explanation": "§4.2。保護されたリソースへのアクセスで、DPoP proof をアクセストークンの提示とともに使う場合は、ath クレームも含めなければなりません (MUST)。"
+    },
+    "nonce-claim-term": {
+      "answer": 0,
+      "explanation": "§4.2。サーバーがレスポンスで DPoP-Nonce HTTP ヘッダーを提供した場合、DPoP proof には、そのヘッダーで提供された最近の nonce を入れた nonce クレームが必須になります。"
+    },
+    "always-required-claim": {
+      "answer": 0,
+      "explanation": "§4.2。jti・htm・htu・iat は、どの DPoP proof にも必須です。ath と nonce は、それぞれ決まった場合にだけ必須になります。"
+    },
+    "other-claims-allowed": {
+      "answer": 0,
+      "explanation": "§4.2。DPoP proof には、拡張、プロファイル、またはデプロイメント固有の要件で定義された、その他の JOSE ヘッダーパラメーターやクレームを含めてもよいとされています (MAY)。"
+    },
+    "covered-parts": {
+      "answer": 2,
+      "explanation": "§4.2。HTTP リクエストのうち DPoP JWT に含まれるのは HTTP メソッドと URI だけなので、DPoP proof の対象になるのは、この 2 つの部分だけです。"
+    },
+    "signature-verified-with-jwk": {
+      "answer": 0,
+      "explanation": "§4.3。サーバーは、jwk JOSE ヘッダーパラメーターに含まれる公開鍵で JWT の署名を検証できることを確かめます。"
+    },
+    "htu-normalization": {
+      "answer": 1,
+      "explanation": "§4.3。偽陰性の可能性を減らすために、サーバーは、htu クレームを比較する前に、構文ベースとスキームベースの正規化を行うべきです (SHOULD)。"
+    },
+    "checks-any-order": {
+      "answer": 0,
+      "explanation": "§4.3。サーバーが確かめなければならない項目は番号付きで並んでいますが、これらの検査は任意の順序で行うことができます。"
+    }
+  },
+  "inconsistencies": []
+}

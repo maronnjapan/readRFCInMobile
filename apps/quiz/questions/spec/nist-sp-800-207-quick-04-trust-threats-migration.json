@@ -1,0 +1,607 @@
+{
+  "format": "spec-understanding-quiz",
+  "version": 1,
+  "id": "nist-sp-800-207-quick-04-trust-threats-migration",
+  "title": "NIST SP 800-207 ゼロトラスト サクッと 4/4: 信頼アルゴリズム・脅威・移行",
+  "status": "draft",
+  "effort": "quick",
+  "spec": {
+    "id": "pdf-0290d6ece2487428",
+    "status": "adopted",
+    "repository": "maronnjapan/readRFCInMobile",
+    "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+    "path": "apps/quiz/specs/nist-sp-800-207.txt"
+  },
+  "references": [
+    {
+      "id": "trust-algorithm",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 314,
+      "endLine": 314,
+      "reason": "§3.3: 信頼アルゴリズム（TA）の意味",
+      "excerpt": "For an enterprise with a ZTA deployment, the policy engine can be thought of as the brain and the PE’s trust algorithm as its primary thought process. The trust algorithm (TA) is the process used by the policy engine to ultimately grant or deny access to a resource. The policy engine takes input from multiple sources (see Section 3): the policy database with observable information about subjects, subject attributes and roles, historical subject behavior patterns, threat intelligence sources, and other metadata sources. The process can be grouped into broad categories and visualized in Figure 7."
+    },
+    {
+      "id": "subject-database",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 321,
+      "endLine": 321,
+      "reason": "§3.3: 信頼アルゴリズムの入力のうち、サブジェクトデータベース",
+      "excerpt": "- Subject database: This is the “who” that is requesting access to a resource [SP800-63]. This is the set of subjects (human and processes) of the enterprise or collaborators and a collection of subject attributes/privileges assigned. These subjects and attributes form the basis of policies for resource access [SP800-162] [NISTIR 7987]. User identities can include a mix of logical identity (e.g., account ID) and results of authentication checks performed by PEPs. Attributes of identity that can be factored into deriving the confidence level include time and geolocation. A collection of privileges given to multiple subjects could be thought of as a role, but privileges should be assigned to a subject on an individual basis and not simply because they may fit into a particular role in the organization. This collection should be encoded and stored in an ID management system and policy database. This may also include data about past observed subject behavior in some (TA) variants (see Section 3.3.1)."
+    },
+    {
+      "id": "criteria-score",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 335,
+      "endLine": 335,
+      "reason": "§3.3.1: 基準ベースとスコアベース",
+      "excerpt": "- Criteria- versus score-based: A criteria-based TA assumes a set of qualified attributes that must be met before access is granted to a resource or an action (e.g., read/write) is allowed. These criteria are configured by the enterprise and should be independently configured for every resource. Access is granted or an action applied to a resource only if all the criteria are met. A score-based TA computes a confidence level based on values for every data source and enterprise-configured weights. If the score is greater than the configured threshold value for the resource, access is granted, or the action is performed."
+    },
+    {
+      "id": "singular-contextual",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 337,
+      "endLine": 337,
+      "reason": "§3.3.1: 単一型とコンテキスト型",
+      "excerpt": "- Singular versus contextual: A singular TA treats each request individually and does not take the subject history into consideration when making its evaluation. This can allow faster evaluations, but there is a risk that an attack can go undetected if it stays within a subject’s allowed role. A contextual TA takes the subject or network agent’s recent history into consideration when evaluating access requests. This means the PE must maintain some state information on all subjects and applications but may be more likely to detect an attacker using subverted credentials to access information in a pattern that is atypical of what the PE sees for the given subject. This also means that the PE must be informed of user behavior by the PA (and PEPs) that subjects interact with when communicating. Analysis of subject behavior can be used to provide a model of acceptable use, and deviations from this behavior could trigger additional authentication checks or resource request denials."
+    },
+    {
+      "id": "ideally-contextual",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 341,
+      "endLine": 341,
+      "reason": "§3.3.1: 理想的にはコンテキスト型であるべき",
+      "excerpt": "Ideally, a ZTA trust algorithm should be contextual, but this may not always be possible with the infrastructure components available to the enterprise. A contextual TA can mitigate threats where an attacker stays close to a “normal” set of access requests for a compromised subject account or insider attack. It is important to balance security, usability, and cost-effectiveness when defining and implementing trust algorithms. Continually prompting a subject for reauthentication against behavior that is consistent with historical trends and norms for their mission function and role within the organization can lead to usability issues. For example, if an employee in the HR department of an agency normally accesses 20 to 30 employee records in a typical workday, a contextual TA may send an alert if the access requests suddenly exceed 100 records in a day. A contextual TA may also send an alert if someone is making access requests after normal business hours as this could be an attacker exfiltrating records by using a compromised HR account. These are examples where a contextual TA can detect an attack whereas a singular TA may fail to detect the new behavior. In another example, an accountant who typically accesses the financial system during normal business hours is now trying to access the system in the middle of the night from an unrecognizable location. A contextual TA may trigger an alert and require the subject to satisfy a more stringent confidence level or other criteria as outlined in NIST Special Publication 800-63A [SP800-63A]."
+    },
+    {
+      "id": "multi-cloud",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 387,
+      "endLine": 387,
+      "reason": "§4.2: マルチクラウドのユースケースでの PEP の配置",
+      "excerpt": "This use case is the server-server implementation of the CSA’s software defined perimeter (SDP) specification [CSA-SDP]. As enterprises move to more cloud-hosted applications and services, it becomes apparent that relying on the enterprise perimeter for security becomes a liability. As discussed in Section 2.2, ZT principles take the view that there should be no difference between enterprise-owned and -operated network infrastructure and infrastructure owned and operated by any other service provider. The zero trust approach to multi-cloud use is to place PEPs at the access points of each application/service and data source. The PE and PA may be services located in either cloud or even on a third cloud provider. The client (via a portal or local installed agent) then accesses the PEPs directly. That way, the enterprise can still manage access to resources even when hosted outside the enterprise. One challenge is that different cloud providers have unique ways of implementing similar functionality. Enterprise architects will need to be aware of the how to implement their enterprise ZTA with each cloud provider they utilize."
+    },
+    {
+      "id": "visitors",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 395,
+      "endLine": 395,
+      "reason": "§4.3: 来訪者はインターネットにだけアクセスできる",
+      "excerpt": "In this example, the organization also has a conference center where visitors interact with employees. Again, with a ZTA approach of SDPs, employee devices and subjects are differentiated and may be able to access appropriate enterprise resources. Visitors to the campus can have internet access but cannot access enterprise resources. They may not even be able to discover enterprise services via network scans (i.e., prevent active network reconnaissance/east-west movement)."
+    },
+    {
+      "id": "decision-subversion",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 421,
+      "endLine": 421,
+      "reason": "§5.1: ZTA の判断プロセスの破壊",
+      "excerpt": "In ZTA, the policy engine and policy administrator are the key components of the entire enterprise. No communication between enterprise resources occurs unless it is approved and possibly configured by the PE and PA. This means that these components must be properly configured and maintained. Any enterprise administrator with configuration access to the PE’s rules may be able to perform unapproved changes or make mistakes that can disrupt enterprise operations. Likewise, a compromised PA could allow access to resources that would otherwise not be approved (e.g., to a subverted, personally-owned device). Mitigating associated risks means the PE and PA components must be properly configured and monitored, and any configuration changes must be logged and subject to audit."
+    },
+    {
+      "id": "encrypted-metadata",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 451,
+      "endLine": 451,
+      "reason": "§5.4: 暗号化トラフィックのメタデータの収集と分析",
+      "excerpt": "That does not mean that the enterprise is unable to analyze encrypted traffic that it sees on the network. The enterprise can collect metadata (e.g., source and destination addresses, etc.) about the encrypted traffic and use that to detect an active attacker or possible malware communicating on the network. Machine learning techniques [Anderson] can be used to analyze traffic that cannot be decrypted and examined. Employing this type of machine learning would allow the enterprise to categorize traffic as valid or possibly malicious and subject to remediation."
+    },
+    {
+      "id": "stored-information",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 455,
+      "endLine": 455,
+      "reason": "§5.5: 保管された監視データは攻撃者の標的になる",
+      "excerpt": "A related threat to enterprise monitoring and analysis of network traffic is the analysis component itself. If monitor scans, network traffic, and metadata are being stored for building contextual policies, forensics, or later analysis, that data becomes a target for attackers. Just like network diagrams, configuration files, and other assorted network architecture documents, these resources should be protected. If an attacker can successfully gain access to this information, they may be able to gain insight into the enterprise architecture and identify assets for further reconnaissance and attack."
+    },
+    {
+      "id": "proprietary-formats",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 463,
+      "endLine": 463,
+      "reason": "§5.6: 独自データ形式やソリューションへの依存",
+      "excerpt": "ZTA relies on several different data sources to make access decisions, including information about the requesting subject, asset used, enterprise and external intelligence, and threat analysis. Often, the assets used to store and process this information do not have a common, open standard on how to interact and exchange information. This can lead to instances where an enterprise is locked into a subset of providers due to interoperability issues. If one provider has a security issue or disruption, an enterprise may not be able to migrate to a new provider without extreme cost (e.g., replacing several assets) or going through a long transition program (e.g., translating policy rules from one proprietary format to another). Like DoS attacks, this risk is not unique to ZTA, but because ZTA is heavily dependent on the dynamic access of information (both enterprise and service providers), disruption can affect the core business functions of an enterprise. To mitigate associated risks, enterprises should evaluate service providers on a holistic basis by considering factors such as vendor security controls, enterprise switching costs, and supply chain risk management in addition to more typical factors such as performance, stability, etc."
+    },
+    {
+      "id": "npe-risk",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 469,
+      "endLine": 469,
+      "reason": "§5.7: 自動化技術の偽陽性と偽陰性",
+      "excerpt": "The biggest risk when using automated technology for configuration and policy enforcement is the possibility of false positives (innocuous actions mistaken for attacks) and false negatives (attacks mistaken for normal activity) impacting the security posture of the enterprise. This can be reduced with regular retuning analysis to correct mistaken decisions and improve the decision process."
+    },
+    {
+      "id": "federal-guidance",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 475,
+      "endLine": 475,
+      "reason": "§6: 既存の連邦政府のポリシーと ZTA への移行",
+      "excerpt": "Several existing federal policies and guidance intersect with the planning, deployment, and operation of a ZTA. These policies do not prohibit an enterprise from moving to a more zero trust-oriented architecture but can influence development of a zero trust strategy for an agency. When complemented with existing cybersecurity policies and guidance, ICAM, continuous monitoring, and general cyber hygiene, ZTA may reinforce an organization’s security posture and protect against common threats."
+    },
+    {
+      "id": "migration-journey",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 536,
+      "endLine": 536,
+      "reason": "§7: 段階的な導入と、ハイブリッドモードでの運用",
+      "excerpt": "Implementing a ZTA is a journey rather than a wholesale replacement of infrastructure or processes. An organization should seek to incrementally implement zero trust principles, process changes, and technology solutions that protect its highest value data assets. Most enterprises will continue to operate in a hybrid zero-trust/perimeter-based mode for an indefinite period while continuing to invest in ongoing IT modernization initiatives. Having an IT modernization plan that includes moving to an architecture based on ZT principles may help an enterprise form roadmaps for small scale workflow migrations."
+    },
+    {
+      "id": "greenfield",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 542,
+      "endLine": 544,
+      "reason": "§7.1: グリーンフィールドのアプローチと、その現実性",
+      "excerpt": "In a greenfield approach, it would be possible to build a zero trust architecture from the ground up. Assuming the enterprise knows the applications/services and workflows that it wants to use for its operations, it can produce an architecture based on zero trust tenets for those workflows. Once the workflows are identified, the enterprise can narrow down the components needed and begin to map how the individual components interact. From that point, it is an engineering and organizational exercise in building the infrastructure and configuring the components. This may include additional organizational changes depending on how the enterprise is currently set up and operating.\n\nIn practice, this is rarely a viable option for federal agencies or any organization with an existing network. However, there may be times when an organization is asked to fulfill a new responsibility that would require building its own infrastructure. In these cases, it might be possible to introduce ZT concepts to some degree. For example, an agency may be given a new responsibility that entails building a new application, service, or database. The agency could design the newly needed infrastructure around ZT principles and secure system engineering [SP8900-160v1], such as evaluating subjects’ trust before granting access and establishing micro-perimeters around new resources. The degree of success depends on how dependent this new infrastructure is on existing resources (e.g., ID management systems)."
+    },
+    {
+      "id": "survey-first",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 556,
+      "endLine": 556,
+      "reason": "§7.3: ZTA の導入に着手する前の調査",
+      "excerpt": "Before undertaking an effort to bring ZTA to an enterprise, there should be a survey of assets, subjects, data flows, and workflows. This awareness forms the foundational state that must be reached before a ZTA deployment is possible. An enterprise cannot determine what new processes or systems need to be in place if there is no knowledge of the current state of operations. These surveys can be conducted in parallel, but both are tied to examination of the business processes of the organization. These steps can be mapped to the steps in the RMF [SP800-37] as any adoption of a ZTA is a process to reduce risk to an agency’s business functions. The pathway to implementing a ZTA can be visualized in Figure 12."
+    },
+    {
+      "id": "shadow-it",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 574,
+      "endLine": 574,
+      "reason": "§7.3.2: シャドー IT",
+      "excerpt": "Nonenterprise-owned assets and enterprise-owned “shadow IT” should also be cataloged as well as possible. This may include whatever is visible by the enterprise (e.g., MAC address, network location) and augmented by administrator data entry. This information is not only used for access decisions (as collaborator and BYOD assets may need to contact PEPs) but also for monitoring and forensics logging by the enterprise. Shadow IT presents a special problem in that these resources are enterprise-owned but not managed like other resources. Certain ZTA approaches (mainly network-based) may even cause shadow IT components to become unusable as they may not be known and included in network access policies."
+    },
+    {
+      "id": "low-risk-first",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 580,
+      "endLine": 580,
+      "reason": "§7.3.3: 最初の移行に選ぶビジネスプロセス",
+      "excerpt": "The third inventory that an agency should undertake is to identify and rank the business processes, data flows, and their relation in the missions of the agency. Business processes should inform the circumstances under which resource access requests are granted and denied. An enterprise may wish to start with a low-risk business process for the first transition to ZTA as disruptions will likely not negatively impact the entire organization. Once enough experience is gained, more critical business processes can become candidates."
+    },
+    {
+      "id": "reporting-only",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 608,
+      "endLine": 608,
+      "reason": "§7.3.6: レポート専用モード",
+      "excerpt": "The new ZT business workflow could be operated in reporting-only mode for some time to make sure the policies are effective and workable. This also allows the enterprise to gain an understanding of baseline asset and resource access requests, behavior, and communication patterns. Reporting-only means that access should be granted for most requests, and logs and traces of connections should be compared with the initial developed policy. Basic policies such as denying requests that fail MFA or appear from known, attacker controlled or subverted IP addresses should be enforced and logged, but after initial deployment, access polices should be more lenient to collect data from actual interactions of the ZT workflow. Once the baseline activity patterns for the workflow has been established, anomalous behavior can be more easily identify. If it is not possible to operate in a more lenient nature, enterprise network operators should monitor logs closely and be prepared to modify access policies based on operational experience."
+    }
+  ],
+  "questions": [
+    {
+      "id": "trust-algorithm-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語が表すものはどれですか？",
+      "options": [
+        "PA が、PEP との通信経路を設定するために使う手順",
+        "PEP が、トラフィックを暗号化するために使う方式",
+        "PE が、アクセスを許可または拒否するために使うプロセス"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "trust-algorithm"
+      ],
+      "term": "trust algorithm（TA、信頼アルゴリズム）"
+    },
+    {
+      "id": "subject-database-who",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "信頼アルゴリズムの入力のうち、アクセスをリクエストしている「誰が」にあたるのはどれですか？",
+      "options": [
+        "資産データベース",
+        "サブジェクトデータベース",
+        "リソース要件"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "subject-database"
+      ]
+    },
+    {
+      "id": "score-based",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "データソースの値と重みから信頼度を算出し、しきい値と比べて判断する信頼アルゴリズムはどれですか？",
+      "options": [
+        "基準ベース",
+        "単一型",
+        "スコアベース"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "criteria-score"
+      ]
+    },
+    {
+      "id": "contextual-ta",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "サブジェクトの直近の履歴を考慮して、アクセスリクエストを評価する信頼アルゴリズムはどれですか？",
+      "options": [
+        "コンテキスト型",
+        "単一型",
+        "基準ベース"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "singular-contextual"
+      ]
+    },
+    {
+      "id": "ta-ideally-contextual",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ZTA の信頼アルゴリズムは、理想的にはコンテキスト型であるべきである。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "ideally-contextual"
+      ]
+    },
+    {
+      "id": "multicloud-pep",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "マルチクラウドのユースケースで、各アプリケーション/サービスやデータソースのアクセスポイントに置くものはどれですか？",
+      "options": [
+        "PEP",
+        "PE",
+        "VPN"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "multi-cloud"
+      ]
+    },
+    {
+      "id": "visitors-internet-only",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ZTA のアプローチでは、来訪者にインターネットへのアクセスを許しつつ、エンタープライズのリソースにはアクセスさせないようにできる。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "visitors"
+      ]
+    },
+    {
+      "id": "subversion-of-decision",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "PE のルールが承認なく変更されたり、PA が侵害されたりする脅威は、どれにあたりますか？",
+      "options": [
+        "ZTA の判断プロセスの破壊",
+        "サービス拒否またはネットワーク障害",
+        "ネットワーク上の可視性"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "decision-subversion"
+      ]
+    },
+    {
+      "id": "encrypted-traffic-metadata",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "復号できない暗号化トラフィックについて、エンタープライズが収集して攻撃の検知に使えるものはどれですか？",
+      "options": [
+        "セッションキー",
+        "メタデータ",
+        "クレデンシャル"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "encrypted-metadata"
+      ]
+    },
+    {
+      "id": "stored-data-is-target",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "分析のために保管したネットワークトラフィックやメタデータは、攻撃者の標的になる。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "stored-information"
+      ]
+    },
+    {
+      "id": "vendor-lock-in",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "共通のオープンな標準がなく、一部のプロバイダーにロックインされる脅威は、どれにあたりますか？",
+      "options": [
+        "システムおよびネットワーク情報の保管",
+        "クレデンシャルの窃取/内部脅威",
+        "独自データ形式やソリューションへの依存"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "proprietary-formats"
+      ]
+    },
+    {
+      "id": "false-positive-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語が表すものはどれですか？",
+      "options": [
+        "無害な動作が、攻撃と誤認されること",
+        "攻撃が、正常な活動と誤認されること",
+        "攻撃者が、エージェントになりすますこと"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "npe-risk"
+      ],
+      "term": "false positive（偽陽性）"
+    },
+    {
+      "id": "federal-policies-allow",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "既存の連邦政府のポリシーやガイダンスは、ゼロトラスト指向のアーキテクチャへの移行を禁じている。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "federal-guidance"
+      ]
+    },
+    {
+      "id": "not-wholesale-replacement",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ZTA の導入は、インフラストラクチャやプロセスを一度に全面的に置き換えることで行う。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "migration-journey"
+      ]
+    },
+    {
+      "id": "hybrid-mode",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ほとんどのエンタープライズは、ゼロトラストと境界型のハイブリッドモードでの運用を、期限を定めずに続けることになる。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "migration-journey"
+      ]
+    },
+    {
+      "id": "greenfield-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語が表す ZTA の導入方法はどれですか？",
+      "options": [
+        "境界型のネットワークと ZTA を、長く併用する",
+        "ビジネスプロセスを、1 つずつ ZTA に移行する",
+        "ゼロトラストアーキテクチャを、一から構築する"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "greenfield"
+      ],
+      "term": "greenfield approach（グリーンフィールドのアプローチ）"
+    },
+    {
+      "id": "survey-before-zta",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ZTA の導入に着手する前に、行うべきとされていることはどれですか？",
+      "options": [
+        "境界ファイアウォールと VPN の、エンタープライズ全体での撤去",
+        "資産、サブジェクト、データフロー、ワークフローの調査",
+        "すべてのリソースの、パブリッククラウドへの移行"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "survey-first"
+      ]
+    },
+    {
+      "id": "shadow-it-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語が表すものはどれですか？",
+      "options": [
+        "訪問者が持ち込んだ、エンタープライズ所有ではないデバイス",
+        "エンタープライズ所有だが、他と同じようには管理されていないリソース",
+        "攻撃者に乗っ取られた、エンタープライズ所有のデバイス"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "shadow-it"
+      ],
+      "term": "shadow IT（シャドー IT）"
+    },
+    {
+      "id": "start-low-risk",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "ZTA への最初の移行は、組織にとって最も重要なビジネスプロセスから始めるのがよい。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "low-risk-first"
+      ]
+    },
+    {
+      "id": "reporting-only-grants-most",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "レポート専用モードでは、ほとんどのリクエストに対して、アクセスを拒否する。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "reporting-only"
+      ]
+    }
+  ],
+  "solutions": {
+    "trust-algorithm-term": {
+      "answer": 2,
+      "explanation": "§3.3。信頼アルゴリズム（TA）は、ポリシーエンジン（PE）が、リソースへのアクセスを最終的に許可または拒否するために用いるプロセスです。PE を頭脳とすると、TA はその主たる思考プロセスにたとえられます。"
+    },
+    "subject-database-who": {
+      "answer": 1,
+      "explanation": "§3.3。サブジェクトデータベースは、リソースへのアクセスをリクエストしている「誰が」にあたる入力です。エンタープライズや協力者のサブジェクトの集合と、割り当てられた属性や権限の集合からなります。"
+    },
+    "score-based": {
+      "answer": 2,
+      "explanation": "§3.3.1。スコアベースの TA は、すべてのデータソースの値と、エンタープライズが設定した重みに基づいて信頼度を算出し、スコアがしきい値より大きい場合にアクセスを許可します。基準ベースの TA は、すべての基準が満たされた場合にのみ許可します。"
+    },
+    "contextual-ta": {
+      "answer": 0,
+      "explanation": "§3.3.1。コンテキスト型の TA は、サブジェクトまたはネットワークエージェントの直近の履歴を考慮して評価します。単一型の TA は、各リクエストを個別に扱い、サブジェクトの履歴を考慮しません。"
+    },
+    "ta-ideally-contextual": {
+      "answer": 0,
+      "explanation": "§3.3.1。理想的には、ZTA の信頼アルゴリズムはコンテキスト型であるべきです。ただし、エンタープライズが利用できるインフラストラクチャコンポーネントでは、常にそれが可能とは限りません。"
+    },
+    "multicloud-pep": {
+      "answer": 0,
+      "explanation": "§4.2。マルチクラウド利用に対するゼロトラストのアプローチは、各アプリケーション/サービスおよびデータソースのアクセスポイントに、PEP を配置することです。クライアントは、PEP に直接アクセスします。"
+    },
+    "visitors-internet-only": {
+      "answer": 0,
+      "explanation": "§4.3。キャンパスへの来訪者は、インターネットにはアクセスできますが、エンタープライズのリソースにはアクセスできません。ネットワークスキャンによって、エンタープライズのサービスを発見することすらできない場合があります。"
+    },
+    "subversion-of-decision": {
+      "answer": 0,
+      "explanation": "§5.1。PE のルールの構成権限を持つ管理者による承認されていない変更や、侵害された PA は、ZTA の判断プロセスを破壊する脅威です。緩和するには、構成の変更をすべてログに記録し、監査の対象としなければなりません。"
+    },
+    "encrypted-traffic-metadata": {
+      "answer": 1,
+      "explanation": "§5.4。エンタープライズは、暗号化トラフィックに関するメタデータ（送信元アドレスや宛先アドレスなど）を収集し、それを使って、活動中の攻撃者や、マルウェアの可能性があるものを検知できます。"
+    },
+    "stored-data-is-target": {
+      "answer": 0,
+      "explanation": "§5.5。監視スキャンの結果、ネットワークトラフィック、メタデータが保管されている場合、そのデータは攻撃者の標的になります。ネットワーク図や設定ファイルと同様に、これらのリソースも保護すべきです。"
+    },
+    "vendor-lock-in": {
+      "answer": 2,
+      "explanation": "§5.6。情報の保管と処理に使われる資産には、情報を交換する方法に関する共通のオープンな標準がないことが多く、相互運用性の問題から、エンタープライズが一部のプロバイダーにロックインされるおそれがあります。"
+    },
+    "false-positive-term": {
+      "answer": 0,
+      "explanation": "§5.7。偽陽性は、無害な動作が攻撃と誤認されることです。攻撃が正常な活動と誤認されることは偽陰性で、この 2 つが、構成やポリシーの実施に自動化技術を使う場合の最大のリスクとされています。"
+    },
+    "federal-policies-allow": {
+      "answer": 1,
+      "explanation": "§6。既存の連邦政府のポリシーやガイダンスは、よりゼロトラスト指向のアーキテクチャへの移行を禁じるものではありません。ただし、政府機関のゼロトラスト戦略の策定に影響を与える可能性があります。"
+    },
+    "not-wholesale-replacement": {
+      "answer": 1,
+      "explanation": "§7。ZTA の導入は、インフラストラクチャやプロセスを全面的に置き換えるものではありません。組織は、ゼロトラストの原則、プロセスの変更、技術ソリューションを、段階的に導入することを目指すべきです。"
+    },
+    "hybrid-mode": {
+      "answer": 0,
+      "explanation": "§7。ほとんどのエンタープライズは、進行中の IT 近代化の取り組みに投資を続けながら、ゼロトラストと境界型が混在するハイブリッドモードでの運用を、期限を定めずに続けることになります。"
+    },
+    "greenfield-term": {
+      "answer": 2,
+      "explanation": "§7.1。グリーンフィールドのアプローチでは、ゼロトラストアーキテクチャを一から構築します。既存のネットワークを持つ組織にとって、これが現実的な選択肢となることはまれです。"
+    },
+    "survey-before-zta": {
+      "answer": 1,
+      "explanation": "§7.3。エンタープライズに ZTA を導入する取り組みに着手する前に、資産、サブジェクト、データフロー、ワークフローの調査を行うべきです。運用の現状に関する知識がなければ、何を整備する必要があるかを判断できません。"
+    },
+    "shadow-it-term": {
+      "answer": 1,
+      "explanation": "§7.3.2。シャドー IT は、エンタープライズの所有でありながら、他のリソースのようには管理されていないリソースです。エンタープライズが所有していない資産とともに、可能な限りカタログ化すべきです。"
+    },
+    "start-low-risk": {
+      "answer": 1,
+      "explanation": "§7.3.3。最初の移行では、中断が生じても組織全体に悪影響が及ぶ可能性が低い、リスクの低いビジネスプロセスから始めることが考えられます。十分な経験を積んだら、より重要なビジネスプロセスを候補にできます。"
+    },
+    "reporting-only-grants-most": {
+      "answer": 1,
+      "explanation": "§7.3.6。レポート専用とは、ほとんどのリクエストに対してアクセスを許可し、接続のログとトレースを、最初に策定したポリシーと比較することをいいます。"
+    }
+  },
+  "inconsistencies": []
+}
