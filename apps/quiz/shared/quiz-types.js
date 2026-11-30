@@ -9,6 +9,11 @@ export const QUESTION_CATEGORIES = Object.freeze({
 });
 export const ANSWER_TYPES = Object.freeze({ choice: '選択式', ordering: '並べ替え', written: '記述式', implementation: 'コード実装' });
 export const CODE_LANGUAGES = Object.freeze({ javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python' });
+// セット単位の負荷。quick は疲れているときでも続けられるよう、短い選択式だけで構成する。
+export const QUIZ_EFFORTS = Object.freeze({ standard: '通常', quick: 'サクッと' });
+export const QUICK_CATEGORIES = Object.freeze(['vocabulary', 'knowledge', 'comparison']);
+export const QUICK_LIMITS = Object.freeze({ options: 4, prompt: 100, option: 50, explanation: 200 });
+export const effortOf = (set) => set.effort ?? 'standard';
 export const categoryOf = (question) => question.category ?? 'knowledge';
 export const isImmediate = (question) => question.type === 'choice' || question.type === 'ordering';
 export const needsGrading = (question) => !isImmediate(question);

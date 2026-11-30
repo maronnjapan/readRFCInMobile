@@ -72,6 +72,12 @@ test('prepare CLI saves reusable full materials without an AI API or Access cred
     assert.deepEqual(uncounted.questionCategories, ['vocabulary', 'knowledge', 'flow', 'design', 'debugging', 'comparison', 'implementation']);
   }
   for (const count of ['0', '-1', '1.5', 'invalid']) await assert.rejects(prepare('--count', count), /問題数は正の整数/);
+  const quick = await prepare('--effort', 'quick');
+  assert.equal(quick.effort, 'quick');
+  assert.match(quick.context.id, /-quick$/, 'quick materials do not overwrite the standard ones');
+  assert.deepEqual(quick.questionCategories, ['vocabulary', 'knowledge', 'comparison']);
+  await assert.rejects(prepare('--effort', 'quick', '--categories', 'design'), /サクッと/);
+  await assert.rejects(prepare('--effort', 'easy'), /effort/);
 });
 
 test('a committed manual PR file is answerable and returns its URL without AI generation or an import', async (t) => {

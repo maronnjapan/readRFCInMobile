@@ -19,9 +19,10 @@ export async function receiveAiResult(request, env) {
     const completion = typeof body.output === 'string' ? JSON.parse(body.output) : body.output;
     if (job.operation === 'questions.generate') {
       const context = JSON.parse(job.context_json);
-      output = { ...completion, ...context, title: completion?.title || context.title, format: 'spec-understanding-quiz', version: 1, status: 'draft' };
-      validateSet(output);
       const requested = JSON.parse(job.input_json);
+      // effort は依頼時の指定だけを使い、サクッと解くセットの形式を保存前に検証する。
+      output = { ...completion, ...context, title: completion?.title || context.title, format: 'spec-understanding-quiz', version: 1, status: 'draft', effort: requested.effort };
+      validateSet(output);
       if (output.questions.length !== requested.questionCount || (requested.questionCategories || []).some((category) => !output.questions.some((q) => categoryOf(q) === category))) fail('指定した問題数・カテゴリではありません。');
     } else {
       const attempt = await env.DB.prepare('SELECT * FROM attempts WHERE id = ?').bind(job.target_id).first();

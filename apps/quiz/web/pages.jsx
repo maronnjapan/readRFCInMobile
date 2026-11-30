@@ -1,4 +1,4 @@
-import { QUESTION_CATEGORIES, categoryOf, isImmediate } from '../shared/quiz-types.js';
+import { QUESTION_CATEGORIES, QUIZ_EFFORTS, categoryOf, isImmediate } from '../shared/quiz-types.js';
 import { Document } from './document.jsx';
 import { Question, References, correct } from './components/question.jsx';
 
@@ -10,7 +10,9 @@ const sourceLabel = (set) => set.spec ? `${set.spec.id} · ${states[set.spec.sta
 function Source({ set }) {
   return <p class="quiz-source" id="source-title">{sourceLabel(set)} · 問題の版 {set.revision.commit.slice(0, 8)}</p>;
 }
-function Retention() {
+function Retention({ quick = false }) {
+  // サクッと解くセットは即時採点だけなので、AI採点の説明を省く。
+  if (quick) return <p class="help" id="retention">ログインなしで回答できます。回答はこのブラウザで続きから開けます（Cookieを削除すると開けなくなります）。</p>;
   return <p class="help" id="retention">ログインなしで回答できます。匿名の回答はこのブラウザで続きから開けます（Cookieを削除すると開けなくなります）。記述式・実装のAI採点を利用するときだけ、許可されたアカウントでログインしてください。AI採点には誤りが含まれることがあります。実装コードは実行せず、ケースと採点基準に照らして評価します。</p>;
 }
 
@@ -29,14 +31,18 @@ export function QuizPage({ page }) {
     const { set, attempts } = page;
     const categories = [...new Set(set.questions.map((q) => QUESTION_CATEGORIES[categoryOf(q)]))].join('・');
     return <Document title={set.title} back={backLink(set)} backLabel={backLabel(set)}><Source set={set} /><section id="setup">
-      <p id="set-description">全{set.questions.length}問（{categories}）。ログインなしで回答できます。すべて1問ずつ出題し、選択式・並べ替えは即時採点、記述式・実装は1問ごとに回答を保存できます。保存後は回答例・採点基準を確認できます。AI採点の利用時だけログインが必要です。</p>
+      {set.effort === 'quick'
+        ? <p id="set-description"><span class="tag">{QUIZ_EFFORTS.quick}</span> 全{set.questions.length}問（{categories}）。短い選択式だけのセットです。1問ずつ出題し、選ぶとすぐに採点します。ログインは不要です。</p>
+        : <p id="set-description">全{set.questions.length}問（{categories}）。ログインなしで回答できます。すべて1問ずつ出題し、選択式・並べ替えは即時採点、記述式・実装は1問ごとに回答を保存できます。保存後は回答例・採点基準を確認できます。AI採点の利用時だけログインが必要です。</p>}
       {set.questions.some((q) => q.implementation) && <p class="help">実装問題はPCでコードを書いて回答します。スマホ画面ではコードを読んで関数や処理を選ぶ問題になります。開始時の回答形式で続きから再開できます。</p>}
       <div id="previous-attempts">{attempts.map((attempt) => <p><a href={attemptUrl(attempt.id)}>{attempt.status === 'graded' ? '採点結果を見る' : '前の回答を開く'}{set.questions.some((q) => q.implementation) ? ` · ${attempt.implementation_mode === 'reading' ? 'コード読解' : 'コード実装'}` : ''} ({new Date(attempt.created_at * 1000).toLocaleDateString('ja-JP')})</a></p>)}</div>
       <StartForm set={set} />
     </section></Document>;
   }
+  // 疲れているときにすぐ選べるよう、サクッと解くセットを先に並べる。
+  const sets = [...page.sets.filter((set) => set.effort === 'quick'), ...page.sets.filter((set) => set.effort !== 'quick')];
   return <Document><p class="quiz-source" id="source-title">{page.spec || '仕様そのものと、PR の変更内容を確認できます。'}</p><section id="set-list"><h2>問題を選ぶ</h2><ul class="cardlist" id="sets">
-    {page.sets.map((set) => <li><a href={`/quiz?set=${set.id}`}>{set.title}<span class="when">{sourceLabel(set)}{set.spec && set.pullRequest ? ` · PR #${set.pullRequest.number}` : ''}</span></a></li>)}
+    {sets.map((set) => <li><a href={`/quiz?set=${set.id}`}>{set.title}<span class="when">{set.effort === 'quick' && <><span class="tag">{QUIZ_EFFORTS.quick}</span> </>}{sourceLabel(set)}{set.spec && set.pullRequest ? ` · PR #${set.pullRequest.number}` : ''}</span></a></li>)}
     {!page.sets.length && <li>公開済みの問題はまだありません。</li>}
   </ul></section></Document>;
 }
@@ -78,6 +84,6 @@ function AttemptPage({ page }) {
     </form>
     {question && saved && <form method="get" action="/quiz"><input type="hidden" name="attempt" value={data.id} />{next && <input type="hidden" name="question" value={next.id} />}<button class="btn" id="next-question" type="submit">{next ? '次の問題へ' : '結果を見る'}</button></form>}
     {results && data.set.inconsistencies?.length > 0 && <aside class="status"><strong>仕様と実装の不整合</strong>{data.set.inconsistencies.map((item) => <><p>{item.description}</p><References set={data.set} ids={item.referenceIds} /></>)}</aside>}
-    <Retention />
+    <Retention quick={data.set.effort === 'quick'} />
   </Document>;
 }

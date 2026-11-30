@@ -2,9 +2,9 @@
 
 readRFCInMobile は作成済みの JSON を読み、出題・回答・即時採点を行う。問題を誰が、どの AI やエディタで作ったかは問わない。作問 API の実行履歴は不要。
 
-[作問スキル](../../../skills/quiz-authoring/SKILL.md)がカテゴリと回答方式を定義し、`worker/contracts.js` が正式なファイル形式を検証する。仕様問題は [RFC 7591 のサンプル](../questions/spec/rfc-7591.json)、実装問題は [実装問題のサンプル](../questions/spec/rfc-7591-implementation.json)を参照する。
+[作問スキル](../../../skills/quiz-authoring/SKILL.md)がカテゴリと回答方式を定義し、`worker/contracts.js` が正式なファイル形式を検証する。仕様問題は [RFC 7591 のサンプル](../questions/spec/rfc-7591.json)、実装問題は [実装問題のサンプル](../questions/spec/rfc-7591-implementation.json)を参照する。1ファイルの問題数・出典数に上限はない。短い選択式だけのセットには `"effort": "quick"` を付ける（形式は[運用手順](quiz-service.md#サクッと解くセット)）。
 
-PR 問題では仕様を指定しなければ `spec:null` とし、`pullRequest` に `repository,number,baseSha,headSha`、`references` に対象 head の差分を保存する。保存場所は `apps/quiz/questions/pr/<owner>/<repo>/<PR番号>/<問題ID>.json`。必要な問題数を用意でき、20問・40出典の上限は PR 問題には適用しない。
+PR 問題では仕様を指定しなければ `spec:null` とし、`pullRequest` に `repository,number,baseSha,headSha`、`references` に対象 head の差分を保存する。保存場所は `apps/quiz/questions/pr/<owner>/<repo>/<PR番号>/<問題ID>.json`。
 
 作問中は `status:"draft"`、公開するファイルは `status:"published"` にする。正解・解説・採点基準は `solutions` に置く。問題文や初期コードへ正解を混ぜない。
 

@@ -3,8 +3,8 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { buildContext } from './context.mjs';
-import { validateSet, validateCategories, sha, filePath } from '../../worker/contracts.js';
-import { QUESTION_CATEGORIES } from '../../shared/quiz-types.js';
+import { validateSet, validateCategories, validateEffort, sha, filePath } from '../../worker/contracts.js';
+import { QUESTION_CATEGORIES, QUICK_CATEGORIES } from '../../shared/quiz-types.js';
 import { questionKind, questionFilePath, materialFilePath } from '../../shared/question-paths.js';
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -50,11 +50,18 @@ try {
         specRef: options['spec-ref'] || 'HEAD', focusPaths: (options.paths || '').split(/[,\n]/).map((p) => p.trim()).filter(Boolean),
         questionRepository: process.env.QUESTION_REPOSITORY || 'maronnjapan/readRFCInMobile' });
     }
-    const requestedCount = options.count || (command === 'generate' ? payload.questionCount || Object.keys(QUESTION_CATEGORIES).length : undefined);
+    const effort = validateEffort(options.effort || payload.effort);
+    const quick = effort === 'quick';
+    const defaultCategories = quick ? [...QUICK_CATEGORIES] : Object.keys(QUESTION_CATEGORIES);
+    const requestedCount = options.count || (command === 'generate' ? payload.questionCount || (quick ? 10 : defaultCategories.length) : undefined);
     const questionCount = requestedCount === undefined ? undefined : Number(requestedCount);
-    if (questionCount !== undefined && (!Number.isSafeInteger(questionCount) || questionCount < 1 || (command === 'generate' && !payload.context.pullRequest ))) throw new Error('問題数は正の整数で指定してください。仕様のみの AI 作問は2〜10問です。');
-    const questionCategories = validateCategories(options.categories ? options.categories.split(',').map((v) => v.trim()) : payload.questionCategories || Object.keys(QUESTION_CATEGORIES), command === 'prepare' ? Number.MAX_SAFE_INTEGER : questionCount);
-    Object.assign(payload, { questionCount, questionCategories });
+    if (questionCount !== undefined && (!Number.isSafeInteger(questionCount) || questionCount < 1)) throw new Error('問題数は正の整数で指定してください。');
+    // 保存済み資料のカテゴリは、同じ effort で保存したときだけ引き継ぐ。
+    const savedCategories = validateEffort(payload.effort) === effort ? payload.questionCategories : undefined;
+    const questionCategories = validateCategories(options.categories ? options.categories.split(',').map((v) => v.trim()) : savedCategories || defaultCategories, command === 'prepare' ? Number.MAX_SAFE_INTEGER : questionCount, effort);
+    // 通常のセットと保存先・ジョブを分ける。
+    if (quick && !payload.context.id.endsWith('-quick')) payload.context = { ...payload.context, id: `${payload.context.id}-quick` };
+    Object.assign(payload, { questionCount, questionCategories, effort: quick ? effort : undefined });
     if (command === 'prepare') {
       const path = materialFilePath(payload.context);
       const target = resolve(root, path);
@@ -66,7 +73,7 @@ try {
       if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `作問資料: \`${path}\`\n\nこの資料から別途問題 JSON を作成し、check・公開してください。\n`);
       process.exit(0);
     }
-    const generation = { context: payload.context, material: payload.material, questionCount, questionCategories };
+    const generation = { context: payload.context, material: payload.material, questionCount, questionCategories, ...(quick ? { effort } : {}) };
     if (Buffer.byteLength(JSON.stringify(generation)) > 290000) throw new Error('任意の AI 作問 API の入力上限を超えています。参照箇所を選ぶか、保存した全文資料から別途作問してください。');
     const submitted = await service('authoring/requests', generation);
     console.log(`作問ジョブ: ${submitted.id}`);
@@ -97,5 +104,5 @@ try {
     if (!filePath(options.path)) throw new Error('--path が必要です。');
     validateSet(JSON.parse(await readFile(resolve(root, options.path), 'utf8')));
     console.log('問題形式・採点基準・出典: OK');
-  } else throw new Error('prepare [--spec ID] [--source ID|owner/repository] [--pr N] [--paths PATH,...] / generate [--materials PATH | --materials-commit SHA --materials-path PATH] [--count N] [--categories CATEGORY,...] / check --path PATH / publish --commit SHA --path PATH');
+  } else throw new Error('prepare [--spec ID] [--source ID|owner/repository] [--pr N] [--paths PATH,...] / generate [--materials PATH | --materials-commit SHA --materials-path PATH] [--count N] [--categories CATEGORY,...] [--effort quick] / check --path PATH / publish --commit SHA --path PATH');
 } catch (error) { console.error(error.message); process.exitCode = 1; }

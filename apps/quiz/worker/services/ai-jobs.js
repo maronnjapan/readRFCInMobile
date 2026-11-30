@@ -19,7 +19,7 @@ export async function requestPullRequestSync(env, setId) {
 export async function createAiJob(env, { operation, target, owner, input, context, profile }) {
   const id = crypto.randomUUID();
   const prepared = { executorInput: buildAiInput(operation, input),
-    questionCount: input.questionCount, questionCategories: input.questionCategories, promptVersion: input.promptVersion };
+    questionCount: input.questionCount, questionCategories: input.questionCategories, effort: input.effort, promptVersion: input.promptVersion };
   const result = await env.DB.prepare('INSERT OR IGNORE INTO ai_jobs (id, operation, target_id, owner, profile, input_json, context_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, operation, target, owner, profile, JSON.stringify(prepared), JSON.stringify(context), now(), now()).run();
   const saved = result.meta.changes ? id : (await env.DB.prepare("SELECT id FROM ai_jobs WHERE operation = ? AND target_id = ? AND status IN ('queued', 'dispatching', 'submitted')").bind(operation, target).first()).id;

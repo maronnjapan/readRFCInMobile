@@ -1,4 +1,4 @@
-import { QUESTION_CATEGORIES, ANSWER_TYPES, CODE_LANGUAGES, categoryOf, isImmediate, needsGrading, sameAnswer } from '../shared/quiz-types.js';
+import { QUESTION_CATEGORIES, ANSWER_TYPES, CODE_LANGUAGES, QUIZ_EFFORTS, QUICK_CATEGORIES, QUICK_LIMITS, effortOf, categoryOf, isImmediate, needsGrading, sameAnswer } from '../shared/quiz-types.js';
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -16,7 +16,7 @@ export function validateContext(c, { requirePrDiff = true } = {}) {
   if (c.spec != null && (!slug(c.spec.id) || !['proposed', 'adopted', 'obsolete', 'draft'].includes(c.spec.status)
       || !repository(c.spec.repository) || !sha(c.spec.commit) || !filePath(c.spec.path))) fail('仕様の ID・状態・固定コミットを確認してください。');
   if (!c.spec && !c.pullRequest) fail('仕様、または PR の出典が必要です。');
-  if (!Array.isArray(c.references) || !c.references.length || (!c.pullRequest && c.references.length > 40)) fail('出典が必要です。');
+  if (!Array.isArray(c.references) || !c.references.length) fail('出典が必要です。');
   const ids = new Set();
   for (const r of c.references) {
     if (!r || !slug(r.id) || ids.has(r.id) || !['spec', 'code', 'diff', 'pull_request'].includes(r.kind)
@@ -56,10 +56,16 @@ function validateImplementation(q, solution) {
       || !text(solution.mobileExplanation, 6000) || !text(solution.referenceCode, 16000)) fail('スマホ向けのコード読解問題・選択肢・正解・解説と、参考実装が必要です。');
 }
 
-export function validateCategories(value, count) {
+export function validateEffort(value = 'standard') {
+  if (typeof value !== 'string' || !Object.hasOwn(QUIZ_EFFORTS, value)) fail('セットの effort は standard または quick を指定してください。');
+  return value;
+}
+
+export function validateCategories(value, count, effort = 'standard') {
   if (value === undefined) return [];
   if (!Array.isArray(value) || !value.length || value.length > count || new Set(value).size !== value.length
       || value.some((v) => typeof v !== 'string' || !Object.hasOwn(QUESTION_CATEGORIES, v))) fail('出題カテゴリは問題数以内で指定してください。');
+  if (effort === 'quick' && value.some((v) => !QUICK_CATEGORIES.includes(v))) fail(`サクッと解くセットのカテゴリは ${QUICK_CATEGORIES.join('・')} から指定してください。`);
   return value;
 }
 
@@ -67,7 +73,8 @@ export function validateSet(value, { published = false } = {}) {
   validateContext(value);
   if (value.format !== 'spec-understanding-quiz' || value.version !== 1 || !['draft', 'published'].includes(value.status)
       || (published && value.status !== 'published')) fail('公開前に問題をレビューし、status を published にしてください。');
-  if (!Array.isArray(value.questions) || !value.questions.length || (!value.pullRequest && value.questions.length > 20) || !value.solutions || Array.isArray(value.solutions)) fail('問題と採点情報が必要です。');
+  if (!Array.isArray(value.questions) || !value.questions.length || !value.solutions || Array.isArray(value.solutions)) fail('問題と採点情報が必要です。');
+  const quick = validateEffort(effortOf(value)) === 'quick';
   const refs = new Set(value.references.map((r) => r.id));
   const ids = new Set();
   for (const q of value.questions) {
@@ -81,6 +88,10 @@ export function validateSet(value, { published = false } = {}) {
     ids.add(q.id);
     const s = value.solutions[q.id];
     if (!s || !text(s.explanation, 6000)) fail('各問題の解説が必要です。');
+    // 形式で負荷を保証する。長い問題や読解・記述は通常のセットに分ける。
+    if (quick && (q.type !== 'choice' || !QUICK_CATEGORIES.includes(categoryOf(q)) || q.scenario !== undefined || q.prompt.length > QUICK_LIMITS.prompt
+        || !validOptions(q.options) || q.options.length > QUICK_LIMITS.options || q.options.some((o) => o.length > QUICK_LIMITS.option)
+        || s.explanation.length > QUICK_LIMITS.explanation)) fail(`サクッと解くセットは、シナリオなしの短い選択式だけにしてください（${q.id}）。カテゴリは ${QUICK_CATEGORIES.join('・')}、選択肢は${QUICK_LIMITS.options}個・各${QUICK_LIMITS.option}文字、問題文は${QUICK_LIMITS.prompt}文字、解説は${QUICK_LIMITS.explanation}文字までです。`);
     if (q.type === 'choice') {
       if (!validOptions(q.options) || !Number.isInteger(s.answer) || s.answer < 0 || s.answer >= q.options.length) fail('選択肢と正解を確認してください。');
     } else if (q.type === 'ordering') {
@@ -103,7 +114,7 @@ export function validateSet(value, { published = false } = {}) {
   // 公開データと採点情報は別オブジェクトにし、AI の余計なプロパティを配信しない。
   return {
     public: {
-      logicalId: value.id, title: value.title,
+      logicalId: value.id, title: value.title, ...(quick ? { effort: 'quick' } : {}),
       spec: value.spec ? { id: value.spec.id, status: value.spec.status, repository: value.spec.repository, commit: value.spec.commit, path: value.spec.path } : null,
       pullRequest: value.pullRequest ? { repository: value.pullRequest.repository, number: value.pullRequest.number, baseSha: value.pullRequest.baseSha, headSha: value.pullRequest.headSha } : null,
       references: value.references.map(({ id, kind, repository, commit, path, startLine, endLine, reason }) => ({ id, kind, repository, commit, path, startLine, endLine, reason })),

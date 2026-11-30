@@ -19,8 +19,11 @@ export async function listQuestionSets(env, spec) {
   // 登録済みの固定版を先に並べ、デプロイに含まれる公開ファイルも取り込み操作なしで選べる。
   const sets = new Map(rows.map((row) => [row.id, row]));
   for (const row of bundledSets(env)) if ((!spec || row.spec_id === spec) && !sets.has(row.id)) sets.set(row.id, row);
-  return [...sets.values()].map((row) => ({ id: row.id, title: row.title, spec: JSON.parse(row.public_json).spec,
-    pullRequest: JSON.parse(row.pr_json || 'null'), revision: JSON.parse(row.revision_json) }));
+  return [...sets.values()].map((row) => {
+    const { spec, effort } = JSON.parse(row.public_json);
+    return { id: row.id, title: row.title, spec, ...(effort ? { effort } : {}),
+      pullRequest: JSON.parse(row.pr_json || 'null'), revision: JSON.parse(row.revision_json) };
+  });
 }
 export async function listAttempts(env, setId, user) {
   if (!env.DB) return [];
