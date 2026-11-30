@@ -3,7 +3,7 @@
   "version": 1,
   "id": "rfc-9449-quick-04-nonce-security",
   "title": "RFC 9449 DPoP サクッと 4/4: nonce・認可コード・セキュリティ",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "rfc-9449",
@@ -195,7 +195,7 @@
       "id": "nonce-purpose",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "サーバーが提供する nonce を使う主な目的はどれですか？",
+      "prompt": "サーバーが提供する nonce は、何のために使えますか？",
       "options": [
         "DPoP proof の有効期間を制限する",
         "アクセストークンの値を暗号化する",
@@ -213,7 +213,7 @@
       "prompt": "このエラーコードがクライアントに伝えることはどれですか？",
       "options": [
         "DPoP proof の署名が検証できない",
-        "DPoP proof に nonce を入れる必要がある",
+        "DPoP proof に nonce が必要である",
         "DPoP proof の鍵が登録されていない"
       ],
       "points": 1,
@@ -241,7 +241,7 @@
       "id": "client-keeps-one-nonce",
       "type": "choice",
       "category": "comparison",
-      "prompt": "サーバーは最近の nonce をある範囲で保持します。クライアントが保持する必要がある nonce の値は、いくつですか？",
+      "prompt": "サーバーは最近の nonce を一定の範囲で保持します。クライアントが保持する必要がある nonce の値は、いくつですか？",
       "options": [
         "1 つだけ",
         "最近の数個",
@@ -302,7 +302,7 @@
       "category": "vocabulary",
       "prompt": "このパラメーターの役割はどれですか？",
       "options": [
-        "認可コードをクライアントの DPoP 鍵に結び付ける",
+        "認可コードを DPoP 鍵に結び付ける",
         "アクセストークンの有効期間を指定する",
         "サーバーが提供した nonce を送り返す"
       ],
@@ -405,7 +405,7 @@
       "id": "nonce-reusable",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "サーバーが提供した nonce は、クライアントが 1 回使ったら、もう使えない。",
+      "prompt": "サーバーが提供した nonce は、1 回限りの使い捨てである。",
       "options": [
         "正しい",
         "誤り"
@@ -435,7 +435,7 @@
       "id": "no-long-lived-tokens",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "nonce の仕組みを使わない場合、長期間有効な DPoP のアクセストークンの発行は、どう定められていますか？",
+      "prompt": "nonce の仕組みを使わない場合、DPoP で制約された長期間有効なアクセストークンの発行は、どう定められていますか？",
       "options": [
         "MUST NOT",
         "SHOULD NOT",
@@ -498,7 +498,7 @@
     },
     "use-dpop-nonce-term": {
       "answer": 1,
-      "explanation": "§8。認可サーバーが nonce を提供する場合、nonce を含まないリクエストには、エラーコード use_dpop_nonce のエラーレスポンスで応答します。nonce が一致しなかったときも、同じエラーコードを使います。"
+      "explanation": "§8。認可サーバーが nonce を提供する場合、nonce を含まないリクエストには、エラーコード use_dpop_nonce のエラーレスポンスで応答します。nonce が一致せず、新しい nonce を提供するときも、同じエラーコードを使います。"
     },
     "dpop-nonce-header": {
       "answer": 2,
@@ -506,7 +506,7 @@
     },
     "client-keeps-one-nonce": {
       "answer": 0,
-      "explanation": "§8。意図されているのは、クライアントは nonce の値を 1 つだけ保持し、サーバーは最近の nonce をある範囲 (window) で保持する、という形です。"
+      "explanation": "§8。意図されているのは、クライアントは nonce の値を 1 つだけ保持し、サーバーは最近の nonce を一定の範囲 (ウィンドウ) で保持する、という形です。"
     },
     "nonce-in-200-response": {
       "answer": 0,
@@ -522,7 +522,7 @@
     },
     "dpop-jkt-term": {
       "answer": 0,
-      "explanation": "§10。発行された認可コードをクライアントの所有証明の鍵に結び付けるためのパラメーターです。これにより、認可フロー全体をエンドツーエンドで結び付けられます。"
+      "explanation": "§10。発行された認可コードをクライアントの所持証明の鍵に結び付けるためのパラメーターです。これにより、認可フロー全体をエンドツーエンドで結び付けられます。"
     },
     "dpop-jkt-location": {
       "answer": 1,
@@ -530,7 +530,7 @@
     },
     "dpop-jkt-same-as-jkt": {
       "answer": 0,
-      "explanation": "§10。dpop_jkt の値は、SHA-256 を使った所有証明の公開鍵の JWK Thumbprint で、jkt 確認方式で使われるのと同じ値です。"
+      "explanation": "§10。dpop_jkt の値は、SHA-256 を使った所持証明の公開鍵の JWK Thumbprint で、jkt 確認方式で使われるのと同じ値です。"
     },
     "dpop-jkt-optional": {
       "answer": 2,

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "rfc-9449-quick-01-basics",
   "title": "RFC 9449 DPoP サクッと 1/4: 基本と用語",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "rfc-9449",
@@ -21,7 +21,7 @@
       "path": "rfcs/rfc9449.txt",
       "startLine": 116,
       "endLine": 128,
-      "reason": "§1: DPoP の目的と、DPoP ヘッダーで鍵ペアの所有を証明する仕組み",
+      "reason": "§1: DPoP の目的と、DPoP ヘッダーで鍵ペアの所持を証明する仕組み",
       "excerpt": "   Demonstrating Proof of Possession (DPoP) is an application-level\n   mechanism for sender-constraining OAuth [RFC6749] access and refresh\n   tokens.  It enables a client to prove the possession of a public/\n   private key pair by including a DPoP header in an HTTP request.  The\n   value of the header is a JSON Web Token (JWT) [RFC7519] that enables\n   the authorization server to bind issued tokens to the public part of\n   a client's key pair.  Recipients of such tokens are then able to\n   verify the binding of the token to the key pair that the client has\n   demonstrated that it holds via the DPoP header, thereby providing\n   some assurance that the client presenting the token also possesses\n   the private key.  In other words, the legitimate presenter of the\n   token is constrained to be the sender that holds and proves\n   possession of the private part of the key pair."
     },
     {
@@ -209,13 +209,13 @@
       "referenceIds": [
         "intro"
       ],
-      "term": "proof of possession（所有証明）"
+      "term": "proof of possession（所持証明）"
     },
     {
       "id": "dpop-header-name",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "クライアントが鍵ペアの所有を証明するために、HTTP リクエストに含めるヘッダーはどれですか？",
+      "prompt": "クライアントが鍵ペアの所持を証明するために、HTTP リクエストに含めるヘッダーはどれですか？",
       "options": [
         "DPoP",
         "Authorization",
@@ -233,7 +233,7 @@
       "prompt": "この用語が表すトークンはどれですか？",
       "options": [
         "特定のリソースサーバーだけで使えるトークン",
-        "鍵の所有を証明した送信者だけが使えるトークン",
+        "鍵の所持を証明した送信者だけが使えるトークン",
         "発行から短い時間だけ使えるトークン"
       ],
       "points": 1,
@@ -353,7 +353,7 @@
       "id": "xss-in-client-out-of-scope",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "XSS でクライアントの中で実行されるコードがトークンを悪用することも、DPoP で防げる。",
+      "prompt": "XSS によってクライアントのコンテキストで実行されたコードによるトークンの悪用も、DPoP で防げる。",
       "options": [
         "正しい",
         "誤り"
@@ -371,7 +371,7 @@
       "options": [
         "認可サーバーが発行するアクセストークン",
         "リソースサーバーが返すエラーレスポンス",
-        "鍵の所有を示すためにクライアントが送る JWT"
+        "鍵の所持を示すためにクライアントが送る JWT"
       ],
       "points": 1,
       "referenceIds": [
@@ -413,7 +413,7 @@
       "id": "proof-on-resource-access",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "DPoP proof が必要なのはトークンリクエストだけで、アクセストークンを使うリクエストには必要ない。",
+      "prompt": "DPoP proof を送るのは、トークンリクエストのときだけである。",
       "options": [
         "正しい",
         "誤り"
@@ -488,15 +488,15 @@
     },
     "pop-term": {
       "answer": 0,
-      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで鍵ペアの所有を証明します。これにより、トークンを提示するクライアントが秘密鍵も持っていることを、ある程度保証できます。"
+      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで鍵ペアの所持を証明します。これにより、トークンを提示するクライアントが秘密鍵も持っていることを、ある程度保証できます。"
     },
     "dpop-header-name": {
       "answer": 0,
-      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで、公開鍵と秘密鍵のペアを所有していることを証明します。"
+      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで、公開鍵と秘密鍵のペアを所持していることを証明します。"
     },
     "sender-constrained-term": {
       "answer": 1,
-      "explanation": "§1。トークンを鍵ペアに結び付け、その秘密鍵を保持して所有を証明する送信者だけを、トークンの正当な提示者にします。"
+      "explanation": "§1。トークンを鍵ペアに結び付け、その秘密鍵を保持して所持を証明する送信者だけを、トークンの正当な提示者にします。"
     },
     "application-level": {
       "answer": 0,
@@ -532,7 +532,7 @@
     },
     "dpop-proof-term": {
       "answer": 2,
-      "explanation": "§3。DPoP proof は、HTTP リクエストのヘッダーとして送る JWT です。クライアントはこれを使って、ある公開鍵に対応する秘密鍵の所有を証明します。"
+      "explanation": "§3。DPoP proof は、HTTP リクエストのヘッダーとして送る JWT です。クライアントはこれを使って、ある公開鍵に対応する秘密鍵の所持を証明します。"
     },
     "optional-nonce": {
       "answer": 2,
@@ -544,7 +544,7 @@
     },
     "proof-on-resource-access": {
       "answer": 1,
-      "explanation": "§3。アクセストークンを使うときも、クライアントは、そのリクエストに対する DPoP proof を含むヘッダーを追加して、秘密鍵の所有を証明する必要があります。"
+      "explanation": "§3。アクセストークンを使うときも、クライアントは、そのリクエストに対する DPoP proof を含むヘッダーを追加して、秘密鍵の所持を証明する必要があります。"
     },
     "who-verifies-key-match": {
       "answer": 2,

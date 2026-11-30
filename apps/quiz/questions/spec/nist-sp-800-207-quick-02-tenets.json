@@ -3,7 +3,7 @@
   "version": 1,
   "id": "nist-sp-800-207-quick-02-tenets",
   "title": "NIST SP 800-207 ゼロトラスト サクッと 2/4: 7 つの基本原則と前提",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "pdf-0290d6ece2487428",
@@ -64,9 +64,9 @@
       "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
       "path": "apps/quiz/specs/nist-sp-800-207.txt",
       "startLine": 189,
-      "endLine": 189,
+      "endLine": 191,
       "reason": "§2.1 基本原則 4: 動的ポリシー、ポリシーの意味、行動属性",
-      "excerpt": "4. Access to resources is determined by dynamic policy—including the observable state of client identity, application/service, and the requesting asset—and may include other behavioral and environmental attributes. An organization protects resources by defining what resources it has, who its members are (or ability to authenticate users from a federated community), and what access to resources those members need. For zero trust, client identity can include the user account (or service identity) and any associated attributes assigned by the enterprise to that account or artifacts to authenticate automated tasks. Requesting asset state can include device characteristics such as software versions installed, network location, time/date of request, previously observed behavior, and installed credentials. Behavioral attributes include, but not limited to, automated subject analytics, device analytics, and measured deviations from observed usage patterns. Policy is the set of access rules based on attributes that an organization assigns to a subject, data asset, or application. Environmental attributes may include such factors as requestor"
+      "excerpt": "4. Access to resources is determined by dynamic policy—including the observable state of client identity, application/service, and the requesting asset—and may include other behavioral and environmental attributes. An organization protects resources by defining what resources it has, who its members are (or ability to authenticate users from a federated community), and what access to resources those members need. For zero trust, client identity can include the user account (or service identity) and any associated attributes assigned by the enterprise to that account or artifacts to authenticate automated tasks. Requesting asset state can include device characteristics such as software versions installed, network location, time/date of request, previously observed behavior, and installed credentials. Behavioral attributes include, but not limited to, automated subject analytics, device analytics, and measured deviations from observed usage patterns. Policy is the set of access rules based on attributes that an organization assigns to a subject, data asset, or application. Environmental attributes may include such factors as requestor\n\n- network location, time, reported active attacks, etc. These rules and attributes are based on the needs of the business process and acceptable level of risk. Resource access and action permission policies can vary based on the sensitivity of the resource/data. Least privilege principles are applied to restrict both visibility and accessibility."
     },
     {
       "id": "tenet-monitor-assets",
@@ -246,7 +246,7 @@
       "category": "knowledge",
       "prompt": "リソースへのアクセスは、何によって決定されますか？",
       "options": [
-        "静的なポリシー",
+        "静的ポリシー",
         "動的ポリシー",
         "資産の所有形態"
       ],
@@ -262,7 +262,7 @@
       "prompt": "基本原則の説明で、この用語が表すものはどれですか？",
       "options": [
         "属性に基づくアクセスルールの集合",
-        "観測された利用パターンの記録",
+        "収集したログとトラフィックの記録",
         "発行済みのクレデンシャルの一覧"
       ],
       "points": 1,
@@ -277,9 +277,9 @@
       "category": "vocabulary",
       "prompt": "この用語の例として挙げられているものはどれですか？",
       "options": [
-        "観測された利用パターンからの逸脱の測定結果",
-        "ユーザーアカウントに割り当てられた関連属性",
-        "デバイスにインストールされているクレデンシャル"
+        "リクエストが行われた日時",
+        "利用パターンからの逸脱の測定結果",
+        "リクエスト元のネットワーク上の場所"
       ],
       "points": 1,
       "referenceIds": [
@@ -352,7 +352,7 @@
       "category": "knowledge",
       "prompt": "エンタープライズは、資産や通信の現在の状態に関する情報を、どれだけ収集しますか？",
       "options": [
-        "侵害が疑われるときだけ",
+        "規制で求められる分だけ",
         "必要最小限だけ",
         "可能な限り多く"
       ],
@@ -365,11 +365,11 @@
       "id": "special-relationship-users",
       "type": "choice",
       "category": "comparison",
-      "prompt": "ZT に基づくポリシーの一部を実施できる場合があるのは、どのエンタープライズ外のユーザーですか？",
+      "prompt": "ZT に基づくポリシーの一部を実施できる場合があるのは、どのユーザーですか？",
       "options": [
         "一般のインターネットユーザー",
-        "登録顧客や従業員の扶養家族",
-        "匿名の一般向けサービスの利用者"
+        "組織と特別な関係にあるユーザー",
+        "匿名で公開サービスを使うユーザー"
       ],
       "points": 1,
       "referenceIds": [
@@ -377,13 +377,14 @@
       ]
     },
     {
-      "id": "private-network-not-trust-zone",
+      "id": "act-as-if-attacker-present",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "エンタープライズのプライベートネットワーク全体は、暗黙的信頼ゾーンとみなされる。",
+      "prompt": "資産は、エンタープライズネットワーク上に何が存在するかのように、常に振る舞うべきですか？",
       "options": [
-        "正しい",
-        "誤り"
+        "攻撃者",
+        "管理者",
+        "来訪者"
       ],
       "points": 1,
       "referenceIds": [
@@ -394,11 +395,11 @@
       "id": "byod-term",
       "type": "choice",
       "category": "vocabulary",
-      "prompt": "この用語が表す方針はどれですか？",
+      "prompt": "この用語が表す方針は、何を認めるものですか？",
       "options": [
-        "エンタープライズ所有のデバイスの社外への持ち出しを認める",
-        "訪問者へのエンタープライズ所有のデバイスの貸し出しを認める",
-        "エンタープライズ所有ではないデバイスでのリソース利用を認める"
+        "貸与されたデバイスを社外に持ち出す",
+        "来訪者にエンタープライズのデバイスを貸す",
+        "自分のデバイスでエンタープライズリソースを使う"
       ],
       "points": 1,
       "referenceIds": [
@@ -425,11 +426,11 @@
       "id": "evaluation-continues",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "資産のセキュリティ態勢の評価は、いつまで継続すべきですか？",
+      "prompt": "資産のセキュリティ態勢の評価は、どの期間にわたって行うべきですか？",
       "options": [
         "セッションが続く間",
-        "最初の認証が終わるまで",
-        "デバイスを登録するまで"
+        "最初の認証の時だけ",
+        "デバイスの登録の時だけ"
       ],
       "points": 1,
       "referenceIds": [
@@ -444,7 +445,7 @@
       "options": [
         "敵対的なもの",
         "信頼できるもの",
-        "エンタープライズ所有と同等のもの"
+        "監視されていないもの"
       ],
       "points": 1,
       "referenceIds": [
@@ -496,8 +497,8 @@
       "explanation": "§2.1。ポリシーとは、組織がサブジェクト、データ資産、アプリケーションに割り当てる属性に基づく、アクセスルールの集合です。"
     },
     "behavioral-attributes-term": {
-      "answer": 0,
-      "explanation": "§2.1。行動属性には、自動化されたサブジェクト分析、デバイス分析、観測された利用パターンからの逸脱の測定結果などが含まれます。"
+      "answer": 1,
+      "explanation": "§2.1。行動属性には、自動化されたサブジェクト分析、デバイス分析、観測された利用パターンからの逸脱の測定結果などが含まれます。リクエスト元のネットワーク上の場所や時刻は、環境属性の例です。"
     },
     "no-asset-inherently-trusted": {
       "answer": 1,
@@ -523,8 +524,8 @@
       "answer": 1,
       "explanation": "§2.1。組織は、一般のインターネットユーザーのような外部の主体に内部ポリシーを課すことはできません。登録顧客や従業員の扶養家族のように、組織と特別な関係にあるユーザーには、ZT に基づくポリシーの一部を実施できる場合があります。"
     },
-    "private-network-not-trust-zone": {
-      "answer": 1,
+    "act-as-if-attacker-present": {
+      "answer": 0,
       "explanation": "§2.2。エンタープライズのプライベートネットワーク全体が、暗黙的信頼ゾーンとみなされることはありません。資産は、エンタープライズネットワーク上に攻撃者が存在するかのように、常に振る舞うべきです。"
     },
     "byod-term": {

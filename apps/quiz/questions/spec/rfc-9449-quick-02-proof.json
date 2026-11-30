@@ -3,7 +3,7 @@
   "version": 1,
   "id": "rfc-9449-quick-02-proof",
   "title": "RFC 9449 DPoP サクッと 2/4: DPoP proof の中身",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "rfc-9449",
@@ -97,9 +97,9 @@
       "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
       "path": "rfcs/rfc9449.txt",
       "startLine": 487,
-      "endLine": 501,
-      "reason": "§4.3: DPoP proof の検査項目 (ヘッダーと署名)",
-      "excerpt": "   To validate a DPoP proof, the receiving server MUST ensure the\n   following:\n\n   1.   There is not more than one DPoP HTTP request header field.\n   2.   The DPoP HTTP request header field value is a single and well-\n        formed JWT.\n   3.   All required claims per Section 4.2 are contained in the JWT.\n   4.   The typ JOSE Header Parameter has the value dpop+jwt.\n   5.   The alg JOSE Header Parameter indicates a registered asymmetric\n        digital signature algorithm [IANA.JOSE.ALGS], is not none, is\n        supported by the application, and is acceptable per local\n        policy.\n   6.   The JWT signature verifies with the public key contained in the\n        jwk JOSE Header Parameter.\n   7.   The jwk JOSE Header Parameter does not contain a private key."
+      "endLine": 516,
+      "reason": "§4.3: DPoP proof の検査項目",
+      "excerpt": "   To validate a DPoP proof, the receiving server MUST ensure the\n   following:\n\n   1.   There is not more than one DPoP HTTP request header field.\n   2.   The DPoP HTTP request header field value is a single and well-\n        formed JWT.\n   3.   All required claims per Section 4.2 are contained in the JWT.\n   4.   The typ JOSE Header Parameter has the value dpop+jwt.\n   5.   The alg JOSE Header Parameter indicates a registered asymmetric\n        digital signature algorithm [IANA.JOSE.ALGS], is not none, is\n        supported by the application, and is acceptable per local\n        policy.\n   6.   The JWT signature verifies with the public key contained in the\n        jwk JOSE Header Parameter.\n   7.   The jwk JOSE Header Parameter does not contain a private key.\n   8.   The htm claim matches the HTTP method of the current request.\n   9.   The htu claim matches the HTTP URI value for the HTTP request in\n        which the JWT was received, ignoring any query and fragment\n        parts.\n   10.  If the server provided a nonce value to the client, the nonce\n        claim matches the server-provided nonce value.\n   11.  The creation time of the JWT, as determined by either the iat\n        claim or a server managed timestamp via the nonce claim, is\n        within an acceptable window (see Section 11.1).\n   12.  If presented to a protected resource in conjunction with an\n        access token,\n        *  ensure that the value of the ath claim equals the hash of\n           that access token, and\n        *  confirm that the public key to which the access token is\n           bound matches the public key from the DPoP proof."
     },
     {
       "id": "normalization",
@@ -251,9 +251,9 @@
       "category": "vocabulary",
       "prompt": "DPoP proof のこのクレームに入れる値はどれですか？",
       "options": [
-        "認可サーバーの発行者識別子",
-        "リクエストの HTTP ターゲット URI",
-        "クライアントのリダイレクト URI"
+        "リクエストのクエリ部分",
+        "リクエストのターゲット URI",
+        "リクエストのメッセージ本文"
       ],
       "points": 1,
       "referenceIds": [
@@ -313,7 +313,7 @@
       "prompt": "ath クレームが DPoP proof に必須になるのは、どのときですか？",
       "options": [
         "認可サーバーに認可コードを送るとき",
-        "保護されたリソースにアクセストークンを提示するとき",
+        "保護されたリソースにアクセストークンを送るとき",
         "認可サーバーにリフレッシュトークンを送るとき"
       ],
       "points": 1,
@@ -329,7 +329,7 @@
       "options": [
         "サーバーから提供された最近の nonce",
         "クライアントが自分で生成した乱数",
-        "ID Token に含まれている nonce"
+        "ID トークンに含まれている nonce"
       ],
       "points": 1,
       "referenceIds": [
@@ -338,19 +338,17 @@
       "term": "nonce クレーム"
     },
     {
-      "id": "always-required-claim",
+      "id": "single-dpop-header",
       "type": "choice",
-      "category": "comparison",
-      "prompt": "jti・ath・nonce のうち、どの DPoP proof にも必須のクレームはどれですか？",
+      "category": "knowledge",
+      "prompt": "サーバーは、リクエストの DPoP ヘッダーフィールドが 1 つだけであることを確かめる。",
       "options": [
-        "jti",
-        "ath",
-        "nonce"
+        "正しい",
+        "誤り"
       ],
       "points": 1,
       "referenceIds": [
-        "payload-claims",
-        "conditional-claims"
+        "checks-signature"
       ]
     },
     {
@@ -434,7 +432,7 @@
     },
     "proof-alone-not-access-control": {
       "answer": 1,
-      "explanation": "§4。DPoP proof は鍵の所有を示すもので、それ自体は認証やアクセス制御の仕組みではありません。有効な DPoP proof だけでは、アクセス制御の判断を下すのに十分ではありません。"
+      "explanation": "§4。DPoP proof は鍵の所持を示すもので、それ自体は認証やアクセス制御の仕組みではありません。有効な DPoP proof だけでは、アクセス制御の判断を下すのに十分ではありません。"
     },
     "typ-value": {
       "answer": 1,
@@ -484,9 +482,9 @@
       "answer": 0,
       "explanation": "§4.2。サーバーがレスポンスで DPoP-Nonce HTTP ヘッダーを提供した場合、DPoP proof には、そのヘッダーで提供された最近の nonce を入れた nonce クレームが必須になります。"
     },
-    "always-required-claim": {
+    "single-dpop-header": {
       "answer": 0,
-      "explanation": "§4.2。jti・htm・htu・iat は、どの DPoP proof にも必須です。ath と nonce は、それぞれ決まった場合にだけ必須になります。"
+      "explanation": "§4.3。DPoP proof を検証するとき、サーバーは、DPoP HTTP リクエストヘッダーフィールドが 2 つ以上ないことを確かめなければなりません (MUST)。"
     },
     "other-claims-allowed": {
       "answer": 0,

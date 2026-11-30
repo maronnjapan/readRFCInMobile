@@ -3,7 +3,7 @@
   "version": 1,
   "id": "nist-sp-800-207-quick-01-basics",
   "title": "NIST SP 800-207 ゼロトラスト サクッと 1/4: 基本と用語",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "pdf-0290d6ece2487428",
@@ -291,10 +291,10 @@
       "id": "choke-points",
       "type": "choice",
       "category": "comparison",
-      "prompt": "かつてのセキュリティポリシーは、ほとんど静的で、主にどこで実施されていましたか？",
+      "prompt": "かつてのセキュリティポリシーは、ほとんど静的で、どこで実施されていましたか？",
       "options": [
         "個々のリソースの直前",
-        "大規模な「チョークポイント」",
+        "大規模なチョークポイント",
         "個々のデバイス上のエージェント"
       ],
       "points": 1,
@@ -320,7 +320,7 @@
       "id": "network-viewed-compromised",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "ZT の実用上の定義では、ネットワークをどのようなものと見なしますか？",
+      "prompt": "ZT の実用上の定義では、ネットワークをどのようなものとみなしますか？",
       "options": [
         "境界の内側は安全なもの",
         "所有者によって信頼度が違うもの",
@@ -454,10 +454,10 @@
       "id": "pdp-pep-closer",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "ゼロトラストは、PDP/PEP を、何のより近くに移すことを軸にしていますか？",
+      "prompt": "ゼロトラストは、PDP/PEP を何に近づけることを軸にしていますか？",
       "options": [
-        "ネットワークの境界",
         "インターネットとの接続点",
+        "サブジェクトのデバイス",
         "リソース"
       ],
       "points": 1,
@@ -509,7 +509,7 @@
     },
     "network-viewed-compromised": {
       "answer": 2,
-      "explanation": "§2。ZT は、ネットワークが侵害されているものと見なされる状況下で、正確で最小権限の、リクエストごとのアクセス決定を実施する際の不確実性を最小化するために設計された、概念と考え方の集合です。"
+      "explanation": "§2。ZT は、ネットワークが侵害されているものとみなされる状況下で、正確で最小権限の、リクエストごとのアクセス決定を実施する際の不確実性を最小化するために設計された、概念と考え方の集合です。"
     },
     "zt-zta-definition": {
       "answer": 1,

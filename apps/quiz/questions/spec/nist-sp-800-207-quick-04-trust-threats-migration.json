@@ -3,7 +3,7 @@
   "version": 1,
   "id": "nist-sp-800-207-quick-04-trust-threats-migration",
   "title": "NIST SP 800-207 ゼロトラスト サクッと 4/4: 信頼アルゴリズム・脅威・移行",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "pdf-0290d6ece2487428",
@@ -96,10 +96,10 @@
       "repository": "maronnjapan/readRFCInMobile",
       "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
       "path": "apps/quiz/specs/nist-sp-800-207.txt",
-      "startLine": 421,
+      "startLine": 419,
       "endLine": 421,
       "reason": "§5.1: ZTA の判断プロセスの破壊",
-      "excerpt": "In ZTA, the policy engine and policy administrator are the key components of the entire enterprise. No communication between enterprise resources occurs unless it is approved and possibly configured by the PE and PA. This means that these components must be properly configured and maintained. Any enterprise administrator with configuration access to the PE’s rules may be able to perform unapproved changes or make mistakes that can disrupt enterprise operations. Likewise, a compromised PA could allow access to resources that would otherwise not be approved (e.g., to a subverted, personally-owned device). Mitigating associated risks means the PE and PA components must be properly configured and monitored, and any configuration changes must be logged and subject to audit."
+      "excerpt": "### 5.1 Subversion of ZTA Decision Process  {#section-5.1}\n\nIn ZTA, the policy engine and policy administrator are the key components of the entire enterprise. No communication between enterprise resources occurs unless it is approved and possibly configured by the PE and PA. This means that these components must be properly configured and maintained. Any enterprise administrator with configuration access to the PE’s rules may be able to perform unapproved changes or make mistakes that can disrupt enterprise operations. Likewise, a compromised PA could allow access to resources that would otherwise not be approved (e.g., to a subverted, personally-owned device). Mitigating associated risks means the PE and PA components must be properly configured and monitored, and any configuration changes must be logged and subject to audit."
     },
     {
       "id": "encrypted-metadata",
@@ -129,10 +129,10 @@
       "repository": "maronnjapan/readRFCInMobile",
       "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
       "path": "apps/quiz/specs/nist-sp-800-207.txt",
-      "startLine": 463,
+      "startLine": 461,
       "endLine": 463,
       "reason": "§5.6: 独自データ形式やソリューションへの依存",
-      "excerpt": "ZTA relies on several different data sources to make access decisions, including information about the requesting subject, asset used, enterprise and external intelligence, and threat analysis. Often, the assets used to store and process this information do not have a common, open standard on how to interact and exchange information. This can lead to instances where an enterprise is locked into a subset of providers due to interoperability issues. If one provider has a security issue or disruption, an enterprise may not be able to migrate to a new provider without extreme cost (e.g., replacing several assets) or going through a long transition program (e.g., translating policy rules from one proprietary format to another). Like DoS attacks, this risk is not unique to ZTA, but because ZTA is heavily dependent on the dynamic access of information (both enterprise and service providers), disruption can affect the core business functions of an enterprise. To mitigate associated risks, enterprises should evaluate service providers on a holistic basis by considering factors such as vendor security controls, enterprise switching costs, and supply chain risk management in addition to more typical factors such as performance, stability, etc."
+      "excerpt": "### 5.6 Reliance on Proprietary Data Formats or Solutions  {#section-5.6}\n\nZTA relies on several different data sources to make access decisions, including information about the requesting subject, asset used, enterprise and external intelligence, and threat analysis. Often, the assets used to store and process this information do not have a common, open standard on how to interact and exchange information. This can lead to instances where an enterprise is locked into a subset of providers due to interoperability issues. If one provider has a security issue or disruption, an enterprise may not be able to migrate to a new provider without extreme cost (e.g., replacing several assets) or going through a long transition program (e.g., translating policy rules from one proprietary format to another). Like DoS attacks, this risk is not unique to ZTA, but because ZTA is heavily dependent on the dynamic access of information (both enterprise and service providers), disruption can affect the core business functions of an enterprise. To mitigate associated risks, enterprises should evaluate service providers on a holistic basis by considering factors such as vendor security controls, enterprise switching costs, and supply chain risk management in addition to more typical factors such as performance, stability, etc."
     },
     {
       "id": "npe-risk",
@@ -306,7 +306,7 @@
       "prompt": "マルチクラウドのユースケースで、各アプリケーション/サービスやデータソースのアクセスポイントに置くものはどれですか？",
       "options": [
         "PEP",
-        "PE",
+        "PA",
         "VPN"
       ],
       "points": 1,
@@ -453,7 +453,7 @@
       "options": [
         "境界型のネットワークと ZTA を、長く併用する",
         "ビジネスプロセスを、1 つずつ ZTA に移行する",
-        "ゼロトラストアーキテクチャを、一から構築する"
+        "ZTA を、一から構築する"
       ],
       "points": 1,
       "referenceIds": [
@@ -482,7 +482,7 @@
       "category": "vocabulary",
       "prompt": "この用語が表すものはどれですか？",
       "options": [
-        "訪問者が持ち込んだ、エンタープライズ所有ではないデバイス",
+        "来訪者が持ち込んだ、エンタープライズ所有ではないデバイス",
         "エンタープライズ所有だが、他と同じようには管理されていないリソース",
         "攻撃者に乗っ取られた、エンタープライズ所有のデバイス"
       ],
@@ -496,10 +496,11 @@
       "id": "start-low-risk",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "ZTA への最初の移行は、組織にとって最も重要なビジネスプロセスから始めるのがよい。",
+      "prompt": "ZTA への最初の移行で、まず選ぶことが考えられるのは、どのビジネスプロセスですか？",
       "options": [
-        "正しい",
-        "誤り"
+        "最も重要なプロセス",
+        "全員が使うプロセス",
+        "リスクの低いプロセス"
       ],
       "points": 1,
       "referenceIds": [
@@ -595,7 +596,7 @@
       "explanation": "§7.3.2。シャドー IT は、エンタープライズの所有でありながら、他のリソースのようには管理されていないリソースです。エンタープライズが所有していない資産とともに、可能な限りカタログ化すべきです。"
     },
     "start-low-risk": {
-      "answer": 1,
+      "answer": 2,
       "explanation": "§7.3.3。最初の移行では、中断が生じても組織全体に悪影響が及ぶ可能性が低い、リスクの低いビジネスプロセスから始めることが考えられます。十分な経験を積んだら、より重要なビジネスプロセスを候補にできます。"
     },
     "reporting-only-grants-most": {

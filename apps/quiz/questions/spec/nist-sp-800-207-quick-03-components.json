@@ -3,7 +3,7 @@
   "version": 1,
   "id": "nist-sp-800-207-quick-03-components",
   "title": "NIST SP 800-207 ゼロトラスト サクッと 3/4: コンポーネント・方式・展開モデル",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "pdf-0290d6ece2487428",
@@ -53,9 +53,9 @@
       "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
       "path": "apps/quiz/specs/nist-sp-800-207.txt",
       "startLine": 221,
-      "endLine": 221,
+      "endLine": 223,
       "reason": "§3: ポリシー実施ポイント（PEP）の役割",
-      "excerpt": "- Policy enforcement point (PEP): This system is responsible for enabling, monitoring, and eventually terminating connections between a subject and an enterprise resource. The PEP communicates with the PA to forward requests and/or receive policy updates from the PA. This is a single logical component in ZTA but may be broken into two different components: the client (e.g., agent on a laptop) and resource side (e.g., gateway component in front of resource that controls access) or a single portal component that acts as a gatekeeper for communication paths. Beyond the PEP is the trust zone (see Section"
+      "excerpt": "- Policy enforcement point (PEP): This system is responsible for enabling, monitoring, and eventually terminating connections between a subject and an enterprise resource. The PEP communicates with the PA to forward requests and/or receive policy updates from the PA. This is a single logical component in ZTA but may be broken into two different components: the client (e.g., agent on a laptop) and resource side (e.g., gateway component in front of resource that controls access) or a single portal component that acts as a gatekeeper for communication paths. Beyond the PEP is the trust zone (see Section\n\n2) hosting the enterprise resource."
     },
     {
       "id": "threat-intel-feed",
@@ -173,10 +173,10 @@
       "repository": "maronnjapan/readRFCInMobile",
       "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
       "path": "apps/quiz/specs/nist-sp-800-207.txt",
-      "startLine": 298,
+      "startLine": 292,
       "endLine": 298,
-      "reason": "§3.2.3: リソースポータルモデルの主な利点",
-      "excerpt": "The primary benefit of this model over the others is that a software component does not need to be installed on all client devices. This model is also more flexible for BYOD policies and inter-organizational collaboration projects. Enterprise administrators do not need to ensure that each device has the appropriate device agent before use. However, limited information can be inferred from devices requesting access. This model can only scan and analyze assets and devices once they connect to the PEP portal and may not be able to continuously monitor them for malware, unpatched vulnerabilities, and appropriate configuration."
+      "reason": "§3.2.3: リソースポータルベースの展開と、その主な利点",
+      "excerpt": "#### 3.2.3 Resource Portal-Based Deployment  {#section-3.2.3}\n\nIn this deployment model, the PEP is a single component that acts as a gateway for subject requests. The gateway portal can be for an individual resource or a secure enclave for a collection of resources used for a single business function. One example would be a gateway portal into a private cloud or data center containing legacy applications as shown in Figure 5.\n\n[center] Figure 5: Resource Portal Model\n\nThe primary benefit of this model over the others is that a software component does not need to be installed on all client devices. This model is also more flexible for BYOD policies and inter-organizational collaboration projects. Enterprise administrators do not need to ensure that each device has the appropriate device agent before use. However, limited information can be inferred from devices requesting access. This model can only scan and analyze assets and devices once they connect to the PEP portal and may not be able to continuously monitor them for malware, unpatched vulnerabilities, and appropriate configuration."
     },
     {
       "id": "sandbox",
@@ -184,10 +184,10 @@
       "repository": "maronnjapan/readRFCInMobile",
       "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
       "path": "apps/quiz/specs/nist-sp-800-207.txt",
-      "startLine": 304,
+      "startLine": 302,
       "endLine": 304,
       "reason": "§3.2.4: デバイスのアプリケーションサンドボックス化",
-      "excerpt": "Another variation of the agent/gateway deployment model is having vetted applications or processes run compartmentalized on assets. These compartments could be virtual machines, containers, or some other implementation, but the goal is the same: to protect the application or instances of applications from a possibly compromised host or other applications running on the asset."
+      "excerpt": "#### 3.2.4 Device Application Sandboxing  {#section-3.2.4}\n\nAnother variation of the agent/gateway deployment model is having vetted applications or processes run compartmentalized on assets. These compartments could be virtual machines, containers, or some other implementation, but the goal is the same: to protect the application or instances of applications from a possibly compromised host or other applications running on the asset."
     },
     {
       "id": "planes",
@@ -250,11 +250,11 @@
       "id": "pdp-split",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "ポリシー決定ポイント（PDP）は、どの 2 つの論理コンポーネントに分けられますか？",
+      "prompt": "PDP を構成する 2 つの論理コンポーネントは、ポリシーエンジン（PE）と何ですか？",
       "options": [
-        "PE と PA",
-        "PA と PEP",
-        "PE と PEP"
+        "ポリシー実施ポイント（PEP）",
+        "ID 管理システム",
+        "ポリシー管理者（PA）"
       ],
       "points": 1,
       "referenceIds": [
@@ -343,7 +343,7 @@
       "id": "full-solution-all-three",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "完全な ZT ソリューションには、3 つの方式すべての要素が含まれる。",
+      "prompt": "完全な ZT ソリューションには、ZTA を実現する 3 つの方式すべての要素が含まれる。",
       "options": [
         "正しい",
         "誤り"
@@ -481,7 +481,7 @@
       "prompt": "このプレーンは、どの通信に使われますか？",
       "options": [
         "アプリケーションやサービスの実際の通信",
-        "訪問者がインターネットを使うための通信",
+        "来訪者がインターネットを使うための通信",
         "ネットワークを制御し、構成するための通信"
       ],
       "points": 1,
@@ -549,7 +549,7 @@
   ],
   "solutions": {
     "pdp-split": {
-      "answer": 0,
+      "answer": 2,
       "explanation": "§3。PDP は、ポリシーエンジン（PE）とポリシー管理者（PA）という 2 つの論理コンポーネントに分けられます。"
     },
     "pe-term": {

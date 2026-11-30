@@ -1,9 +1,10 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { promptData, startQuizWorker, fixture, patternsFixture } from '../test-support/quiz-worker.mjs';
+import { promptData, startQuizWorker, fixture } from '../test-support/quiz-worker.mjs';
 import { validateSet, validateCategories } from '../worker/contracts.js';
 import { QUICK_LIMITS } from '../shared/quiz-types.js';
 import { questionFilePath } from '../shared/question-paths.js';
+import { questionSetId } from '../shared/question-revisions.js';
 
 // サクッと解くセット: 出典は既存のサンプルを使い、短い選択式だけを並べる。
 function quickFixture(count = 3) {
@@ -63,15 +64,19 @@ let worker;
 before(async () => { worker = await startQuizWorker(); });
 after(async () => { await worker?.mf.dispose(); });
 
-test('the list puts quick sets first with a label and the set page explains the format briefly', async () => {
-  const standard = await worker.publish(patternsFixture, '1'.repeat(40));
-  const quick = await worker.publish(quickFixture(), '2'.repeat(40));
-  const call = worker.client();
-  const listed = (await (await call('/api/question-sets')).json()).sets;
-  assert.equal(listed.find((set) => set.id === quick.id).effort, 'quick');
-  assert.equal(Object.hasOwn(listed.find((set) => set.id === standard.id), 'effort'), false);
+test('the list puts quick sets first with a label and the set page explains the format briefly', async (t) => {
+  // デプロイに含まれる問題と同じく、カタログの順（通常のセットが先）で読み込む。
+  const [standard, quick] = await Promise.all([fixture, quickFixture()].map(async (artifact, index) => {
+    const revision = { repository: 'maronnjapan/readRFCInMobile', commit: String(index + 1).repeat(40), path: questionFilePath(artifact) };
+    return { id: await questionSetId(revision), revision, artifact };
+  }));
+  const app = await startQuizWorker({ questionCatalog: [standard, quick] });
+  t.after(() => app.mf.dispose());
+  const call = app.client();
+  const listed = async () => (await (await call('/api/question-sets')).json()).sets;
+  assert.deepEqual((await listed()).map((set) => [set.id, set.effort]), [[standard.id, undefined], [quick.id, 'quick']]);
   const list = await (await call('/quiz')).text();
-  assert.ok(list.indexOf(quickFixture().title) < list.indexOf(patternsFixture.title), 'quick sets are listed first');
+  assert.ok(list.indexOf(quick.artifact.title) < list.indexOf(standard.artifact.title), 'quick sets are listed first');
   assert.equal(list.split('<span class="tag">サクッと</span>').length, 2, 'only the quick set is labelled');
   const setup = await (await call(`/quiz?set=${quick.id}`)).text();
   assert.match(setup, /<span class="tag">サクッと<\/span> 全3問（単語の意味・知識）。短い選択式だけのセットです。/);
@@ -80,14 +85,15 @@ test('the list puts quick sets first with a label and the set page explains the 
 
   const state = await (await call(`/api/question-sets/${quick.id}/attempts`, { method: 'POST', body: {} })).json();
   assert.equal(state.set.effort, 'quick');
+  assert.equal((await listed()).find((set) => set.id === quick.id).effort, 'quick', 'the label survives registering the set for an attempt');
   const question = await (await call(`/quiz?attempt=${state.id}`)).text();
   assert.match(question, /即時採点 1 \/ 3/);
   assert.ok(!question.includes('AI採点'), 'quick question pages omit the AI grading note');
   let saved;
-  for (const q of quickFixture().questions) saved = await (await call(`/api/attempts/${state.id}/instant-answers`, { method: 'POST', body: { questionId: q.id, answer: 0 } })).json();
+  for (const q of quick.artifact.questions) saved = await (await call(`/api/attempts/${state.id}/instant-answers`, { method: 'POST', body: { questionId: q.id, answer: 0 } })).json();
   assert.equal(saved.status, 'graded');
   assert.equal(saved.results.reduce((sum, result) => sum + result.score, 0), 3);
-  assert.equal(worker.executions.size, 0, 'quick sets never need AI grading');
+  assert.equal(app.executions.size, 0, 'quick sets never need AI grading');
 });
 
 test('AI authoring accepts any positive count and builds a quick prompt only when requested', async () => {

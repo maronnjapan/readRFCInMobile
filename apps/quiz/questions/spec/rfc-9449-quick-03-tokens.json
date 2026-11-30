@@ -3,7 +3,7 @@
   "version": 1,
   "id": "rfc-9449-quick-03-tokens",
   "title": "RFC 9449 DPoP サクッと 3/4: トークンの発行と利用",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "rfc-9449",
@@ -304,7 +304,7 @@
       "category": "vocabulary",
       "prompt": "認可サーバーメタデータのこのパラメーターが示すものはどれですか？",
       "options": [
-        "DPoP proof でサポートする JWS の alg の値",
+        "DPoP proof で使える JWS の alg の値",
         "DPoP を常に使うクライアントの識別子の一覧",
         "DPoP-Nonce で提供する nonce の有効期間"
       ],
@@ -321,7 +321,7 @@
       "prompt": "クライアント登録メタデータのこのパラメーターが示すものはどれですか？",
       "options": [
         "認可サーバーが nonce を必ず要求するか",
-        "クライアントがトークンリクエストで常に DPoP を使うか",
+        "トークンリクエストで常に DPoP を使うか",
         "クライアントがサポートする JWS の alg の値"
       ],
       "points": 1,
@@ -409,7 +409,7 @@
       "id": "authorization-dpop-scheme",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "DPoP で結び付けられたアクセストークンを送る Authorization ヘッダーの認証スキームはどれですか？",
+      "prompt": "DPoP proof とともにアクセストークンを送るとき、Authorization ヘッダーで使う認証スキームはどれですか？",
       "options": [
         "Bearer",
         "Basic",
@@ -443,7 +443,7 @@
       "options": [
         "リクエストが拒否された理由を示すエラーコード",
         "アクセスに必要なアクセストークンのスコープ",
-        "DPoP proof に使用できる JWS アルゴリズム"
+        "DPoP proof に使える JWS アルゴリズム"
       ],
       "points": 1,
       "referenceIds": [

@@ -104,12 +104,13 @@ test('login preserves anonymous answers and only their owner can request paid gr
   assert.equal((await (await worker.client('reader')(`/api/attempts/${attempt.id}`)).json()).status, 'graded', 'the signed-in owner can also resume elsewhere');
 });
 
-test('all eleven RFC 9449 files are discoverable and answerable without Access or importing', async () => {
+test('all fifteen RFC 9449 files are discoverable and answerable without Access or importing', async () => {
   const app = await startQuizWorker({ access: false });
   try {
     const call = app.anonymousClient();
     const list = await (await call('/api/question-sets?spec=rfc-9449')).json();
-    assert.equal(list.sets.length, 11);
+    assert.equal(list.sets.length, 15);
+    assert.equal(list.sets.filter((set) => set.effort === 'quick').length, 4);
     let count = 0;
     for (const set of list.sets) {
       const file = set.revision.path.split('/').at(-1);
@@ -127,9 +128,16 @@ test('all eleven RFC 9449 files are discoverable and answerable without Access o
       const answers = Object.fromEntries(artifact.questions.filter((q) => !isImmediate(q)).map((q) => [q.id,
         q.type === 'implementation' ? artifact.solutions[q.id].referenceCode : '仕様の要件に沿って検証し、条件に一致しない要求を拒否する。',
       ]));
-      const saved = await call(`/api/attempts/${attempt.id}/answers`, { method: 'POST', body: { answers } });
-      assert.equal(saved.status, 200, file);
-      assert.equal((await saved.json()).status, 'saved');
+      if (Object.keys(answers).length) {
+        const saved = await call(`/api/attempts/${attempt.id}/answers`, { method: 'POST', body: { answers } });
+        assert.equal(saved.status, 200, file);
+        assert.equal((await saved.json()).status, 'saved');
+      } else {
+        // サクッと解くセットは選択式だけなので、最後の 1 問で採点まで終わる。
+        const done = await (await call(`/api/attempts/${attempt.id}`)).json();
+        assert.equal(done.status, 'graded', file);
+        assert.equal(done.results.reduce((sum, result) => sum + result.score, 0), artifact.questions.length, file);
+      }
       count += artifact.questions.length;
 
       if (artifact.questions.some((q) => q.type === 'implementation')) {
@@ -150,12 +158,12 @@ test('all eleven RFC 9449 files are discoverable and answerable without Access o
         assert.equal(completed.completed, true);
       }
     }
-    assert.equal(count, 208);
+    assert.equal(count, 288);
     assert.equal(app.executions.size, 0);
   } finally { await app.mf.dispose(); }
 });
 
-test('all sixteen NIST SP 800-207 files are listed for the PDF and answerable without Access or importing', async () => {
+test('all twenty NIST SP 800-207 files are listed for the PDF and answerable without Access or importing', async () => {
   const app = await startQuizWorker({ access: false });
   try {
     const call = app.anonymousClient();
@@ -163,7 +171,8 @@ test('all sixteen NIST SP 800-207 files are listed for the PDF and answerable wi
     const pdf = JSON.parse(await readFile(new URL('../../../pdfs/index.json', import.meta.url), 'utf8')).find((entry) => entry.file === 'NIST.SP.800-207.pdf');
     const spec = `pdf-${pdf.sha256.slice(0, 16)}`;
     const list = await (await call(`/api/question-sets?spec=${spec}`)).json();
-    assert.equal(list.sets.length, 16);
+    assert.equal(list.sets.length, 20);
+    assert.equal(list.sets.filter((set) => set.effort === 'quick').length, 4);
     const source = (await readFile(new URL('../specs/nist-sp-800-207.txt', import.meta.url), 'utf8')).split('\n');
     let count = 0;
     for (const set of list.sets) {
@@ -196,7 +205,7 @@ test('all sixteen NIST SP 800-207 files are listed for the PDF and answerable wi
       }
       count += artifact.questions.length;
     }
-    assert.equal(count, 306);
+    assert.equal(count, 386);
     assert.equal(app.executions.size, 0);
   } finally { await app.mf.dispose(); }
 });
