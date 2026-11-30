@@ -2,7 +2,7 @@
 
 Cloudflare Workers Paid・Hono・D1・Queuesで動く問題アプリ。API、PC・スマホ向け画面、作問ツール、問題データ、設定、テストをこのディレクトリで管理する。
 
-7カテゴリ・4回答方式（選択式・並べ替え・記述式・コード実装）に対応し、すべて1問ずつ出題・保存する。実装問題はケース・制約・入出力例を提示し、PCではCodeMirror 6の補完・シンタックスハイライト付きエディタでコードを書く。JavaScript・TypeScriptの補完はWeb Worker内のTypeScript言語サービスで変数の型や標準API・Node.js APIを解析する。Pythonにも対応し、スマホ幅では同じ題材のコード読解・関数選択問題に切り替えて出題する。問題・選択肢のコードは構文強調し、スクロールして読める。[実装問題のサンプル](questions/spec/rfc-7591-implementation.json)と[形式・採点の説明](docs/quiz-service.md#実装問題)を参照する。
+7カテゴリ・4回答方式（選択式・並べ替え・記述式・コード実装）に対応し、すべて1問ずつ出題・保存する。疲れているときでも続けられる、短い選択式だけの「サクッと解くセット」も用意できる（[収録済みのセット](#サクッと解ける問題集)）。1セットの問題数に上限はない。実装問題はケース・制約・入出力例を提示し、PCではCodeMirror 6の補完・シンタックスハイライト付きエディタでコードを書く。JavaScript・TypeScriptの補完はWeb Worker内のTypeScript言語サービスで変数の型や標準API・Node.js APIを解析する。Pythonにも対応し、スマホ幅では同じ題材のコード読解・関数選択問題に切り替えて出題する。問題・選択肢のコードは構文強調し、スクロールして読める。[実装問題のサンプル](questions/spec/rfc-7591-implementation.json)と[形式・採点の説明](docs/quiz-service.md#実装問題)を参照する。
 
 AIが作問するときの共通skillはリポジトリ直下の [skills/quiz-authoring/SKILL.md](../../skills/quiz-authoring/SKILL.md)。`.agents/skills/quiz-authoring`・`.claude/skills/quiz-authoring`の両方から同じファイルを参照する。
 
@@ -59,6 +59,23 @@ maronn-openid-connect から受け取った PR 情報は作問資料として保
 | 16. 実装 — アクセス判断を自分で書く | §3・§3.3 ほか | [nist-sp-800-207-16-implementation.json](questions/spec/nist-sp-800-207-16-implementation.json) |
 
 PDF は行で引用できないため、出典には `node scripts/pdf-extract.mjs --text pdfs/NIST.SP.800-207.pdf` で取り出したテキスト [specs/nist-sp-800-207.txt](specs/nist-sp-800-207.txt)（1 行が 1 つの段落・箇条書き・見出し）の行範囲を使います。仕様 ID は、リーダーがこの PDF の「問題を解く」で渡す `pdf-0290d6ece2487428`（PDF の SHA-256 の先頭 16 文字）です。16 ファイルの `status` は `published` で、main に反映してデプロイすると、取り込み操作なしで `/quiz?spec=pdf-0290d6ece2487428` に並び、ログインなしで回答できます。
+
+## サクッと解ける問題集
+
+疲れているときや集中できないときでも学習を途切れさせないための、短い選択式だけのセット（`effort: "quick"`）です。読んで考える上記の問題集の代わりではなく、同じ仕様に並べて収録しています。1 問で確かめる事実は 1 つだけで、「正しい」「誤り」の 2 択か 3 択を選ぶとすぐに採点します。記述式・並べ替え・シナリオの読解はありません。1 セット 20 問（各 1 点）で、解説と固定版の出典は通常のセットと同じように付いています。
+
+| 仕様 | セット | 問題データ |
+| --- | --- | --- |
+| RFC 9449 DPoP | 1. 基本と用語 | [rfc-9449-quick-01-basics.json](questions/spec/rfc-9449-quick-01-basics.json) |
+| | 2. DPoP proof の中身 | [rfc-9449-quick-02-proof.json](questions/spec/rfc-9449-quick-02-proof.json) |
+| | 3. トークンの発行と利用 | [rfc-9449-quick-03-tokens.json](questions/spec/rfc-9449-quick-03-tokens.json) |
+| | 4. nonce・認可コード・セキュリティ | [rfc-9449-quick-04-nonce-security.json](questions/spec/rfc-9449-quick-04-nonce-security.json) |
+| NIST SP 800-207 | 1. 基本と用語 | [nist-sp-800-207-quick-01-basics.json](questions/spec/nist-sp-800-207-quick-01-basics.json) |
+| | 2. 7 つの基本原則と前提 | [nist-sp-800-207-quick-02-tenets.json](questions/spec/nist-sp-800-207-quick-02-tenets.json) |
+| | 3. コンポーネント・方式・展開モデル | [nist-sp-800-207-quick-03-components.json](questions/spec/nist-sp-800-207-quick-03-components.json) |
+| | 4. 信頼アルゴリズム・脅威・移行 | [nist-sp-800-207-quick-04-trust-threats-migration.json](questions/spec/nist-sp-800-207-quick-04-trust-threats-migration.json) |
+
+8 ファイル（計 160 問）の `status` は `published` です。main に反映してデプロイすると、`/quiz?spec=rfc-9449` と `/quiz?spec=pdf-0290d6ece2487428` の一覧の先頭に「サクッと」のラベル付きで並び、ログインなしで回答できます。形式の制約は[運用手順](docs/quiz-service.md#サクッと解くセット)、作り方の決まりは[作問 skill](../../skills/quiz-authoring/SKILL.md)にまとめています。
 
 ## コードの入口
 
