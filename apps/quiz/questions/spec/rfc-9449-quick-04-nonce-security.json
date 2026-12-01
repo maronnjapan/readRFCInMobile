@@ -190,6 +190,17 @@
       "excerpt": "   IANA has registered the following Claims in the \"JSON Web Token\n   Claims\" registry [IANA.JWT] established by [RFC7519].\n\n   HTTP method:\n\n      Claim Name:  htm\n\n      Claim Description:  The HTTP method of the request\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449\n\n   HTTP URI:\n\n      Claim Name:  htu\n\n      Claim Description:  The HTTP URI of the request (without query and\n         fragment parts)\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449\n\n   Access token hash:\n\n      Claim Name:  ath\n\n      Claim Description:  The base64url-encoded SHA-256 hash of the\n         ASCII encoding of the associated access token's value\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449"
     },
     {
+      "id": "dpop-header",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 339,
+      "endLine": 341,
+      "reason": "§4: DPoP proof を DPoP ヘッダーフィールドで送ること",
+      "excerpt": "   DPoP introduces the concept of a DPoP proof, which is a JWT created\n   by the client and sent with an HTTP request using the DPoP header\n   field.  Each HTTP request requires a unique DPoP proof."
+    },
+    {
       "id": "nonce-may",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -381,7 +392,7 @@
       "referenceIds": [
         "nonce-error",
         "rs-nonce",
-        "nonce-claim"
+        "dpop-header"
       ]
     },
     {
@@ -665,11 +676,11 @@
     },
     "use-dpop-nonce-term": {
       "answer": 1,
-      "explanation": "§8。use_dpop_nonce は、DPoP proof に nonce が必要であることを伝えるエラーコードです。認可サーバーが nonce を提供する場合、nonce を含まないリクエストには、このエラーコードを使った HTTP 400 (Bad Request) のエラーレスポンスで応答し、次のリクエストで使う nonce の値を DPoP-Nonce ヘッダーで伝えます。nonce が一致せず、新しい nonce を提供するときも、同じエラーコードを使います。クライアントは通常、提供された nonce でリクエストを再試行します。DPoP proof が無効な場合のエラーは、use_dpop_nonce ではなく invalid_dpop_proof です (§5)。"
+      "explanation": "§8。use_dpop_nonce は、DPoP proof に nonce が必要であることを伝えるエラーコードです。認可サーバーが nonce を提供する場合、nonce を含まないリクエストには、このエラーコードを使った HTTP 400 (Bad Request) のエラーレスポンスで応答し、次のリクエストで使う nonce の値を DPoP-Nonce ヘッダーで伝えます。nonce が一致せず、新しい nonce を提供するときも、同じエラーコードを使います。クライアントは通常、提供された nonce でリクエストを再試行します。DPoP proof が無効な場合のエラーは、use_dpop_nonce ではなく invalid_dpop_proof です (§5)。DPoP proof の鍵が登録されていないことを伝えるエラーコードは、定められていません。"
     },
     "dpop-nonce-header": {
       "answer": 2,
-      "explanation": "§8。サーバーは、nonce の値を DPoP-Nonce HTTP ヘッダーでクライアントに伝えます。認可サーバーは、use_dpop_nonce のエラーレスポンスにこのヘッダーを含めて、後続のリクエストで使う nonce の値を提供します。リソースサーバーも、同じ DPoP-Nonce ヘッダーで nonce を提供します (§9)。クライアントは、このヘッダーで提供された最近の nonce を、DPoP proof の nonce クレームに入れます (§4.2)。DPoP は、クライアントが DPoP proof を送るためのヘッダーです。WWW-Authenticate は、リソースサーバーが 401 のレスポンスに DPoP-Nonce と一緒に付けるヘッダーで、nonce の値を運ぶのは DPoP-Nonce のほうです。"
+      "explanation": "§8。サーバーは、nonce の値を DPoP-Nonce HTTP ヘッダーでクライアントに伝えます。認可サーバーは、use_dpop_nonce のエラーレスポンスにこのヘッダーを含めて、後続のリクエストで使う nonce の値を提供します。リソースサーバーも、同じ DPoP-Nonce ヘッダーで nonce を提供します (§9)。DPoP は、クライアントが DPoP proof を送るためのヘッダーフィールドです (§4)。WWW-Authenticate は、リソースサーバーが 401 のレスポンスに DPoP-Nonce と一緒に付けるヘッダーで、nonce の値を運ぶのは DPoP-Nonce のほうです。"
     },
     "client-keeps-one-nonce": {
       "answer": 0,
@@ -677,7 +688,7 @@
     },
     "nonce-in-200-response": {
       "answer": 0,
-      "explanation": "§8.2。認可サーバーは、前のリクエストに対する HTTP 200 (OK) レスポンスに DPoP-Nonce HTTP ヘッダーを含めて、新しい nonce の値を提供できます。最初の nonce と同じ方法で提供してもかまいませんが (MAY)、そのたびにプロトコルの往復が 1 回余分に必要になります。200 のレスポンスを使う方法は、より効率的な方法として定義されています。クライアントは、認可サーバーがさらに新しい nonce を提供するまで、次のトークンリクエストとそれ以降のすべてのトークンリクエストで、提供された新しい値を使わなければなりません (MUST)。新しい nonce をいつ提供するかは、認可サーバーが決めます。"
+      "explanation": "§8.2。認可サーバーは、前のリクエストに対する HTTP 200 (OK) レスポンスに DPoP-Nonce HTTP ヘッダーを含めて、新しい nonce の値を提供できます。最初の nonce と同じ方法で提供してもよいのですが (MAY)、そのたびにプロトコルの往復が 1 回余分に必要になります。200 のレスポンスを使う方法は、より効率的な方法として定義されています。クライアントは、認可サーバーがさらに新しい nonce を提供するまで、次のトークンリクエストとそれ以降のすべてのトークンリクエストで、提供された新しい値を使わなければなりません (MUST)。新しい nonce をいつ提供するかは、認可サーバーが決めます。"
     },
     "rs-nonce-status": {
       "answer": 1,
@@ -693,7 +704,7 @@
     },
     "dpop-jkt-location": {
       "answer": 1,
-      "explanation": "§10。dpop_jkt は、認可リクエストのパラメーターとして定義されています。値は、所持証明の公開鍵の JWK Thumbprint です。トークンリクエストを受け取った認可サーバーは、DPoP proof の公開鍵の JWK Thumbprint を計算し、認可リクエストの dpop_jkt の値と一致することを検証します。つまり、トークンリクエストで鍵を示すのは、dpop_jkt ではなく DPoP proof です。PAR を使う場合、dpop_jkt は、ほかの認可リクエストパラメーターと一緒に PAR リクエストの POST 本文に含めなければなりません (MUST) (§10.1)。イントロスペクションリクエストのパラメーターとしては定義されていません。"
+      "explanation": "§10。dpop_jkt は、認可リクエストのパラメーターとして定義されています。値は、所持証明の公開鍵の JWK Thumbprint です。トークンリクエストを受け取った認可サーバーは、DPoP proof の公開鍵の JWK Thumbprint を計算し、認可リクエストの dpop_jkt の値と一致することを検証します。つまり、トークンリクエストで鍵を示すのは、dpop_jkt ではなく DPoP proof です。PAR リクエストで dpop_jkt を使う場合は、その他の認可リクエストパラメーターと一緒に、PAR リクエストの POST 本文に含めなければなりません (MUST) (§10.1)。イントロスペクションリクエストのパラメーターとしては定義されていません。"
     },
     "dpop-jkt-same-as-jkt": {
       "answer": 0,
@@ -701,31 +712,31 @@
     },
     "dpop-jkt-optional": {
       "answer": 2,
-      "explanation": "§10。dpop_jkt 認可リクエストパラメーターの使用は任意です (OPTIONAL)。REQUIRED でも RECOMMENDED でもありません。dpop_jkt は、PKCE [RFC7636] と組み合わせて使ってもかまいません (MAY)。PKCE は、認可コードインジェクションへの対策として [SECURITY-TOPICS] が推奨しているものです。dpop_jkt が PKCE と同様の保護を提供するのは、認可リクエストごとに一意な DPoP 鍵を使う場合だけです。dpop_jkt を使った場合、認可サーバーは、トークンリクエストの DPoP proof の鍵が dpop_jkt の値と一致しなければ、リクエストを拒否しなければなりません (MUST)。"
+      "explanation": "§10。dpop_jkt 認可リクエストパラメーターの使用は任意です (OPTIONAL)。REQUIRED でも RECOMMENDED でもありません。dpop_jkt は、PKCE [RFC7636] と組み合わせて使ってもよいとされています (MAY)。PKCE は、認可コードインジェクションへの対策として [SECURITY-TOPICS] が推奨しているものです。dpop_jkt が PKCE と同様の保護を提供するのは、認可リクエストごとに一意な DPoP 鍵を使う場合だけです。dpop_jkt を使った場合、認可サーバーは、トークンリクエストの DPoP proof の公開鍵の JWK Thumbprint が dpop_jkt の値と一致しなければ、リクエストを拒否しなければなりません (MUST)。"
     },
     "par-dpop-header": {
       "answer": 0,
-      "explanation": "§10.1。PAR リクエストで DPoP 鍵を伝えるもう 1 つの方法は、PAR リクエストに DPoP ヘッダーを追加することです。この場合、認可サーバーは、DPoP proof JWT を §4.3 のとおりに検査しなければならず (MUST)、その公開鍵の Thumbprint が dpop_jkt で提供されたかのように振る舞わなければなりません (MUST)。つまり、同じ鍵の DPoP proof が提供されないかぎり、後続のトークンリクエストを拒否します。DPoP ヘッダーには秘密鍵の所持証明が含まれるので、より強い結び付けになります。DPoP-Nonce は、サーバーが nonce の値を提供するヘッダーです (§8)。Authorization ヘッダーは、鍵を伝える方法として挙げられていません。"
+      "explanation": "§10.1。PAR リクエストで DPoP 鍵を伝えるもう 1 つの方法は、PAR リクエストに DPoP ヘッダーを追加することです。この場合、認可サーバーは、DPoP proof JWT を §4.3 のとおりに検査しなければならず (MUST)、その公開鍵の Thumbprint が dpop_jkt で提供されたかのように振る舞わなければなりません (MUST)。つまり、同じ鍵の DPoP proof が提供されない限り、後続のトークンリクエストを拒否します。DPoP ヘッダーには秘密鍵の所持証明が含まれるので、より強い結び付けになります。DPoP-Nonce は、サーバーが nonce の値を提供するヘッダーです (§8)。Authorization ヘッダーは、鍵を伝える方法として挙げられていません。"
     },
     "replay-term": {
       "answer": 0,
-      "explanation": "§11.1。DPoP proof のリプレイは、攻撃者が、入手した DPoP proof JWT を同じエンドポイントで再び使うことです。HTTP のエンドポイントとメソッドは JWT 内のクレームによって強制されるので、リプレイの対象は同じエンドポイントになります。これを制限するために、サーバーは、DPoP proof を作成後の限られた時間だけ受け入れなければなりません (MUST)。さらに、サーバーは、proof が受け入れられる時間枠のあいだ jti の値を保存しておくことで、同じ DPoP proof が複数回使われるのを防げます。署名アルゴリズムの none は、そもそも許可してはなりません (MUST NOT) (§11.6)。"
+      "explanation": "§11.1。DPoP proof のリプレイは、攻撃者が、入手した DPoP proof JWT を同じエンドポイントで再び使うことです。HTTP のエンドポイントとメソッドは JWT 内のクレームによって強制されるので、リプレイの対象は同じエンドポイントになります。これを制限するために、サーバーは、DPoP proof を作成後の限られた時間だけ受け入れなければなりません (MUST)。さらに、サーバーは、proof が受け入れられる時間枠の間 jti の値を保存しておくことで、同じ DPoP proof が複数回使われるのを防げます。署名アルゴリズムの none は、そもそも許可してはなりません (MUST NOT) (§11.6)。"
     },
     "limited-acceptance-time": {
       "answer": 0,
-      "explanation": "§11.1。サーバーは、DPoP proof を、作成後の限られた時間だけ受け入れなければなりません (MUST)。攻撃者が DPoP proof JWT を入手すると、同じエンドポイントでリプレイできる可能性があるので、それを制限するための要件です。受け入れる期間は、数秒から数分程度の比較的短い期間が望ましいとされています。時計のずれに対応するために、サーバーは、妥当な近い未来 (数秒から数分程度) の iat を持つ DPoP proof を受け入れてもかまいません (MAY)。クロックスキューが大きい場合に備えて、iat を比較する代わりに、サーバーの時刻を含む nonce で DPoP proof の有効期間を制限することもできます (MAY)。"
+      "explanation": "§11.1。サーバーは、DPoP proof を、作成後の限られた時間だけ受け入れなければなりません (MUST)。攻撃者が DPoP proof JWT を入手すると、同じエンドポイントでリプレイできる可能性があるので、それを制限するための要件です。受け入れる期間は、数秒から数分程度の比較的短い期間が望ましいとされています。時計のずれに対応するために、サーバーは、ある程度近い未来 (数秒から数分程度) の iat を持つ DPoP proof を受け入れてもよいとされています (MAY)。クロックスキューが大きい場合に備えて、iat を比較する代わりに、サーバーの時刻を含む nonce で DPoP proof の有効期間を制限してもよいとされています (MAY)。"
     },
     "nonce-reusable": {
       "answer": 1,
-      "explanation": "§11.1。サーバーが提供した nonce は、1 回限りの使い捨てではありません。暗号学的な nonce とは異なり、クライアントが同じ nonce を複数回使うことも、サーバーが同じ nonce を複数回受け入れることも許容されます。nonce の有効期間のあいだ jti の値を追跡して重複を拒否していれば、トークンのリプレイのリスクが増えることはないからです。クライアントは、サーバーが新しい nonce を提供するまで、提供済みの nonce を DPoP proof に使うことが想定されています (§8.2)。proof ごとに値が重ならないようにしなければならないのは、DPoP proof の一意な識別子である jti のほうです (§4.2)。"
+      "explanation": "§11.1。サーバーが提供した nonce は、1 回限りの使い捨てではありません。暗号学的な nonce とは異なり、クライアントが同じ nonce を複数回使うことも、サーバーが同じ nonce を複数回受け入れることも許容されます。nonce の有効期間の間 jti の値を追跡して重複を拒否していれば、トークンのリプレイのリスクが増えることはないからです。クライアントは、サーバーが新しい nonce を提供するまで、提供済みの nonce を DPoP proof に使うことが想定されています (§8.2)。proof ごとに値が重ならないようにしなければならないのは、DPoP proof の一意な識別子である jti のほうです (§4.2)。"
     },
     "pre-generation-term": {
       "answer": 1,
-      "explanation": "§11.2。DPoP proof の事前生成は、クライアントを制御する攻撃者が、iat の値を選んで、任意に遠い未来に使う DPoP proof を先に作っておくことです。クライアントの正規のユーザーも、この攻撃者になりえます。事前生成した proof を鍵のない別のマシンに持ち出せると、証明されるのは DPoP proof の所持だけで、所持証明の鍵の所持ではなくなります。攻撃者が予測できない、サーバーが提供する nonce を使えば、この攻撃を防げます。nonce クレームのない proof を受け入れることは「DPoP nonce のダウングレード」(§11.3)、他の目的で作られた JWT を使うことは「署名付き JWT のすり替え」(§11.5) で扱われています。"
+      "explanation": "§11.2。DPoP proof の事前生成は、クライアントを制御する攻撃者が、iat の値を選んで、任意に遠い未来に使う DPoP proof を先に作っておくことです。クライアントの正当なユーザーも、この攻撃者になりえます。事前生成した proof を鍵のない別のマシンに持ち出せると、証明されるのは DPoP proof の所持だけで、所持証明の鍵の所持ではなくなります。攻撃者が予測できない、サーバーが提供する nonce を使えば、この攻撃を防げます。nonce クレームのない proof を受け入れることは「DPoP nonce のダウングレード」(§11.3)、他の目的で作られた JWT を使うことは「署名付き JWT のすり替え」(§11.5) で扱われています。"
     },
     "no-long-lived-tokens": {
       "answer": 1,
-      "explanation": "§11.2。nonce の仕組みを利用しないデプロイメントは、DPoP で制約された長期間有効なアクセストークンを発行すべきではありません (SHOULD NOT)。MUST NOT のような禁止ではなく、MAY のような許可でもありません。ath クレームがあるので、事前生成された DPoP proof を使えるのは、アクセストークンの有効期間のあいだに限られます。そのため、短期間有効なアクセストークンとリフレッシュトークンを使うほうがよいとされています。攻撃者は、リフレッシュトークンで新しいアクセストークンを得るための proof は事前生成できても、新しく発行されたアクセストークンを使うための proof は、現実的には事前生成できないからです。"
+      "explanation": "§11.2。nonce の仕組みを利用しないデプロイメントは、DPoP で制約された長期間有効なアクセストークンを発行すべきではありません (SHOULD NOT)。MUST NOT のような禁止ではなく、MAY のような許可でもありません。ath クレームがあるので、事前生成された DPoP proof を使えるのは、アクセストークンの有効期間の間に限られます。そのため、短期間有効なアクセストークンとリフレッシュトークンを使うほうがよいとされています。攻撃者は、リフレッシュトークンで新しいアクセストークンを得るための proof は事前生成できても、新しく発行されたアクセストークンを使うための proof は、現実的には事前生成できないからです。"
     },
     "nonce-downgrade": {
       "answer": 1,
