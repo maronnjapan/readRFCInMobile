@@ -1,6 +1,6 @@
 import { QUESTION_CATEGORIES, QUIZ_EFFORTS, categoryOf, isImmediate } from '../shared/quiz-types.js';
 import { Document } from './document.jsx';
-import { Question, References, correct } from './components/question.jsx';
+import { Question, References, GlossaryTerms, correct } from './components/question.jsx';
 
 const states = { proposed: '提案中', adopted: '採用済み', draft: '草案', obsolete: '廃止済み' };
 const attemptUrl = (id, question) => `/quiz?${new URLSearchParams({ attempt: id, ...(question ? { question } : {}) })}`;
@@ -27,6 +27,14 @@ function StartForm({ set, readingOnly = false }) {
 
 export function QuizPage({ page }) {
   if (page.kind === 'attempt') return <AttemptPage page={page} />;
+  if (page.kind === 'glossary') {
+    return <Document title="用語集" back={`/quiz?spec=${encodeURIComponent(page.spec)}`} backLabel="問題一覧に戻る">
+      <p class="quiz-source" id="source-title">{page.spec} · {page.terms.length}語</p>
+      <section id="glossary"><p class="help">解説に出てくる用語を、専門用語を知らない人に向けて説明しています。問題に答えたあとは、解説の下の「用語集」から、その問題に出てくる用語だけを確認できます。</p>
+        <GlossaryTerms entries={page.terms} />
+      </section>
+    </Document>;
+  }
   if (page.kind === 'setup') {
     const { set, attempts } = page;
     const categories = [...new Set(set.questions.map((q) => QUESTION_CATEGORIES[categoryOf(q)]))].join('・');
@@ -41,7 +49,9 @@ export function QuizPage({ page }) {
   }
   // 疲れているときにすぐ選べるよう、サクッと解くセットを先に並べる。
   const sets = [...page.sets.filter((set) => set.effort === 'quick'), ...page.sets.filter((set) => set.effort !== 'quick')];
-  return <Document><p class="quiz-source" id="source-title">{page.spec || '仕様そのものと、PR の変更内容を確認できます。'}</p><section id="set-list"><h2>問題を選ぶ</h2><ul class="cardlist" id="sets">
+  return <Document><p class="quiz-source" id="source-title">{page.spec || '仕様そのものと、PR の変更内容を確認できます。'}</p>
+    {page.glossary && <p id="glossary-link"><a href={`/quiz?glossary=${encodeURIComponent(page.spec)}`}>用語集を見る（{page.glossary.length}語）</a></p>}
+    <section id="set-list"><h2>問題を選ぶ</h2><ul class="cardlist" id="sets">
     {sets.map((set) => <li><a href={`/quiz?set=${set.id}`}>{set.title}<span class="when">{set.effort === 'quick' && <><span class="tag">{QUIZ_EFFORTS.quick}</span> </>}{sourceLabel(set)}{set.spec && set.pullRequest ? ` · PR #${set.pullRequest.number}` : ''}</span></a></li>)}
     {!page.sets.length && <li>公開済みの問題はまだありません。</li>}
   </ul></section></Document>;
@@ -79,7 +89,7 @@ function AttemptPage({ page }) {
     {question && <p class="help" id="question-progress">{instant ? `即時採点 ${immediate.indexOf(question) + 1} / ${immediate.length}` : `記述式・実装 ${written.indexOf(question) + 1} / ${written.length}`}</p>}
     <form id="answer-form" class={question?.type === 'implementation' && !saved ? 'quiz-code-form' : undefined} method="post" action={`/quiz/attempts/${data.id}/${instant ? 'instant-answers' : 'answers'}`} data-mutation hidden={!shown.length}>
       {instant && <input type="hidden" name="questionId" value={question.id} />}
-      <div id="questions">{shown.map((q) => <Question data={data} question={q} />)}</div>
+      <div id="questions">{shown.map((q) => <Question data={data} question={q} glossary={page.glossary} />)}</div>
       <button class="btn" id="submit-answer" type="submit" hidden={saved || !shown.length}>{instant ? '採点する' : 'この問題の回答を保存'}</button>
     </form>
     {question && saved && <form method="get" action="/quiz"><input type="hidden" name="attempt" value={data.id} />{next && <input type="hidden" name="question" value={next.id} />}<button class="btn" id="next-question" type="submit">{next ? '次の問題へ' : '結果を見る'}</button></form>}

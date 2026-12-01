@@ -136,6 +136,24 @@ export function validateSet(value, { published = false } = {}) {
   };
 }
 
+// 仕様ごとの用語集。解説に出てくる専門用語を、1 語ずつ数文で説明する。
+export function validateGlossary(value) {
+  if (!value || value.format !== 'quiz-glossary' || value.version !== 1 || !slug(value.spec)
+      || !Array.isArray(value.terms) || !value.terms.length || value.terms.length > 500) fail('用語集の形式・仕様 ID・用語を確認してください。');
+  const words = new Set();
+  const terms = value.terms.map((entry) => {
+    const aliases = entry?.aliases ?? [];
+    if (!entry || !text(entry.term, 100) || !Array.isArray(aliases) || aliases.length > 8 || aliases.some((alias) => !text(alias, 100))
+        || !text(entry.description, 600) || entry.description.length < 40) fail(`用語集の用語・別表記・説明（40〜600文字）を確認してください（${entry?.term ?? '用語なし'}）。`);
+    for (const word of [entry.term, ...aliases]) {
+      if (words.has(word)) fail(`用語集に同じ用語・別表記が 2 回あります（${word}）。`);
+      words.add(word);
+    }
+    return { term: entry.term, ...(aliases.length ? { aliases } : {}), description: entry.description };
+  });
+  return { spec: value.spec, terms };
+}
+
 export function validateAnswers(answers, set) {
   if (!answers || typeof answers !== 'object' || Array.isArray(answers) || Object.keys(answers).length !== set.questions.length) fail('すべての問題に回答してください。');
   const result = {};

@@ -36,9 +36,10 @@ export function multipleChoiceFixture({ written = true } = {}) {
   return value;
 }
 const root = fileURLToPath(new URL('../', import.meta.url));
-const buildWorker = (questionCatalog) => build({ entryPoints: [`${root}worker/index.js`], bundle: true, format: 'esm', target: 'es2022', jsx: 'automatic', jsxImportSource: 'hono/jsx', write: false,
-  ...(questionCatalog ? { plugins: [{ name: 'test-question-catalog', setup(builder) {
-    builder.onLoad({ filter: /question-catalog\.json$/ }, () => ({ contents: JSON.stringify(questionCatalog), loader: 'json' }));
+const buildWorker = (questionCatalog, glossaryCatalog) => build({ entryPoints: [`${root}worker/index.js`], bundle: true, format: 'esm', target: 'es2022', jsx: 'automatic', jsxImportSource: 'hono/jsx', write: false,
+  ...(questionCatalog || glossaryCatalog ? { plugins: [{ name: 'test-question-catalog', setup(builder) {
+    if (questionCatalog) builder.onLoad({ filter: /question-catalog\.json$/ }, () => ({ contents: JSON.stringify(questionCatalog), loader: 'json' }));
+    if (glossaryCatalog) builder.onLoad({ filter: /glossary-catalog\.json$/ }, () => ({ contents: JSON.stringify(glossaryCatalog), loader: 'json' }));
   } }] } : {}) });
 const workerBundle = buildWorker();
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -50,7 +51,7 @@ export function accessToken(subject = 'reader', overrides = {}) {
   return `${data}.${createSign('RSA-SHA256').update(data).sign(privateKey).toString('base64url')}`;
 }
 
-export async function startQuizWorker({ assets = false, port = 0, github = false, access = true, executorTransport = 'https', executorAuth = 'api-key', questionCatalog } = {}) {
+export async function startQuizWorker({ assets = false, port = 0, github = false, access = true, executorTransport = 'https', executorAuth = 'api-key', questionCatalog, glossaryCatalog } = {}) {
   const executions = new Map();
   const executorRequests = [];
   const githubWrites = [];
@@ -68,7 +69,7 @@ export async function startQuizWorker({ assets = false, port = 0, github = false
   }
   const options = convertV4MiniflareOptions({
     name: 'quiz-test-worker',
-    modules: [{ type: 'ESModule', path: `${root}worker/index.js`, contents: (await (questionCatalog ? buildWorker(questionCatalog) : workerBundle)).outputFiles[0].text }],
+    modules: [{ type: 'ESModule', path: `${root}worker/index.js`, contents: (await (questionCatalog || glossaryCatalog ? buildWorker(questionCatalog, glossaryCatalog) : workerBundle)).outputFiles[0].text }],
     modulesRoot: root, compatibilityDate: '2026-11-01', cf: false, port,
     d1Databases: ['DB'],
     bindings: { APP_ORIGIN: 'https://reader.test', QUESTION_REPOSITORY: 'maronnjapan/readRFCInMobile', CODE_REPOSITORIES: 'example/product',

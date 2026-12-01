@@ -52,6 +52,18 @@ for (const form of document.querySelectorAll('form[data-mutation]')) form.addEve
   }
 });
 
+// 解説の中の用語を選ぶと、下の用語集を開いて、その語の説明へ移動する。
+for (const link of document.querySelectorAll('a.quiz-term-ref')) link.addEventListener('click', (event) => {
+  const term = document.getElementById(link.hash.slice(1));
+  if (!term) return;
+  event.preventDefault();
+  term.closest('details').open = true;
+  for (const current of document.querySelectorAll('.quiz-glossary-terms .is-current')) current.classList.remove('is-current');
+  term.classList.add('is-current');
+  term.scrollIntoView({ block: 'start' });
+  term.focus({ preventScroll: true });
+});
+
 const params = new URLSearchParams(location.search);
 if (params.has('grade') || params.has('focus')) {
   if (params.get('focus') === 'feedback') document.querySelector('.quiz-feedback')?.focus();

@@ -1,6 +1,7 @@
 import { HttpError, uuid } from '../contracts.js';
 import { getSet, parseSet, getAttempt, attemptView, listQuestionSets, listAttempts } from '../store.js';
 import { isImmediate, needsGrading } from '../../shared/quiz-types.js';
+import { glossaryFor } from '../glossaries.js';
 
 export function attemptScreen(data, requested) {
   const immediate = data.set.questions.filter(isImmediate);
@@ -18,7 +19,7 @@ export async function loadPage(env, user, params) {
   if (attemptId) {
     if (!uuid(attemptId)) throw new HttpError(404, '回答が見つかりません。');
     const data = await attemptView(env, await getAttempt(env, attemptId, user));
-    return { kind: 'attempt', ...attemptScreen(data, params.get('question')) };
+    return { kind: 'attempt', ...attemptScreen(data, params.get('question')), glossary: glossaryFor(data.set.spec?.id) };
   }
   const setId = params.get('set');
   if (setId) {
@@ -26,6 +27,12 @@ export async function loadPage(env, user, params) {
     const set = parseSet(await getSet(env, setId));
     return { kind: 'setup', set, attempts: await listAttempts(env, setId, user) };
   }
+  const glossarySpec = params.get('glossary');
+  if (glossarySpec) {
+    const terms = glossaryFor(glossarySpec);
+    if (!terms) throw new HttpError(404, '用語集が見つかりません。');
+    return { kind: 'glossary', spec: glossarySpec, terms };
+  }
   const spec = params.get('spec');
-  return { kind: 'list', spec, sets: await listQuestionSets(env, spec) };
+  return { kind: 'list', spec, sets: await listQuestionSets(env, spec), glossary: glossaryFor(spec) };
 }

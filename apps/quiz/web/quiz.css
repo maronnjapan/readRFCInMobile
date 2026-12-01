@@ -35,6 +35,12 @@
 .quiz-feedback p { margin: 0.4rem 0; white-space: pre-wrap; }
 .quiz-feedback blockquote { color: var(--muted); font-size: 0.9rem; border-left: 3px solid var(--line); margin: 0.8rem 0; padding-left: 0.8rem; white-space: pre-wrap; }
 .quiz-solution { border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.8rem; }
+.quiz-term-ref { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.quiz-glossary-terms { margin: 0.4rem 0 0; }
+.quiz-glossary-terms dt { margin-top: 0.9rem; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; scroll-margin-top: calc(var(--topbar-h) + 1rem); }
+.quiz-glossary-terms dd { margin: 0.2rem 0 0; color: var(--fg); white-space: pre-wrap; }
+.quiz-glossary-terms dt:focus { outline: none; }
+.quiz-glossary-terms dt.is-current, .quiz-glossary-terms dt:target { background: var(--accent-soft); box-shadow: -0.4rem 0 0 var(--accent-soft), 0.4rem 0 0 var(--accent-soft); }
 .quiz-solution h3 { font-size: 1rem; color: var(--fg); }
 .quiz-solution p, .quiz-solution li { white-space: pre-wrap; color: var(--fg); }
 .quiz-solution li { margin: 0.6rem 0; }

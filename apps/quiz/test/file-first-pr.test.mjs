@@ -23,7 +23,7 @@ async function temporaryRoot(t) {
 test('prepare CLI saves reusable full materials without an AI API or Access credentials', async (t) => {
   const root = await temporaryRoot(t);
   const app = join(root, 'apps/quiz');
-  for (const path of ['tools/authoring/quiz.mjs', 'tools/authoring/context.mjs', 'worker/contracts.js', 'shared/quiz-types.js', 'shared/question-paths.js']) {
+  for (const path of ['tools/authoring/quiz.mjs', 'tools/authoring/context.mjs', 'worker/contracts.js', 'shared/quiz-types.js', 'shared/question-paths.js', 'shared/glossary.js']) {
     await mkdir(dirname(join(app, path)), { recursive: true });
     await writeFile(join(app, path), await readFile(join(sourceApp, path)));
   }

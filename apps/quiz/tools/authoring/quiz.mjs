@@ -3,8 +3,9 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { buildContext } from './context.mjs';
-import { validateSet, validateCategories, validateEffort, sha, filePath } from '../../worker/contracts.js';
+import { validateSet, validateGlossary, validateCategories, validateEffort, sha, filePath } from '../../worker/contracts.js';
 import { QUESTION_CATEGORIES, QUICK_CATEGORIES } from '../../shared/quiz-types.js';
+import { glossaryEntries } from '../../shared/glossary.js';
 import { questionKind, questionFilePath, materialFilePath } from '../../shared/question-paths.js';
 
 const appRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -102,7 +103,23 @@ try {
     if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `[問題に回答する](${result.url})\n\nPR 連携: ${result.prIntegration}\n`);
   } else if (command === 'check') {
     if (!filePath(options.path)) throw new Error('--path が必要です。');
-    validateSet(JSON.parse(await readFile(resolve(root, options.path), 'utf8')));
-    console.log('問題形式・採点基準・出典: OK');
+    const value = JSON.parse(await readFile(resolve(root, options.path), 'utf8'));
+    if (value?.format === 'quiz-glossary') {
+      const glossary = validateGlossary(value);
+      console.log(`用語集の形式: OK（${glossary.terms.length} 語）`);
+    } else {
+      validateSet(value);
+      console.log('問題形式・採点基準・出典: OK');
+      // 専門用語は解説に挟まず用語集で説明する決まりなので、その仕様の用語集の有無と、用語集の語が出てこない解説を知らせる。
+      if (value.spec?.id) {
+        const glossaryPath = `apps/quiz/glossaries/${value.spec.id}.json`;
+        const glossary = await readFile(resolve(root, glossaryPath), 'utf8').then((text) => validateGlossary(JSON.parse(text)), (cause) => { if (cause.code === 'ENOENT') return null; throw cause; });
+        if (!glossary) console.log(`用語集: ${glossaryPath} がありません。解説で使った専門用語の説明は、このファイルに書きます。`);
+        else {
+          const bare = value.questions.filter((q) => !glossaryEntries([value.solutions[q.id].explanation], glossary.terms).length).map((q) => q.id);
+          console.log(`用語集: ${glossaryPath}（${glossary.terms.length} 語）${bare.length ? `。用語集の語が出てこない解説: ${bare.join(', ')}` : ''}`);
+        }
+      }
+    }
   } else throw new Error('prepare [--spec ID] [--source ID|owner/repository] [--pr N] [--paths PATH,...] / generate [--materials PATH | --materials-commit SHA --materials-path PATH] [--count N] [--categories CATEGORY,...] [--effort quick] / check --path PATH / publish --commit SHA --path PATH');
 } catch (error) { console.error(error.message); process.exitCode = 1; }
