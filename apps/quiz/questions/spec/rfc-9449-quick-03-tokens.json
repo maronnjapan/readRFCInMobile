@@ -763,7 +763,7 @@
     },
     "reject-without-dpop-header": {
       "answer": 0,
-      "explanation": "§5.2。dpop_bound_access_tokens が true のクライアントについて、認可サーバーは、DPoP ヘッダーのないトークンリクエストを断らなければなりません (MUST)。dpop_bound_access_tokens は、「このクライアントは、トークンを求めるときに常に DPoP を使います」と示すための設定で、クライアントの登録情報 (メタデータ) に入れます。省略した場合は false として扱います。クライアントの登録情報の形式は [RFC7591] が定めていて、アプリを動的に登録する仕組み (Dynamic Client Registration Protocol) を使っていない場合でも、クライアントの情報の一般的な形を示すものとして、認可サーバーの実装に役立つとされています。"
+      "explanation": "§5.2。dpop_bound_access_tokens が true のクライアントについて、認可サーバーは、DPoP ヘッダーのないトークンリクエストを断らなければなりません (MUST)。dpop_bound_access_tokens は、「このクライアントは、トークンを求めるときに常に DPoP を使います」と示すための設定で、クライアントの登録情報 (メタデータ) に入れます。省略した場合は false として扱います。クライアントの登録情報の形式は [RFC7591] が定めています。アプリを動的に登録する仕組み (Dynamic Client Registration Protocol) を使っていない場合でも、クライアントの情報の一般的な形として、認可サーバーの実装に役立つとされています。"
     },
     "jkt-term": {
       "answer": 1,
@@ -775,7 +775,7 @@
     },
     "introspection-term": {
       "answer": 0,
-      "explanation": "§6.2。トークンイントロスペクション (token introspection) は、保護されたリソースの側が、認可サーバーに「このアクセストークンは今も有効ですか」と問い合わせる方法です [RFC7662]。DPoP の鍵に結び付けられたアクセストークンの場合は、返事の中で、結び付けた鍵の指紋にあたる値も伝えられます。クライアントの設定情報 (メタデータ) を認可サーバーに動的に登録する API は、別の仕様 (Dynamic Client Registration Protocol [RFC7591]) が定めています (§5.2)。認可サーバーが新しい nonce を渡すときは、レスポンスの DPoP-Nonce ヘッダーを使います (§8.2)。"
+      "explanation": "§6.2。トークンイントロスペクション (token introspection) は、保護されたリソースの側が、認可サーバーに「このアクセストークンは今も有効ですか」と問い合わせる方法です [RFC7662]。DPoP の鍵に結び付けられたアクセストークンの場合は、返事の中で、結び付けた鍵の指紋にあたる値も伝えられます。クライアントのメタデータを認可サーバーに動的に登録する API は、別の仕様である Dynamic Client Registration Protocol [RFC7591] が定めています (§5.2)。認可サーバーが新しい nonce を渡すときは、レスポンスの DPoP-Nonce ヘッダーを使います (§8.2)。"
     },
     "no-proof-on-introspection": {
       "answer": 1,
