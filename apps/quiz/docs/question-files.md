@@ -8,6 +8,8 @@ PR 問題では仕様を指定しなければ `spec:null` とし、`pullRequest`
 
 作問中は `status:"draft"`、公開するファイルは `status:"published"` にする。正解・解説・採点基準は `solutions` に置く。問題文や初期コードへ正解を混ぜない。
 
+解説に出てくる専門用語の説明は、解説の文中に挟まず、仕様ごとの用語集 `apps/quiz/glossaries/<仕様 ID>.json` に書く（[形式](quiz-service.md#用語集)）。用語集がある仕様では、回答後の解説の下に、その問題で使った語の説明が並ぶ。用語集も同じ `check --path` で検査できる。
+
 ```sh
 node apps/quiz/tools/authoring/quiz.mjs check --path apps/quiz/questions/pr/owner/repo/194/example.json
 git add apps/quiz/questions/pr/owner/repo/194/example.json

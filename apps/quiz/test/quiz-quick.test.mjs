@@ -117,6 +117,7 @@ test('AI authoring accepts any positive count and builds a quick prompt only whe
   assert.match(execution.input.system, new RegExp(`解説は短くしません。上の指示どおり詳しめに、${QUICK_LIMITS.explanationMin}〜${QUICK_LIMITS.explanation}文字`));
   assert.match(execution.input.system, /explanation（解説）は詳しめに書きます/);
   assert.match(execution.input.system, /専門用語を知らない人が読んでも分かるように書きます/);
+  assert.match(execution.input.system, /用語集（問題とは別のファイル）で説明します。解説の中に括弧で用語の言い換えを挟まないでください/);
   assert.equal(promptData(execution).effort, 'quick');
   const { effort, ...generated } = quickFixture();
   await worker.complete(job.id, { output: generated });
