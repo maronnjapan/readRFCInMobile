@@ -13,7 +13,7 @@ export const CODE_LANGUAGES = Object.freeze({ javascript: 'JavaScript', typescri
 export const QUIZ_EFFORTS = Object.freeze({ standard: '通常', quick: 'サクッと' });
 export const QUICK_CATEGORIES = Object.freeze(['vocabulary', 'knowledge', 'comparison']);
 // 問題は短く保つ。解説は回答後に読むので、短くしない（skill の「解説の書き方」）。
-export const QUICK_LIMITS = Object.freeze({ options: 4, prompt: 100, option: 50, explanation: 600 });
+export const QUICK_LIMITS = Object.freeze({ options: 4, prompt: 100, option: 50, explanationMin: 120, explanation: 600 });
 export const effortOf = (set) => set.effort ?? 'standard';
 export const categoryOf = (question) => question.category ?? 'knowledge';
 export const isImmediate = (question) => question.type === 'choice' || question.type === 'ordering';

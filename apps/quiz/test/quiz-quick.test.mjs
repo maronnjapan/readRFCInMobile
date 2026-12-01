@@ -13,7 +13,9 @@ function quickFixture(count = 3) {
   value.questions = Array.from({ length: count }, (_, i) => ({ id: `quick-${i + 1}`, type: 'choice', category: i % 3 ? 'knowledge' : 'vocabulary',
     ...(i % 3 ? {} : { term: 'sub' }), prompt: `クライアント認証の JWT で sub に入れる値は？（${i + 1}）`,
     options: ['client_id', '認可サーバーの URL', '利用者名'], points: 1, referenceIds: ['jwt-claims'] }));
-  value.solutions = Object.fromEntries(value.questions.map((q) => [q.id, { answer: 0, explanation: 'セクション 3。クライアント認証では sub を client_id にします。' }]));
+  // 問題は短くても、解説は詳しめに書く決まり。
+  const explanation = 'セクション 3。クライアント認証に使う JWT では、sub を OAuth クライアントの client_id にしなければなりません (MUST)。sub は、JWT のサブジェクトであるプリンシパルを識別するクレームです。認可サーバーを識別する値は、sub ではなく aud に入れます。認可グラントとして使う JWT では、sub は通常、アクセストークンを求める対象の、認可されたアクセサー (リソースオーナーなど) を識別します。';
+  value.solutions = Object.fromEntries(value.questions.map((q) => [q.id, { answer: 0, explanation }]));
   return value;
 }
 
@@ -25,6 +27,7 @@ test('quick sets accept only short scenario-free choices and expose their effort
   limit.questions[1].prompt = 'あ'.repeat(QUICK_LIMITS.prompt);
   limit.questions[1].options = ['a', 'b', 'c', 'い'.repeat(QUICK_LIMITS.option)];
   limit.solutions['quick-2'].explanation = 'う'.repeat(QUICK_LIMITS.explanation);
+  limit.solutions['quick-3'].explanation = 'う'.repeat(QUICK_LIMITS.explanationMin);
   validateSet(limit);
   for (const mutate of [
     (v) => { v.effort = 'easy'; },
@@ -37,6 +40,7 @@ test('quick sets accept only short scenario-free choices and expose their effort
     (v) => { v.questions[1].options = ['a', 'b', 'c', 'd', 'e']; },
     (v) => { v.questions[1].options[2] = 'い'.repeat(QUICK_LIMITS.option + 1); },
     (v) => { v.solutions['quick-2'].explanation = 'う'.repeat(QUICK_LIMITS.explanation + 1); },
+    (v) => { v.solutions['quick-2'].explanation = 'う'.repeat(QUICK_LIMITS.explanationMin - 1); },
   ]) {
     const value = quickFixture(); mutate(value);
     assert.throws(() => validateSet(value));
@@ -110,6 +114,8 @@ test('AI authoring accepts any positive count and builds a quick prompt only whe
   const execution = await worker.waitForExecution(job.id);
   assert.match(execution.input.system, /サクッと解くセット/);
   assert.match(execution.input.system, new RegExp(`問題文は${QUICK_LIMITS.prompt}文字以内`));
+  assert.match(execution.input.system, new RegExp(`解説は短くしません。上の指示どおり詳しめに、${QUICK_LIMITS.explanationMin}〜${QUICK_LIMITS.explanation}文字`));
+  assert.match(execution.input.system, /explanation（解説）は詳しめに書きます/);
   assert.equal(promptData(execution).effort, 'quick');
   const { effort, ...generated } = quickFixture();
   await worker.complete(job.id, { output: generated });
@@ -119,10 +125,10 @@ test('AI authoring accepts any positive count and builds a quick prompt only whe
   assert.equal(result.artifact.status, 'draft');
 
   const long = await (await request({ context: context('rfc-7523-quick-long'), ...quickBody })).json();
-  const tooLong = quickFixture();
-  tooLong.questions[0].prompt = 'あ'.repeat(QUICK_LIMITS.prompt + 1);
-  await worker.complete(long.id, { output: tooLong });
-  assert.equal((await (await author(`/api/authoring/requests/${long.id}`)).json()).status, 'failed', 'drafts that break the quick format are rejected');
+  const terse = quickFixture();
+  terse.solutions['quick-1'].explanation = 'セクション 3。sub は client_id にします。';
+  await worker.complete(long.id, { output: terse });
+  assert.equal((await (await author(`/api/authoring/requests/${long.id}`)).json()).status, 'failed', 'drafts with a terse explanation break the quick format and are rejected');
 
   const standard = await (await request({ context: context('standard-request'), questionCount: 2 })).json();
   const standardExecution = await worker.waitForExecution(standard.id);

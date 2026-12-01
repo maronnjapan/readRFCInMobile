@@ -91,7 +91,7 @@ export function validateSet(value, { published = false } = {}) {
     // 形式で負荷を保証する。長い問題や読解・記述は通常のセットに分ける。
     if (quick && (q.type !== 'choice' || !QUICK_CATEGORIES.includes(categoryOf(q)) || q.scenario !== undefined || q.prompt.length > QUICK_LIMITS.prompt
         || !validOptions(q.options) || q.options.length > QUICK_LIMITS.options || q.options.some((o) => o.length > QUICK_LIMITS.option)
-        || s.explanation.length > QUICK_LIMITS.explanation)) fail(`サクッと解くセットは、シナリオなしの短い選択式だけにしてください（${q.id}）。カテゴリは ${QUICK_CATEGORIES.join('・')}、選択肢は${QUICK_LIMITS.options}個・各${QUICK_LIMITS.option}文字、問題文は${QUICK_LIMITS.prompt}文字までです。解説は${QUICK_LIMITS.explanation}文字までで、詳しめに書きます。`);
+        || s.explanation.length < QUICK_LIMITS.explanationMin || s.explanation.length > QUICK_LIMITS.explanation)) fail(`サクッと解くセットは、シナリオなしの短い選択式だけにしてください（${q.id}）。カテゴリは ${QUICK_CATEGORIES.join('・')}、選択肢は${QUICK_LIMITS.options}個・各${QUICK_LIMITS.option}文字、問題文は${QUICK_LIMITS.prompt}文字までです。解説は詳しめに、${QUICK_LIMITS.explanationMin}〜${QUICK_LIMITS.explanation}文字で書きます。`);
     if (q.type === 'choice') {
       if (!validOptions(q.options) || !Number.isInteger(s.answer) || s.answer < 0 || s.answer >= q.options.length) fail('選択肢と正解を確認してください。');
     } else if (q.type === 'ordering') {
