@@ -83,7 +83,7 @@ PDF は行で引用できないため、出典には `node scripts/pdf-extract.m
 
 | 仕様 | 用語集 | 語数 |
 | --- | --- | --- |
-| RFC 9449 DPoP | [rfc-9449.json](glossaries/rfc-9449.json) | 104 |
+| RFC 9449 DPoP | [rfc-9449.json](glossaries/rfc-9449.json) | 109 |
 | NIST SP 800-207 | [pdf-0290d6ece2487428.json](glossaries/pdf-0290d6ece2487428.json) | 87 |
 
 - 問題に回答すると、解説の下に「用語集（N語）」が現れ、その問題の解説・問題文・選択肢に出てくる語の説明だけを並べます。解説の中の語（点線の下線）を選ぶと、その語の説明が開きます。

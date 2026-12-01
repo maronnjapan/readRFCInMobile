@@ -20,6 +20,9 @@ test('glossary terms are found whole, longest first, and never inside another id
   assert.equal(segments.map((segment) => segment.text).join(''), 'AS は nonce を DPoP-Nonce で渡し、use_dpop_nonce を返す。認可サーバーの client_id。');
   assert.deepEqual(glossaryEntries(['nonce を渡す', undefined, '認可サーバーが nonce を渡す'], terms).map((entry) => entry.term), ['nonce', '認可サーバー']);
   assert.deepEqual(glossaryMatches('用語のない文です。', terms).entries, []);
+  const quoted = glossaryMatches('§2 は「it is considered out of nonce for AS」と述べ、「nonce の値」を AS が渡します。', terms);
+  assert.deepEqual(quoted.segments.filter((segment) => segment.index >= 0).map((segment) => segment.text), ['nonce', 'AS'], 'quoted English passages are left alone, quoted Japanese is not');
+  assert.equal(quoted.segments.map((segment) => segment.text).join(''), '§2 は「it is considered out of nonce for AS」と述べ、「nonce の値」を AS が渡します。');
   const overlapping = [{ term: 'JWK', description: 'x' }, { term: 'JWK Thumbprint', description: 'y' }];
   assert.deepEqual(glossaryMatches('JWK Thumbprint と JWK', overlapping).segments.filter((s) => s.index >= 0).map((s) => s.text), ['JWK Thumbprint', 'JWK']);
 });
