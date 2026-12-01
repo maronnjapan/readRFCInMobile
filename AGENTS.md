@@ -4,7 +4,7 @@ RFC と PDF をスマホで読むためのリーダーです（詳しくは READ
 
 ## 問題を作成・変更する場合
 
-共通の `skills/quiz-authoring/SKILL.md` を参照してください。利用可能な7カテゴリ・4回答方式、疲れているときでも解ける「サクッと解くセット」（`effort: "quick"`）、PC向け実装問題とスマホ向けコード読解、採点基準、固定版の出典を定義しています。`.agents/skills/quiz-authoring` と `.claude/skills/quiz-authoring` は同じ実体へのリンクです。問題形式を変更したら（カテゴリや回答方式の追加を含む）、skill と `apps/quiz/worker/prompts.js` も更新します。問題画面を変更した場合は、PC とスマホの両方の画面幅で表示を確認してください。
+共通の `skills/quiz-authoring/SKILL.md` を参照してください。利用可能な7カテゴリ・4回答方式、疲れているときでも解ける「サクッと解くセット」（`effort: "quick"`）、PC向け実装問題とスマホ向けコード読解、採点基準、固定版の出典を定義しています。解説は詳しめに書く決まりです（正解の根拠と節番号、そう定められている理由、誤答が誤りである理由。skill の「解説の書き方」）。`.agents/skills/quiz-authoring` と `.claude/skills/quiz-authoring` は同じ実体へのリンクです。問題形式を変更したら（カテゴリや回答方式の追加を含む）、skill と `apps/quiz/worker/prompts.js` も更新します。問題画面を変更した場合は、PC とスマホの両方の画面幅で表示を確認してください。
 
 ## 日本語訳の作り方
 
