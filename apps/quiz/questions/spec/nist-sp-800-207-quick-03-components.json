@@ -14,6 +14,28 @@
   },
   "references": [
     {
+      "id": "tic-firewalls",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 154,
+      "endLine": 154,
+      "reason": "§2: TIC と境界ファイアウォールが役立つ場面と、その限界",
+      "excerpt": "The Trusted Internet Connections (TIC) and agency perimeter firewalls provide strong internet gateways. This helps block attackers from the internet, but the TICs and perimeter firewalls are less useful for detecting and blocking attacks from inside the network and cannot protect subjects outside of the enterprise perimeter (e.g., remote workers, cloud-based services, edge devices, etc.)."
+    },
+    {
+      "id": "assume-posture",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 205,
+      "endLine": 205,
+      "reason": "§2.2 前提 3: エンタープライズ所有のデバイスが持つ、認証を可能にするアーティファクト",
+      "excerpt": "3. No resource is inherently trusted. Every asset must have its security posture evaluated via a PEP before a request is granted to an enterprise-owned resource (similar to tenet 6 above for assets as well as subjects). This evaluation should be continual for as long as the session lasts. Enterprise-owned devices may have artifacts that enable authentication and provide a confidence level higher than the same request coming from nonenterprise-owned devices. Subject credentials alone are insufficient for device authentication to an enterprise resource."
+    },
+    {
       "id": "pdp-split",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -58,6 +80,28 @@
       "excerpt": "- Policy enforcement point (PEP): This system is responsible for enabling, monitoring, and eventually terminating connections between a subject and an enterprise resource. The PEP communicates with the PA to forward requests and/or receive policy updates from the PA. This is a single logical component in ZTA but may be broken into two different components: the client (e.g., agent on a laptop) and resource side (e.g., gateway component in front of resource that controls access) or a single portal component that acts as a gatekeeper for communication paths. Beyond the PEP is the trust zone (see Section\n\n2) hosting the enterprise resource."
     },
     {
+      "id": "cdm-system",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 227,
+      "endLine": 227,
+      "reason": "§3: CDM システムの役割",
+      "excerpt": "- Continuous diagnostics and mitigation (CDM) system: This gathers information about the enterprise asset’s current state and applies updates to configuration and software components. An enterprise CDM system provides the policy engine with the information about the asset making an access request, such as whether it is running the appropriate patched operating system (OS), the integrity of enterprise-approved software components or presence of non-approved components and whether the asset has any known vulnerabilities. CDM systems are also responsible for identifying and potentially enforcing a subset of polices on nonenterprise devices active on enterprise infrastructure."
+    },
+    {
+      "id": "compliance",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 228,
+      "endLine": 228,
+      "reason": "§3: 業界コンプライアンスシステムの役割",
+      "excerpt": "- Industry compliance system: This ensures that the enterprise remains compliant with any regulatory regime that it may fall under (e.g., FISMA, healthcare or financial industry information security requirements). This includes all the policy rules that an enterprise develops to ensure compliance."
+    },
+    {
       "id": "threat-intel-feed",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -67,6 +111,17 @@
       "endLine": 229,
       "reason": "§3: 脅威インテリジェンスフィードが提供する情報",
       "excerpt": "- Threat intelligence feed(s): This provides information from internal or external sources that help the policy engine make access decisions. These could be multiple services that take data from internal and/or multiple external sources and provide information about newly discovered attacks or vulnerabilities. This also includes newly discovered flaws in software, newly identified malware, and reported attacks to other assets that the policy engine will want to deny access to from enterprise assets."
+    },
+    {
+      "id": "data-access-policies",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 231,
+      "endLine": 231,
+      "reason": "§3: データアクセスポリシーの意味",
+      "excerpt": "- Data access policies: These are the attributes, rules, and policies about access to enterprise resources. This set of rules could be encoded in (via management interface) or dynamically generated by the policy engine. These policies are the starting point for authorizing access to a resource as they provide the basic access privileges for accounts and applications/services in the enterprise. These policies should be based on the defined mission roles and needs of the organization."
     },
     {
       "id": "enterprise-pki",
@@ -80,6 +135,28 @@
       "excerpt": "- Enterprise public key infrastructure (PKI): This system is responsible for generating and logging certificates issued by the enterprise to resources, subjects, services and applications. This also includes the global certificate authority ecosystem and the Federal PKI,⁴ which may or may not be integrated with the enterprise PKI. This could also be a PKI that is not built upon X.509 certificates."
     },
     {
+      "id": "id-management",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 233,
+      "endLine": 233,
+      "reason": "§3: ID 管理システムの役割",
+      "excerpt": "- ID management system: This is responsible for creating, storing, and managing enterprise user accounts and identity records (e.g., lightweight directory access protocol (LDAP) server). This system contains the necessary subject information (e.g., name, email address, certificates) and other enterprise characteristics such as role, access attributes, and assigned assets. This system often utilizes other systems (such as a PKI) for artifacts associated with user accounts. This system may be part of a larger federated community and may include nonenterprise employees or links to nonenterprise assets for collaboration."
+    },
+    {
+      "id": "siem",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 234,
+      "endLine": 234,
+      "reason": "§3: SIEM システムの役割",
+      "excerpt": "- Security information and event management (SIEM) system: This collects security-centric information for later analysis. This data is then used to refine policies and warn of possible attacks against enterprise assets."
+    },
+    {
       "id": "three-approaches",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -91,6 +168,17 @@
       "excerpt": "There are several ways that an enterprise can enact a ZTA for workflows. These approaches vary in the components used and in the main source of policy rules for an organization. Each approach implements all the tenets of ZT (see Section 2.1) but may use one or two (or one component) as the main driver of policies. A full ZT solution will include elements of all three approaches. The approaches include enhanced identity governance–driven, logical microsegmentation, and network-based segmentation."
     },
     {
+      "id": "approach-fit",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 240,
+      "endLine": 240,
+      "reason": "§3.1: 方式とユースケースの相性",
+      "excerpt": "Certain approaches lend themselves to some use cases more than others. An organization looking to develop a ZTA for its enterprise may find that its chosen use case and existing policies point to one approach over others. That does not mean the other approaches would not work but rather that other approaches may be more difficult to implement and may require more fundamental changes to how the enterprise currently conducts business flows."
+    },
+    {
       "id": "identity-governance",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -100,6 +188,17 @@
       "endLine": 244,
       "reason": "§3.1.1: 強化された ID ガバナンス方式",
       "excerpt": "The enhanced identity governance approach to developing a ZTA uses the identity of actors as the key component of policy creation. If it were not for subjects requesting access to enterprise resources, there would be no need to create access polices. For this approach, enterprise resource access policies are based on identity and assigned attributes. The primary requirement for resource access is based on the access privileges granted to the given subject. Other factors such as device used, asset status, and environmental factors may alter the final confidence level calculation (and ultimate access authorization) or tailor the result in some way, such as granting only partial access to a given data source based on network location. Individual resources or PEP components protecting the resource must have a way to forward requests to a policy engine service or authenticate the subject and approve the request before granting access."
+    },
+    {
+      "id": "open-network",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 248,
+      "endLine": 248,
+      "reason": "§3.1.1: ネットワークアクセスを当初すべての資産に許可するモデル",
+      "excerpt": "Enhanced identity governance-based approaches for enterprises are often employed using an open network model or an enterprise network with visitor access or frequent nonenterprise devices on the network (such as with the use case in Section 4.3 below). Network access is initially granted to all assets but access to enterprise resources are restricted to identities with the appropriate access privileges. There is a downside in granting basic network connectivity as malicious actors could still attempt network reconnaissance and/or use the network to launch denial of service attacks either internally or against a third party. Enterprises still need to monitor and respond to such behavior before it impacts workflows."
     },
     {
       "id": "micro-segmentation",
@@ -122,6 +221,17 @@
       "endLine": 262,
       "reason": "§3.1.3: ネットワークインフラストラクチャと SDP を使う方式での PA",
       "excerpt": "The last approach uses the network infrastructure to implement a ZTA. The ZTA implementation could be achieved by using an overlay network (i.e., layer 7 but also could be set up lower of the OSI network stack). These approaches are sometimes referred to as software defined perimeter (SDP) approaches and frequently include concepts from Software Defined Networks (SDN) [SDNBOOK] and intent-based networking (IBN) [IBNVN]. In this approach, the PA acts as the network controller that sets up and reconfigures the network based on the decisions made by the PE. The clients continue to request access via PEPs, which are managed by the PA component."
+    },
+    {
+      "id": "sdp-layer7",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 264,
+      "endLine": 264,
+      "reason": "§3.1.3: アプリケーションネットワーク層で実装する場合のエージェントとリソースゲートウェイ",
+      "excerpt": "When the approach is implemented at the application network layer (i.e., layer 7), the most common deployment model is the agent/gateway (see Section 3.2.1). In this implementation, the agent and resource gateway (acting as the single PEP and configured by the PA) establish a secure channel used for communication between the client and resource. There may be other variations of this model, as well for cloud virtual networks, non-IP based networks, etc."
     },
     {
       "id": "logical-components",
@@ -243,6 +353,17 @@
       "endLine": 364,
       "reason": "§3.4.1 要件 9: アクセス決定を支えるインフラストラクチャのスケーラビリティ",
       "excerpt": "9. The infrastructure used to support the ZTA access decision process should be made scalable to account for changes in process load. The PE(s), PA(s), and PEPs used in a ZTA become the key components in any business process. Delay or inability to reach a PEP (or inability of the PEPs to reach the PA/PE) negatively impacts the ability to perform the workflow. An enterprise implementing a ZTA needs to provision the components for the expected workload or be able to rapidly scale the infrastructure to handle increased usage when needed."
+    },
+    {
+      "id": "cloud-direct",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 582,
+      "endLine": 582,
+      "reason": "§7.3.3: クライアントはクラウドサービスに直接リクエストできる",
+      "excerpt": "Business processes that utilize cloud-based resources or are used by remote workers are often good candidates for ZTA and would likely see improvements to availability and security. Rather than project the enterprise perimeter into the cloud or bring clients into the enterprise network via a VPN, enterprise clients can request cloud services directly. The enterprise’s PEPs ensure that enterprise policies are followed before resource access is granted to a client. Planners should also consider potential tradeoffs in performance, user experience, and possible increased workflow fragility that may occur when implementing ZTA for a given business process."
     }
   ],
   "questions": [
@@ -258,7 +379,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "pdp-split"
+        "pdp-split",
+        "enforcement-point",
+        "id-management"
       ]
     },
     {
@@ -273,7 +396,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "policy-engine"
+        "policy-engine",
+        "policy-administrator",
+        "id-management"
       ],
       "term": "policy engine（PE、ポリシーエンジン）"
     },
@@ -289,7 +414,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "policy-administrator"
+        "policy-administrator",
+        "policy-engine",
+        "cdm-system"
       ],
       "term": "policy administrator（PA、ポリシー管理者）"
     },
@@ -305,7 +432,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "enforcement-point"
+        "enforcement-point",
+        "siem",
+        "compliance"
       ],
       "term": "policy enforcement point（PEP、ポリシー実施ポイント）"
     },
@@ -321,7 +450,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "threat-intel-feed"
+        "threat-intel-feed",
+        "compliance",
+        "data-access-policies"
       ]
     },
     {
@@ -336,7 +467,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "enterprise-pki"
+        "enterprise-pki",
+        "id-management",
+        "siem"
       ]
     },
     {
@@ -350,7 +483,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "three-approaches"
+        "three-approaches",
+        "approach-fit"
       ]
     },
     {
@@ -365,7 +499,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "identity-governance"
+        "identity-governance",
+        "micro-segmentation",
+        "sdp-approach"
       ]
     },
     {
@@ -380,7 +516,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "micro-segmentation"
+        "micro-segmentation",
+        "tic-firewalls",
+        "open-network"
       ],
       "term": "micro-segmentation（マイクロセグメンテーション）"
     },
@@ -396,7 +534,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "sdp-approach"
+        "sdp-approach",
+        "sdp-layer7"
       ]
     },
     {
@@ -410,7 +549,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "logical-components"
+        "logical-components",
+        "policy-administrator"
       ]
     },
     {
@@ -425,7 +565,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "agent-gateway"
+        "agent-gateway",
+        "policy-engine"
       ]
     },
     {
@@ -455,7 +596,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "portal-benefit"
+        "portal-benefit",
+        "agent-gateway",
+        "enclave-downside"
       ]
     },
     {
@@ -470,7 +613,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "sandbox"
+        "sandbox",
+        "enclave-boundary",
+        "portal-benefit"
       ],
       "term": "device application sandboxing（デバイスのアプリケーションサンドボックス化）"
     },
@@ -501,7 +646,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "issued-credentials"
+        "issued-credentials",
+        "assume-posture"
       ]
     },
     {
@@ -529,7 +675,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "no-traverse"
+        "no-traverse",
+        "cloud-direct"
       ]
     },
     {
@@ -550,83 +697,83 @@
   "solutions": {
     "pdp-split": {
       "answer": 2,
-      "explanation": "§3。PDP は、ポリシーエンジン（PE）とポリシー管理者（PA）という 2 つの論理コンポーネントに分けられます。"
+      "explanation": "§3。ポリシー決定ポイント（PDP）は、ポリシーエンジン（PE）とポリシー管理者（PA）という、2 つの論理コンポーネントに分けられます。ポリシー実施ポイント（PEP）は、PDP を分けたものではなく、サブジェクトとエンタープライズリソースの間の接続を可能にし、監視し、最終的に終了させる役割を担うコンポーネントです。ID 管理システムは、エンタープライズのユーザーアカウントと ID レコードの作成、保管、管理を担うシステムです。なお、ZTA の論理コンポーネントは、通信に別個のコントロールプレーンを使用し、アプリケーションデータは、データプレーンで通信されます。"
     },
     "pe-term": {
       "answer": 1,
-      "explanation": "§3。PE は、特定のサブジェクトに対して、リソースへのアクセスを許可するかどうかの最終的な決定を担います。PE が決定を行って記録し、ポリシー管理者（PA）がその決定を実行します。"
+      "explanation": "§3。ポリシーエンジン（PE）は、特定のサブジェクトに対して、リソースへのアクセスを許可するかどうかの最終的な決定を担います。エンタープライズのポリシーと、CDM システムや脅威インテリジェンスサービスなどの外部ソースからの入力を、信頼アルゴリズムに与えて、アクセスを許可、拒否、または取り消します。PE が決定を行って記録し、対になるポリシー管理者（PA）が、その決定を実行します。関連する PEP へのコマンドを介して通信経路を確立または遮断するのは、その PA の役割です。ユーザーアカウントと ID レコードの作成、保管、管理を担うのは、ID 管理システムです。"
     },
     "pa-term": {
       "answer": 2,
-      "explanation": "§3。PA は、関連する PEP へのコマンドを介して、サブジェクトとリソースの間の通信経路を確立または遮断する役割を担います。セッションを許可するか拒否するかは、PE の決定に依拠します。"
+      "explanation": "§3。ポリシー管理者（PA）は、関連する PEP へのコマンドを介して、サブジェクトとリソースの間の通信経路を確立または遮断する役割を担います。セッションが認可され、リクエストが認証された場合は、セッションの開始を許可するよう PEP を構成し、セッションが拒否された場合や、以前の承認が取り消された場合は、接続を遮断するよう PEP に通知します。セッションを許可するか拒否するかは、ポリシーエンジン（PE）の決定に依拠します。信頼アルゴリズムを使って、アクセスを許可、拒否、または取り消すのは、その PE です。エンタープライズ資産の現在の状態に関する情報を収集し、更新を適用するのは、CDM システムです。"
     },
     "pep-term": {
       "answer": 0,
-      "explanation": "§3。PEP は、サブジェクトとエンタープライズリソースの間の接続を可能にし、監視し、最終的に終了させる役割を担います。PA と通信して、リクエストを転送したり、ポリシーの更新を受け取ったりします。"
+      "explanation": "§3。ポリシー実施ポイント（PEP）は、サブジェクトとエンタープライズリソースの間の接続を可能にし、監視し、最終的に終了させる役割を担います。PA と通信して、リクエストを転送したり、PA からポリシーの更新を受け取ったりします。ZTA では単一の論理コンポーネントですが、クライアント側とリソース側の 2 つのコンポーネントに分けられる場合や、単一のポータルコンポーネントになる場合があります。後の分析のために、セキュリティに主眼を置いた情報を収集するのは、SIEM システムです。エンタープライズが規制体系に準拠し続けることを確実にするのは、業界コンプライアンスシステムです。"
     },
     "threat-intel-feed": {
       "answer": 1,
-      "explanation": "§3。脅威インテリジェンスフィードは、ポリシーエンジンによるアクセス決定を助ける、内部または外部のソースからの情報を提供します。新たに発見された攻撃や脆弱性に関する情報が、これにあたります。"
+      "explanation": "§3。脅威インテリジェンスフィードは、ポリシーエンジン（PE）によるアクセス決定を助ける、内部または外部のソースからの情報を提供します。新たに発見された攻撃や脆弱性に関する情報のほか、ソフトウェアで新たに発見された欠陥、新たに特定されたマルウェア、ほかの資産に対して報告された攻撃も含まれます。業界コンプライアンスシステムは、エンタープライズが、対象となる可能性のある規制体系に準拠し続けることを確実にするものです。データアクセスポリシーは、エンタープライズリソースへのアクセスに関する属性、ルール、ポリシーで、リソースへのアクセスを認可する際の出発点となります。"
     },
     "pki-certificates": {
       "answer": 2,
-      "explanation": "§3。エンタープライズ公開鍵基盤（PKI）は、エンタープライズがリソース、サブジェクト、サービス、アプリケーションに対して発行する証明書の生成と記録を担います。"
+      "explanation": "§3。エンタープライズ公開鍵基盤（PKI）は、エンタープライズがリソース、サブジェクト、サービス、アプリケーションに対して発行する証明書の生成と記録を担います。グローバルな認証局エコシステムや連邦 PKI も含まれ、これらは、エンタープライズ PKI と統合されている場合も、いない場合もあります。ID 管理システムは、エンタープライズのユーザーアカウントと ID レコードの作成、保管、管理を担い、ユーザーアカウントに関連付けられたアーティファクトについて、PKI などのほかのシステムを利用することが多いとされています。SIEM システムは、後の分析のために、セキュリティに主眼を置いた情報を収集します。"
     },
     "full-solution-all-three": {
       "answer": 0,
-      "explanation": "§3.1。方式は、強化された ID ガバナンス主導、論理的なマイクロセグメンテーション、ネットワークベースのセグメンテーションの 3 つです。完全な ZT ソリューションには、3 つの方式すべての要素が含まれます。"
+      "explanation": "§3.1。完全な ZT ソリューションには、強化された ID ガバナンス主導、論理的なマイクロセグメンテーション、ネットワークベースのセグメンテーションという、3 つの方式すべての要素が含まれます。方式は、使用するコンポーネントと、組織にとってのポリシールールの主な供給源の点で異なります。どの方式も ZT のすべての基本原則を実装しますが、ポリシーの主な推進力として、1 つまたは 2 つ（または 1 つのコンポーネント）を用いる場合があります。また、方式によっては、ほかの方式よりも特定のユースケースに適しているものがあるとされています。"
     },
     "identity-governance-approach": {
       "answer": 0,
-      "explanation": "§3.1.1。強化された ID ガバナンス方式では、アクターの ID をポリシー作成の中核的な要素とします。エンタープライズのリソースに対するアクセスポリシーは、ID と割り当てられた属性に基づきます。"
+      "explanation": "§3.1.1。強化された ID ガバナンス方式は、アクターの ID を、ポリシー作成の中核的な要素とします。エンタープライズのリソースに対するアクセスポリシーは、ID と割り当てられた属性に基づき、使用するデバイス、資産の状態、環境要因といったその他の要因は、最終的な信頼度の算出を変化させたり、結果を調整したりすることがあります。マイクロセグメンテーション（§3.1.2）は、個々のリソースまたはリソースのグループを、ゲートウェイセキュリティコンポーネントによって保護された専用のネットワークセグメントに配置する方式です。ソフトウェア定義境界（SDP）方式（§3.1.3）は、ネットワークインフラストラクチャを使って ZTA を実装し、PA がネットワークコントローラーとして機能します。"
     },
     "micro-segmentation-term": {
       "answer": 1,
-      "explanation": "§3.1.2。個々のリソースまたはリソースのグループを、ゲートウェイセキュリティコンポーネントによって保護された専用のネットワークセグメントに配置する方式です。"
+      "explanation": "§3.1.2。マイクロセグメンテーションは、個々のリソースまたはリソースのグループを、ゲートウェイセキュリティコンポーネントによって保護された専用のネットワークセグメントに配置する方式です。インテリジェントスイッチ、次世代ファイアウォール（NGFW）、専用ゲートウェイデバイスなどを配置し、各リソースまたは関連する少数のリソースからなるグループを保護する PEP として機能させます。境界ファイアウォールは、§2 で、ネットワーク内部からの攻撃の検知と阻止にはあまり役に立たないとされています。ネットワークアクセスを当初すべての資産に許可するのは、§3.1.1 が、強化された ID ガバナンスベースの方式について述べていることです。"
     },
     "sdp-pa-controller": {
       "answer": 1,
-      "explanation": "§3.1.3。この方式では、PA が、PE の決定に基づいてネットワークを設定・再構成するネットワークコントローラーとして機能します。クライアントは、引き続き PEP を介してアクセスをリクエストします。"
+      "explanation": "§3.1.3。ネットワークインフラストラクチャを使う方式では、PA が、PE の決定に基づいてネットワークを設定・再構成する、ネットワークコントローラーとして機能します。クライアントは、引き続き PEP を介してアクセスをリクエストし、その PEP は、PA コンポーネントによって管理されます。デバイスエージェントとリソースゲートウェイは、PA ではなく、PEP の側にあたります。この方式をアプリケーションネットワーク層（レイヤー 7）で実装する場合、エージェントとリソースゲートウェイが、PA によって構成される単一の PEP として機能し、クライアントとリソースの間の通信に使うセキュアなチャネルを確立します。"
     },
     "logical-not-separate-systems": {
       "answer": 1,
-      "explanation": "§3.2。コンポーネントはすべて論理コンポーネントであり、別個のシステムである必要は必ずしもありません。単一の資産が、複数の論理コンポーネントの役割を担うこともあります。"
+      "explanation": "§3.2。コンポーネントはすべて論理コンポーネントで、別個のシステムである必要は必ずしもなく、問題文は、「別個のシステムとして用意しなければならない」とした点が誤りです。単一の資産が、複数の論理コンポーネントの役割を担うこともあれば、1 つの論理コンポーネントが、複数のハードウェアまたはソフトウェア要素で構成されることもあります。現在市場で入手可能な一部の ZT 製品では、PE と PA のコンポーネントが、単一のサービスに統合されています。§3 の PA の説明も、実装によっては、PE と PA を単一のサービスとして扱う場合があるとしています。"
     },
     "gateway-as-proxy": {
       "answer": 1,
-      "explanation": "§3.2.1。各リソースの直前にゲートウェイが置かれ、リソースはゲートウェイとだけ通信します。ゲートウェイは実質的にリソースのプロキシとして機能し、デバイスエージェントは、トラフィックを適切な PEP に振り向けます。"
+      "explanation": "§3.2.1。このモデルでは、各リソースの直前にゲートウェイが置かれ、リソースはゲートウェイとだけ通信するので、ゲートウェイが、実質的にリソースのプロキシとして機能します。ゲートウェイは、PA との通信と、PA が構成した承認済みの通信経路のみの許可を担います。デバイスエージェントは、エンタープライズが支給する各資産にインストールされ、リクエストを評価できるように、一部またはすべてのトラフィックを適切な PEP に振り向ける、ソフトウェアコンポーネントです。ポリシーエンジン（PE）は、§3 で、リソースへのアクセスを許可するかどうかの最終的な決定を担うとされるコンポーネントです。"
     },
     "enclave-collective-protection": {
       "answer": 0,
-      "explanation": "§3.2.2。エンクレーブベースの展開では、ゲートウェイがリソースエンクレーブの境界に置かれ、リソースの集合を保護します。そのため、個々のリソースを個別に保護できない場合があります。"
+      "explanation": "§3.2.2。エンクレーブベースの展開の欠点は、ゲートウェイがリソースの集合を保護するため、個々のリソースを個別に保護できない場合があることです。このモデルでは、ゲートウェイコンポーネントが、資産上や個々のリソースの直前にではなく、オンサイトのデータセンターのようなリソースエンクレーブの境界に置かれることがあります。サブジェクトが、アクセス権限を持たないリソースを見られてしまう可能性もあるとされています。一方で、個別のゲートウェイを設置できないレガシーアプリケーションや、オンプレミスのデータセンターを持つエンタープライズには、有用なモデルとされています。"
     },
     "portal-no-client-software": {
       "answer": 2,
-      "explanation": "§3.2.3。他のモデルと比べたリソースポータルモデルの主な利点は、すべてのクライアントデバイスにソフトウェアコンポーネントをインストールする必要がないことです。BYOD ポリシーに対しても、より柔軟です。"
+      "explanation": "§3.2.3。他のモデルと比べたリソースポータルモデルの主な利点は、すべてのクライアントデバイスにソフトウェアコンポーネントをインストールする必要がないことです。このモデルの PEP は、サブジェクトのリクエストに対するゲートウェイとして機能する単一のコンポーネントで、BYOD ポリシーや組織間のコラボレーションプロジェクトに対しても、より柔軟とされています。デバイスエージェント/ゲートウェイベース（§3.2.1）では、エンタープライズが支給する各資産に、デバイスエージェントがインストールされます。エンクレーブベース（§3.2.2）でも、デバイスエージェントをインストール/構成するための、堅牢な資産管理および構成管理のプログラムが必要とされています。"
     },
     "sandbox-term": {
       "answer": 0,
-      "explanation": "§3.2.4。審査を受けたアプリケーションまたはプロセスを、仮想マシンやコンテナーなどで、資産上で区画化して実行させます。侵害されている可能性のあるホストや、他のアプリケーションから保護することが目的です。"
+      "explanation": "§3.2.4。デバイスのアプリケーションサンドボックス化は、審査を受けたアプリケーションまたはプロセスを、資産上で区画化して実行させる展開モデルです。区画は、仮想マシン、コンテナー、その他の実装でよく、目的は、アプリケーションを、侵害されている可能性のあるホストや、資産上で動作している他のアプリケーションから保護することです。リソースエンクレーブの境界にゲートウェイを置くのは、エンクレーブベースの展開（§3.2.2）です。PEP を、サブジェクトのリクエストに対するゲートウェイとして機能する単一のコンポーネントにするのは、リソースポータルベースの展開（§3.2.3）です。"
     },
     "control-plane-term": {
       "answer": 2,
-      "explanation": "§3.4。ネットワーク制御通信にはコントロールプレーン、アプリケーション/サービスの通信フローにはデータプレーンを使います。PA と PEP は、コントロールプレーンを使って、サブジェクトとリソースの間の通信経路を設定できます。"
+      "explanation": "§3.4。コントロールプレーンは、ネットワーク制御通信のためのものです。さまざまなインフラストラクチャコンポーネントが、資産の維持と構成、リソースへのアクセスの判定・許可・拒否、通信経路を設定するために必要な操作の実行に使用します。アプリケーション/サービスの通信フローに使われるのは、データプレーンです。この通信チャネルは、コントロールプレーン経由で経路が確立されるまでは、利用できない場合があります。ZT 環境では、この 2 種類の通信フローを、論理的に、場合によっては物理的に、分離すべきとされています。来訪者のインターネット利用のための通信を指す用語ではありません。"
     },
     "credentials-not-mac": {
       "answer": 1,
-      "explanation": "§3.4.1。どの資産がエンタープライズの所有・管理下にあるかは、エンタープライズが発行したクレデンシャルによって判断します。偽装されうる MAC アドレスのような、認証できない情報には基づきません。"
+      "explanation": "§3.4.1。どの資産がエンタープライズによって所有または管理されているかは、エンタープライズが発行したクレデンシャルによって判断され、問題文は、「MAC アドレスで判別する」とした点が誤りです。ネットワークの MAC アドレスは、偽装されうる、認証できない情報の例として挙げられており、そのような情報には基づきません。要件 2 は、エンタープライズが、どの資産を所有または管理しているかと、デバイスの現在のセキュリティ態勢を、判別できなければならないとするものです。§2.2 の前提 3 も、エンタープライズ所有のデバイスは、認証を可能にするアーティファクトを持っていることがあるとしています。"
     },
     "resources-behind-pep": {
       "answer": 0,
-      "explanation": "§3.4.1。エンタープライズのリソースは、PEP を経由しなければ到達できないようにすべきです。リソースは、クライアントが認証および認可された後にのみ、個別に設定された接続を受け付けます。"
+      "explanation": "§3.4.1。要件 4 では、エンタープライズのリソースは、PEP を経由しなければ到達できないようにすべきとされています。リソースは、インターネットからの任意の着信接続を受け付けず、クライアントが認証および認可された後にのみ、個別に設定された接続を受け付けます。PEP を経由しなければ発見することさえできない場合があり、これにより、攻撃者がスキャンによって標的を特定したり、PEP の背後にあるリソースに対して DoS 攻撃を仕掛けたりすることを防げます。ただし、すべてのリソースをこのように隠すべきというわけではなく、DNS サーバーのような一部のネットワークインフラストラクチャコンポーネントは、アクセス可能でなければなりません。"
     },
     "remote-without-vpn": {
       "answer": 1,
-      "explanation": "§3.4.1。リモートのエンタープライズ資産は、まずエンタープライズのネットワークインフラストラクチャを経由する必要なしに、リソースにアクセスできるべきです。たとえば、クラウド上の電子メールを使うために、VPN の使用を要求すべきではありません。"
+      "explanation": "§3.4.1。要件 8 では、リモートのエンタープライズ資産は、まずエンタープライズのネットワークインフラストラクチャを経由する必要なしに、エンタープライズのリソースにアクセスできるべきとされており、問題文は、「まず経由させるべき」とした点が誤りです。例として、パブリッククラウドプロバイダーがホストしている電子メールのようなサービスにアクセスするために、リモートのサブジェクトに、エンタープライズのネットワークへ戻るリンク（VPN）の使用を要求すべきではないとしています。§7.3.3 も、VPN 経由でクライアントをエンタープライズネットワークに引き込むのではなく、エンタープライズのクライアントは、クラウドサービスに直接リクエストできるとしています。"
     },
     "scalable-infrastructure": {
       "answer": 0,
-      "explanation": "§3.4.1。PE、PA、PEP は、あらゆるビジネスプロセスの要となるコンポーネントになります。アクセス決定プロセスを支えるインフラストラクチャは、処理負荷の変化に対応できるよう、スケーラブルにすべきです。"
+      "explanation": "§3.4.1。要件 9 では、ZTA のアクセス決定プロセスをサポートするインフラストラクチャは、処理負荷の変化に対応できるよう、スケーラブルにすべきとされています。ZTA で使用される PE、PA、PEP は、あらゆるビジネスプロセスの要となるコンポーネントになり、PEP に到達する際の遅延や、到達できないこと、または PEP が PA/PE に到達できないことは、ワークフローを実行する能力に悪影響を及ぼします。ZTA を実装するエンタープライズは、想定されるワークロードに合わせてコンポーネントをプロビジョニングするか、必要に応じて、使用量の増加に対応できるよう、インフラストラクチャを迅速にスケールできるようにしておく必要があります。"
     }
   },
   "inconsistencies": []

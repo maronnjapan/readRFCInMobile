@@ -14,6 +14,61 @@
   },
   "references": [
     {
+      "id": "audience",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 206,
+      "endLine": 218,
+      "reason": "§2: オーディエンスが制限されたアクセストークンと aud クレーム",
+      "excerpt": "   The very nature of the typical OAuth protocol interaction\n   necessitates that the client discloses the access token to the\n   protected resources that it accesses.  The attacker model in\n   [SECURITY-TOPICS] describes cases where a protected resource might be\n   counterfeit, malicious, or compromised and plays received tokens\n   against other protected resources to gain unauthorized access.\n   Audience-restricted access tokens (e.g., using the JWT [RFC7519] aud\n   claim) can prevent such misuse.  However, doing so in practice has\n   proven to be prohibitively cumbersome for many deployments (despite\n   extensions such as [RFC8707]).  Sender-constraining access tokens is\n   a more robust and straightforward mechanism to prevent such token\n   replay at a different endpoint, and DPoP is an accessible\n   application-layer means of doing so."
+    },
+    {
+      "id": "xss-exfiltration",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 220,
+      "endLine": 228,
+      "reason": "§2: XSS によるトークンの持ち出し",
+      "excerpt": "   Due to the potential for cross-site scripting (XSS), browser-based\n   OAuth clients bring to bear added considerations with respect to\n   protecting tokens.  The most straightforward XSS-based attack is for\n   an attacker to exfiltrate a token and use it themselves completely\n   independent of the legitimate client.  A stolen access token is used\n   for protected resource access, and a stolen refresh token is used for\n   obtaining new access tokens.  If the private key is non-extractable\n   (as is possible with [W3C.WebCryptoAPI]), DPoP renders exfiltrated\n   tokens alone unusable."
+    },
+    {
+      "id": "proof-overview",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 339,
+      "endLine": 341,
+      "reason": "§4: DPoP proof の概要",
+      "excerpt": "   DPoP introduces the concept of a DPoP proof, which is a JWT created\n   by the client and sent with an HTTP request using the DPoP header\n   field.  Each HTTP request requires a unique DPoP proof."
+    },
+    {
+      "id": "typ",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 400,
+      "endLine": 401,
+      "reason": "§4.2: JOSE ヘッダーの typ",
+      "excerpt": "   typ:  A field with the value dpop+jwt, which explicitly types the\n      DPoP proof JWT as recommended in Section 3.11 of [RFC8725]."
+    },
+    {
+      "id": "proof-claims",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 411,
+      "endLine": 439,
+      "reason": "§4.2: DPoP proof のペイロードの jti・htm・htu・iat・ath",
+      "excerpt": "   The payload of a DPoP proof MUST contain at least the following\n   claims:\n\n   jti:  Unique identifier for the DPoP proof JWT.  The value MUST be\n      assigned such that there is a negligible probability that the same\n      value will be assigned to any other DPoP proof used in the same\n      context during the time window of validity.  Such uniqueness can\n      be accomplished by encoding (base64url or any other suitable\n      encoding) at least 96 bits of pseudorandom data or by using a\n      version 4 Universally Unique Identifier (UUID) string according to\n      [RFC4122].  The jti can be used by the server for replay detection\n      and prevention; see Section 11.1.\n\n   htm:  The value of the HTTP method (Section 9.1 of [RFC9110]) of the\n      request to which the JWT is attached.\n\n   htu:  The HTTP target URI (Section 7.1 of [RFC9110]) of the request\n      to which the JWT is attached, without query and fragment parts.\n\n   iat:  Creation timestamp of the JWT (Section 4.1.6 of [RFC7519]).\n\n   When the DPoP proof is used in conjunction with the presentation of\n   an access token in protected resource access (see Section 7), the\n   DPoP proof MUST also contain the following claim:\n\n   ath:  Hash of the access token.  The value MUST be the result of a\n      base64url encoding (as defined in Section 2 of [RFC7515]) the\n      SHA-256 [SHS] hash of the ASCII encoding of the associated access\n      token's value."
+    },
+    {
       "id": "token-request",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -47,6 +102,17 @@
       "excerpt": "   To sender-constrain the access token after checking the validity of\n   the DPoP proof, the authorization server associates the issued access\n   token with the public key from the DPoP proof, which can be\n   accomplished as described in Section 6.  A token_type of DPoP MUST be\n   included in the access token response to signal to the client that\n   the access token was bound to its DPoP key and can be used as\n   described in Section 7.1.  The example response shown in Figure 6"
     },
     {
+      "id": "refresh-request",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 585,
+      "endLine": 591,
+      "reason": "§5: refresh_token グラントタイプを使ったトークンリクエスト",
+      "excerpt": "   The example response in Figure 6 includes a refresh token that the\n   client can use to obtain a new access token when the previous one\n   expires.  Refreshing an access token is a token request using the\n   refresh_token grant type made to the authorization server's token\n   endpoint.  As with all access token requests, the client makes it a\n   DPoP request by including a DPoP proof, as shown in Figure 7.\n   Figure 7 uses \"\\\" line wrapping per [RFC8792]."
+    },
+    {
       "id": "refresh-binding",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -67,6 +133,17 @@
       "endLine": 629,
       "reason": "§5: DPoP で結び付けられていないアクセストークンの発行",
       "excerpt": "   An authorization server MAY elect to issue access tokens that are not\n   DPoP bound, which is signaled to the client with a value of Bearer in\n   the token_type parameter of the access token response per [RFC6750].\n   For a public client that is also issued a refresh token, this has the\n   effect of DPoP-binding the refresh token alone, which can improve the\n   security posture even when protected resources are not updated to\n   support DPoP."
+    },
+    {
+      "id": "other-token-type",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 631,
+      "endLine": 635,
+      "reason": "§5: DPoP とは異なる token_type を受け取ったクライアント",
+      "excerpt": "   If the access token response contains a different token_type value\n   than DPoP, the access token protection provided by DPoP is not given.\n   The client MUST discard the response in this case if this protection\n   is deemed important for the security of the application; otherwise,\n   the client may continue as in a regular OAuth interaction."
     },
     {
       "id": "confidential-refresh",
@@ -91,6 +168,17 @@
       "excerpt": "   This document introduces the following authorization server metadata\n   [RFC8414] parameter to signal support for DPoP in general and the\n   specific JWS alg values the authorization server supports for DPoP\n   proof JWTs.\n\n   dpop_signing_alg_values_supported:  A JSON array containing a list of\n      the JWS alg values (from the [IANA.JOSE.ALGS] registry) supported\n      by the authorization server for DPoP proof JWTs."
     },
     {
+      "id": "client-registration",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 664,
+      "endLine": 671,
+      "reason": "§5.2: Dynamic Client Registration Protocol とクライアントのデータモデル",
+      "excerpt": "   The Dynamic Client Registration Protocol [RFC7591] defines an API for\n   dynamically registering OAuth 2.0 client metadata with authorization\n   servers.  The metadata defined by [RFC7591], and registered\n   extensions to it, also imply a general data model for clients that is\n   useful for authorization server implementations even when the Dynamic\n   Client Registration Protocol isn't in play.  Such implementations\n   will typically have some sort of user interface available for\n   managing client configuration."
+    },
+    {
       "id": "client-metadata",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -100,6 +188,17 @@
       "endLine": 682,
       "reason": "§5.2: クライアント登録メタデータ",
       "excerpt": "   This document introduces the following client registration metadata\n   [RFC7591] parameter to indicate that the client always uses DPoP when\n   requesting tokens from the authorization server.\n\n   dpop_bound_access_tokens:  A boolean value specifying whether the\n      client always uses DPoP for token requests.  If omitted, the\n      default value is false.\n\n   If the value is true, the authorization server MUST reject token\n   requests from the client that do not contain the DPoP header."
+    },
+    {
+      "id": "key-confirmation",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 686,
+      "endLine": 696,
+      "reason": "§6: リソースサーバーが公開鍵との結び付けを検証できること",
+      "excerpt": "   Resource servers MUST be able to reliably identify whether an access\n   token is DPoP-bound and ascertain sufficient information to verify\n   the binding to the public key of the DPoP proof (see Section 7.1).\n   Such a binding is accomplished by associating the public key with the\n   token in a way that can be accessed by the protected resource, such\n   as embedding the JWK hash in the issued access token directly, using\n   the syntax described in Section 6.1, or through token introspection\n   as described in Section 6.2.  Other methods of associating a public\n   key with an access token are possible per an agreement by the\n   authorization server and the protected resource; however, they are\n   beyond the scope of this specification."
     },
     {
       "id": "jkt-confirmation",
@@ -124,6 +223,17 @@
       "excerpt": "   \"OAuth 2.0 Token Introspection\" [RFC7662] defines a method for a\n   protected resource to query an authorization server about the active\n   state of an access token.  The protected resource also determines\n   metainformation about the token.\n\n   For a DPoP-bound access token, the hash of the public key to which\n   the token is bound is conveyed to the protected resource as\n   metainformation in a token introspection response.  The hash is\n   conveyed using the same cnf content with jkt member structure as the\n   JWK Thumbprint confirmation method, described in Section 6.1, as a\n   top-level member of the introspection response JSON.  Note that the\n   resource server does not send a DPoP proof with the introspection\n   request, and the authorization server does not validate an access\n   token's DPoP binding at the introspection endpoint.  Rather, the\n   resource server uses the data of the introspection response to\n   validate the access token binding itself locally."
     },
     {
+      "id": "introspection-token-type",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 761,
+      "endLine": 762,
+      "reason": "§6.2: イントロスペクションレスポンスの token_type",
+      "excerpt": "   If the token_type member is included in the introspection response,\n   it MUST contain the value DPoP."
+    },
+    {
       "id": "authorization-scheme",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -133,6 +243,17 @@
       "endLine": 843,
       "reason": "§7.1: Authorization ヘッダーフィールドと DPoP 認証スキーム",
       "excerpt": "   A DPoP-bound access token is sent using the Authorization request\n   header field per Section 11.6.2 of [RFC9110] with an authentication\n   scheme of DPoP.  The syntax of the Authorization header field for the\n   DPoP scheme uses the token68 syntax defined in Section 11.2 of\n   [RFC9110] for credentials and is repeated below for ease of\n   reference.  The ABNF notation syntax for DPoP authentication scheme\n   credentials is as follows:\n\n   token68    = 1*( ALPHA / DIGIT /\n                    \"-\" / \".\" / \"_\" / \"~\" / \"+\" / \"/\" ) *\"=\"\n\n   credentials = \"DPoP\" 1*SP token68"
+    },
+    {
+      "id": "rs-checks",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 847,
+      "endLine": 854,
+      "reason": "§7.1: リソースサーバーが行う検査",
+      "excerpt": "   For such an access token, a resource server MUST check that a DPoP\n   proof was also received in the DPoP header field of the HTTP request,\n   check the DPoP proof according to the rules in Section 4.3, and check\n   that the public key of the DPoP proof matches the public key to which\n   the access token is bound per Section 6.\n\n   The resource server MUST NOT grant access to the resource unless all\n   checks are successful."
     },
     {
       "id": "challenge",
@@ -146,6 +267,17 @@
       "excerpt": "   Upon receipt of a request to a protected resource within the\n   protection space requiring DPoP authentication, the server can\n   respond with a challenge to the client to provide DPoP authentication\n   information if the request does not include valid credentials or does\n   not contain an access token sufficient for access.  Such a challenge\n   is made using the 401 (Unauthorized) response status code ([RFC9110],\n   Section 15.5.2) and the WWW-Authenticate header field ([RFC9110],\n   Section 11.6.1).  The server MAY include the WWW-Authenticate header\n   in response to other conditions as well.\n\n   In such challenges:\n\n   *  The scheme name is DPoP."
     },
     {
+      "id": "challenge-params",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 915,
+      "endLine": 926,
+      "reason": "§7.1: チャレンジの scope パラメーターと error パラメーター",
+      "excerpt": "   *  A scope authentication parameter MAY be included as defined in\n      [RFC6750], Section 3.\n   *  An error parameter ([RFC6750], Section 3) SHOULD be included to\n      indicate the reason why the request was declined, if the request\n      included an access token but failed authentication.  The error\n      parameter values described in [RFC6750], Section 3.1 are suitable,\n      as are any appropriate values defined by extension.  The value\n      use_dpop_nonce can be used as described in Section 9 to signal\n      that a nonce is needed in the DPoP proof of a subsequent\n      request(s).  Additionally, invalid_dpop_proof is used to indicate\n      that the DPoP proof itself was deemed invalid based on the\n      criteria of Section 4.3."
+    },
+    {
       "id": "algs-param",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -155,6 +287,17 @@
       "endLine": 934,
       "reason": "§7.1: チャレンジの algs パラメーター",
       "excerpt": "   *  An algs parameter SHOULD be included to signal to the client the\n      JWS algorithms that are acceptable for the DPoP proof JWT.  The\n      value of the parameter is a space-delimited list of JWS alg\n      (Algorithm) header values ([RFC7515], Section 4.1.1)."
+    },
+    {
+      "id": "invalid-token-example",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 947,
+      "endLine": 953,
+      "reason": "§7.1: DPoP の結び付けの確認に失敗した場合のレスポンスの例",
+      "excerpt": "   Figure 16 shows a response to a protected resource request that was\n   rejected due to the failed confirmation of the DPoP binding in the\n   access token.  Figure 16 uses \"\\\" line wrapping per [RFC8792].\n\n   HTTP/1.1 401 Unauthorized\n   WWW-Authenticate: DPoP error=\"invalid_token\", \\\n      error_description=\"Invalid DPoP key binding\", algs=\"ES256\""
     },
     {
       "id": "proxy",
@@ -177,6 +320,83 @@
       "endLine": 983,
       "reason": "§7.2: Bearer トークンとして受け取った場合の扱い",
       "excerpt": "   Protected resources simultaneously supporting both the DPoP and\n   Bearer schemes need to update how the evaluation process is performed\n   for bearer tokens to prevent downgraded usage of a DPoP-bound access\n   token.  Specifically, such a protected resource MUST reject a DPoP-\n   bound access token received as a bearer token per [RFC6750]."
+    },
+    {
+      "id": "bearer-unaware",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 990,
+      "endLine": 1003,
+      "reason": "§7.2: DPoP を認識しない保護されたリソース",
+      "excerpt": "   A protected resource that supports only [RFC6750] and is unaware of\n   DPoP would most presumably accept a DPoP-bound access token as a\n   bearer token (JWT [RFC7519] says to ignore unrecognized claims,\n   Introspection [RFC7662] says that other parameters might be present\n   while placing no functional requirements on their presence, and\n   [RFC6750] is effectively silent on the content of the access token\n   since it relates to validity).  As such, a client can send a DPoP-\n   bound access token using the Bearer scheme upon receipt of a WWW-\n   Authenticate: Bearer challenge from a protected resource (or it can\n   send a DPoP-bound access token if it has prior knowledge of the\n   capabilities of the protected resource).  The effect of this likely\n   simplifies the logistics of phased upgrades to protected resources in\n   their support DPoP or prolonged deployments of protected resources\n   with mixed token type support."
+    },
+    {
+      "id": "ambiguous-example",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1045,
+      "endLine": 1057,
+      "reason": "§7.2: アクセストークンを複数の方法で含めたリクエストへのレスポンスの例",
+      "excerpt": "   GET /protectedresource HTTP/1.1\n   Host: resource.example.org\n   Authorization: Bearer Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU\n   Authorization: DPoP Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU\n\n   HTTP/1.1 400 Bad Request\n   WWW-Authenticate: Bearer error=\"invalid_request\", \\\n    error_description=\"Multiple methods used to include access token\", \\\n    DPoP algs=\"ES256 PS256\", error=\"invalid_request\", \\\n    error_description=\"Multiple methods used to include access token\"\n\n     Figure 19: HTTP 400 Response to a Protected Resource Request with\n                          Ambiguous Authentication"
+    },
+    {
+      "id": "as-nonce-error",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1089,
+      "endLine": 1099,
+      "reason": "§8: use_dpop_nonce エラーと DPoP-Nonce ヘッダー",
+      "excerpt": "   An authorization server MAY supply a nonce value to be included by\n   the client in DPoP proofs sent.  In this case, the authorization\n   server responds to requests that do not include a nonce with an HTTP\n   400 (Bad Request) error response per Section 5.2 of [RFC6749] using\n   use_dpop_nonce as the error code value.  The authorization server\n   includes a DPoP-Nonce HTTP header in the response supplying a nonce\n   value to be used when sending the subsequent request.  Nonce values\n   MUST be unpredictable.  This same error code is used when supplying a\n   new nonce value when there was a nonce mismatch.  The client will\n   typically retry the request with the new nonce value supplied upon\n   receiving a use_dpop_nonce error with an accompanying nonce value."
+    },
+    {
+      "id": "nonce-timing",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1172,
+      "endLine": 1175,
+      "reason": "§8.2: 新しい nonce の値を提供する時期",
+      "excerpt": "   It is up to the authorization server when to supply a new nonce value\n   for the client to use.  The client is expected to use the existing\n   supplied nonce in DPoP proofs until the server supplies a new nonce\n   value."
+    },
+    {
+      "id": "new-nonce",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1177,
+      "endLine": 1181,
+      "reason": "§8.2: DPoP-Nonce HTTP ヘッダーによる新しい nonce の提供",
+      "excerpt": "   The authorization server MAY supply the new nonce in the same way\n   that the initial one was supplied: by using a DPoP-Nonce HTTP header\n   in the response.  The DPoP-Nonce HTTP header field uses the nonce\n   syntax defined in Section 8.1.  Each time this happens, it requires\n   an extra protocol round trip."
+    },
+    {
+      "id": "rs-nonce",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1207,
+      "endLine": 1213,
+      "reason": "§9: リソースサーバーが提供する nonce",
+      "excerpt": "   Resource servers can also choose to provide a nonce value to be\n   included in DPoP proofs sent to them.  They provide the nonce using\n   the DPoP-Nonce header in the same way that authorization servers do\n   as described in Sections 8 and 8.2.  The error signaling is performed\n   as described in Section 7.1.  Resource servers use an HTTP 401\n   (Unauthorized) error code with an accompanying WWW-Authenticate: DPoP\n   value and DPoP-Nonce value to accomplish this."
+    },
+    {
+      "id": "dpop-jkt",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1239,
+      "endLine": 1246,
+      "reason": "§10: dpop_jkt 認可リクエストパラメーター",
+      "excerpt": "   Binding the authorization code issued to the client's proof-of-\n   possession key can enable end-to-end binding of the entire\n   authorization flow.  This specification defines the dpop_jkt\n   authorization request parameter for this purpose.  The value of the\n   dpop_jkt authorization request parameter is the JWK Thumbprint\n   [RFC7638] of the proof-of-possession public key using the SHA-256\n   hash function, which is the same value as used for the jkt\n   confirmation method defined in Section 6.1."
     }
   ],
   "questions": [
@@ -192,7 +412,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "token-request"
+        "token-request",
+        "dpop-jkt",
+        "introspection"
       ]
     },
     {
@@ -206,7 +428,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "token-request"
+        "token-request",
+        "refresh-request"
       ]
     },
     {
@@ -221,7 +444,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "invalid-proof-error"
+        "invalid-proof-error",
+        "invalid-token-example",
+        "ambiguous-example"
       ]
     },
     {
@@ -236,7 +461,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "token-type-dpop"
+        "token-type-dpop",
+        "bearer-token-type",
+        "typ"
       ]
     },
     {
@@ -250,7 +477,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "bearer-token-type"
+        "bearer-token-type",
+        "other-token-type"
       ]
     },
     {
@@ -280,7 +508,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "refresh-binding"
+        "refresh-binding",
+        "xss-exfiltration"
       ]
     },
     {
@@ -295,7 +524,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "confidential-refresh"
+        "confidential-refresh",
+        "proof-claims",
+        "jkt-confirmation"
       ]
     },
     {
@@ -310,7 +541,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "as-metadata"
+        "as-metadata",
+        "client-metadata",
+        "nonce-timing"
       ],
       "term": "dpop_signing_alg_values_supported"
     },
@@ -326,7 +559,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "client-metadata"
+        "client-metadata",
+        "as-nonce-error",
+        "as-metadata"
       ],
       "term": "dpop_bound_access_tokens"
     },
@@ -341,7 +576,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "client-metadata"
+        "client-metadata",
+        "client-registration"
       ]
     },
     {
@@ -356,7 +592,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "jkt-confirmation"
+        "jkt-confirmation",
+        "key-confirmation",
+        "proof-claims"
       ],
       "term": "jkt"
     },
@@ -372,7 +610,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "jkt-confirmation"
+        "jkt-confirmation",
+        "introspection",
+        "audience"
       ]
     },
     {
@@ -387,7 +627,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "introspection"
+        "introspection",
+        "client-registration",
+        "new-nonce"
       ],
       "term": "token introspection（トークンイントロスペクション）"
     },
@@ -402,7 +644,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "introspection"
+        "introspection",
+        "proof-overview",
+        "introspection-token-type"
       ]
     },
     {
@@ -417,7 +661,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "authorization-scheme"
+        "authorization-scheme",
+        "rs-checks",
+        "bearer-downgrade"
       ]
     },
     {
@@ -432,7 +678,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "challenge"
+        "challenge",
+        "authorization-scheme",
+        "rs-nonce"
       ]
     },
     {
@@ -447,7 +695,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "algs-param"
+        "algs-param",
+        "challenge-params"
       ],
       "term": "algs パラメーター"
     },
@@ -462,7 +711,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "proxy"
+        "proxy",
+        "authorization-scheme",
+        "challenge"
       ]
     },
     {
@@ -476,90 +727,91 @@
       ],
       "points": 1,
       "referenceIds": [
-        "bearer-downgrade"
+        "bearer-downgrade",
+        "bearer-unaware"
       ]
     }
   ],
   "solutions": {
     "proof-to-token-endpoint": {
       "answer": 0,
-      "explanation": "§5。クライアントは、認可サーバーのトークンエンドポイントにアクセストークンリクエストを行う際に、DPoP ヘッダーで有効な DPoP proof JWT を提供しなければなりません (MUST)。"
+      "explanation": "§5。クライアントは、認可サーバーのトークンエンドポイントにアクセストークンリクエストを行うときに、DPoP ヘッダーで有効な DPoP proof JWT を提供しなければなりません (MUST)。DPoP を使って公開鍵に結び付けられたアクセストークンを要求するための要件で、グラントタイプにかかわらず、すべてのアクセストークンリクエストに当てはまります。認可リクエストについてこの仕様が定めているのは、公開鍵の JWK Thumbprint を伝える dpop_jkt パラメーターです (§10)。イントロスペクションエンドポイントは、リソースサーバーが認可サーバーに問い合わせる先で、イントロスペクションリクエストでは DPoP proof を送りません (§6.2)。"
     },
     "all-grant-types": {
       "answer": 1,
-      "explanation": "§5。DPoP は、グラントタイプにかかわらず、すべてのアクセストークンリクエストに使えます。refresh_token や拡張グラントも対象です。"
+      "explanation": "§5。DPoP ヘッダーで DPoP proof を提供するという要件は、グラントタイプにかかわらず、すべてのアクセストークンリクエストに当てはまります。例として、一般的な authorization_code と refresh_token のグラントタイプのほか、JWT 認可グラント [RFC7523] のような拡張グラントが挙げられています。アクセストークンのリフレッシュは、refresh_token グラントタイプを使ったトークンリクエストで、すべてのアクセストークンリクエストと同様に、クライアントは DPoP proof を含めることで DPoP リクエストにします。authorization_code だけに限るという定めはありません。"
     },
     "invalid-dpop-proof-error": {
       "answer": 2,
-      "explanation": "§5。DPoP proof が無効な場合、認可サーバーは、error パラメーターの値を invalid_dpop_proof としたエラーレスポンスを返します。"
+      "explanation": "§5。DPoP proof が無効な場合、認可サーバーは、[RFC6749] のセクション 5.2 に従い、error パラメーターの値を invalid_dpop_proof としたエラーレスポンスを返します。DPoP HTTP ヘッダーフィールドには有効な DPoP proof JWT が含まれていなければならない (MUST)、という要件に対応するエラーです。invalid_token は、§7.1 の例で、アクセストークンの DPoP の結び付けの確認に失敗して拒否されたリクエストへのレスポンスに使われている値です。invalid_request は、§7.2 の例で、アクセストークンを含める方法を複数使ったリクエストへのレスポンスに使われている値です。"
     },
     "token-type-dpop": {
       "answer": 1,
-      "explanation": "§5。アクセストークンがクライアントの DPoP 鍵に結び付けられたことを伝えるために、アクセストークンレスポンスには、値が DPoP の token_type を含めなければなりません (MUST)。"
+      "explanation": "§5。アクセストークンがクライアントの DPoP 鍵に結び付けられたことをクライアントに伝えるために、アクセストークンレスポンスには、値が DPoP の token_type を含めなければなりません (MUST)。この値は、そのアクセストークンを §7.1 で説明するように使えることも伝えます。Bearer は、認可サーバーが DPoP で結び付けられていないアクセストークンを発行したことを伝える token_type の値です。dpop+jwt は、DPoP proof の JOSE ヘッダーの typ の値で (§4.2)、token_type の値ではありません。"
     },
     "bearer-token-type-allowed": {
       "answer": 0,
-      "explanation": "§5。認可サーバーは、DPoP で結び付けられていないアクセストークンの発行を選んでもよく (MAY)、そのことを token_type の値 Bearer でクライアントに伝えます。"
+      "explanation": "§5。認可サーバーは、DPoP で結び付けられていないアクセストークンの発行を選んでもよく (MAY)、そのことを、アクセストークンレスポンスの token_type パラメーターの値 Bearer でクライアントに伝えます。リフレッシュトークンも発行されるパブリッククライアントの場合、これはリフレッシュトークンだけを DPoP で結び付ける効果を持ち、保護されたリソースが DPoP をサポートするように更新されていなくても、セキュリティ態勢を改善できます。クライアント側では、DPoP とは異なる token_type の値が返された場合、DPoP による保護がアプリケーションのセキュリティにとって重要だとみなされるなら、そのレスポンスを破棄しなければなりません (MUST)。"
     },
     "refresh-bound-for-public": {
       "answer": 1,
-      "explanation": "§5。有効な DPoP proof を提示したパブリッククライアントに発行するリフレッシュトークンは、公開鍵に結び付けなければなりません (MUST)。コンフィデンシャルクライアントのものは結び付けられません。"
+      "explanation": "§5。DPoP をサポートする認可サーバーが、トークンエンドポイントで有効な DPoP proof を提示したパブリッククライアントにリフレッシュトークンを発行する場合、そのリフレッシュトークンは、対応する公開鍵に結び付けなければなりません (MUST)。コンフィデンシャルクライアントに発行するリフレッシュトークンは、DPoP proof の公開鍵には結び付けられません。クライアント識別子とそれに関連する認証の要件という既存の仕組みによって、すでに送信者制約が課されているからです。したがって、すべてのクライアントが対象になるわけではありません。結び付けの実装の詳細は、認可サーバーの裁量に任されています。"
     },
     "refresh-same-key": {
       "answer": 0,
-      "explanation": "§5。そのようなクライアントは、リフレッシュトークンを使うたびに、そのリフレッシュトークンの取得に使ったのと同じ鍵に対する DPoP proof を提示しなければなりません (MUST)。"
+      "explanation": "§5。そのようなクライアントは、新しいアクセストークンを取得するためにリフレッシュトークンを使うたびに、そのリフレッシュトークンの取得に使ったのと同じ鍵に対する DPoP proof を提示しなければなりません (MUST)。認可サーバーが、パブリッククライアントに発行するリフレッシュトークンを公開鍵に結び付け (MUST)、後でリフレッシュトークンが提示されたときに、その結び付けを検証しなければならない (MUST) ことの帰結です。盗まれたリフレッシュトークンは新しいアクセストークンの取得に使われますが、秘密鍵が取り出し不可能であれば、DPoP により、持ち出されたトークンだけでは使えなくなります (§2)。"
     },
     "confidential-refresh-constraint": {
       "answer": 0,
-      "explanation": "§5。そのようなリフレッシュトークンには、クライアント識別子とそれに関連する認証の要件によって、すでに送信者制約が課されています。そのため、DPoP proof の公開鍵には結び付けられません。"
+      "explanation": "§5。コンフィデンシャルクライアントのリフレッシュトークンには、クライアント識別子とそれに関連する認証の要件によって、すでに送信者制約が課されています。[RFC6749] が、認可サーバーがリフレッシュトークンを発行先のクライアントに結び付けることと、コンフィデンシャルクライアントがリフレッシュトークンを提示するときに認可サーバーに対して認証することを、すでに要求しているからです。この既存の仕組みは、特定の公開鍵に直接結び付けるより柔軟だとされています。jti は DPoP proof JWT の一意な識別子です (§4.2)。cnf は、JWT のアクセストークンで jkt メンバーを置き、公開鍵のハッシュを伝えるクレームです (§6.1)。"
     },
     "as-metadata-term": {
       "answer": 0,
-      "explanation": "§5.1。認可サーバーが DPoP proof JWT についてサポートする JWS の alg の値のリストを含む JSON 配列です。DPoP の全般的なサポートも示します。"
+      "explanation": "§5.1。dpop_signing_alg_values_supported は、認可サーバーが DPoP proof JWT についてサポートする JWS の alg の値のリストを含む JSON 配列です。この認可サーバーメタデータ [RFC8414] パラメーターは、DPoP の全般的なサポートを示す役割も持ちます。クライアントがトークンリクエストで常に DPoP を使うかどうかは、クライアント登録メタデータの dpop_bound_access_tokens という真偽値で示し、クライアントの識別子の一覧ではありません (§5.2)。nonce の有効期間を示すパラメーターは定められておらず、新しい nonce の値をいつ提供するかは認可サーバー次第です (§8.2)。"
     },
     "client-metadata-term": {
       "answer": 1,
-      "explanation": "§5.2。クライアントがトークンリクエストで常に DPoP を使うかどうかを指定する真偽値です。省略した場合の既定値は false です。"
+      "explanation": "§5.2。dpop_bound_access_tokens は、クライアントがトークンリクエストで常に DPoP を使うかどうかを指定する真偽値で、省略した場合の既定値は false です。値が true の場合、認可サーバーは、そのクライアントからの DPoP ヘッダーを含まないトークンリクエストを拒否しなければなりません (MUST)。認可サーバーが nonce を要求することは、このメタデータではなく、use_dpop_nonce エラーと DPoP-Nonce HTTP ヘッダーで伝えられます (§8)。JWS の alg の値のリストは、認可サーバーメタデータの dpop_signing_alg_values_supported が示すもので、認可サーバーがサポートする値です (§5.1)。"
     },
     "reject-without-dpop-header": {
       "answer": 0,
-      "explanation": "§5.2。値が true の場合、認可サーバーは、そのクライアントからの DPoP ヘッダーを含まないトークンリクエストを拒否しなければなりません (MUST)。"
+      "explanation": "§5.2。値が true の場合、認可サーバーは、そのクライアントからの DPoP ヘッダーを含まないトークンリクエストを拒否しなければなりません (MUST)。dpop_bound_access_tokens は、クライアントが認可サーバーにトークンを要求するときに常に DPoP を使うことを示すための、クライアント登録メタデータのパラメーターだからです。省略した場合の既定値は false です。[RFC7591] のメタデータは、Dynamic Client Registration Protocol が使われていない場合でも、認可サーバーの実装に役立つ、クライアントの一般的なデータモデルを示すものとされています。"
     },
     "jkt-term": {
       "answer": 1,
-      "explanation": "§6.1。jkt は JWK SHA-256 Thumbprint 確認方式です。値は、アクセストークンが結び付けられている DPoP 公開鍵の JWK SHA-256 Thumbprint を base64url エンコードしたものです。"
+      "explanation": "§6.1。jkt は JWK SHA-256 Thumbprint 確認方式のメンバーで、値は、アクセストークンが結び付けられている DPoP 公開鍵の JWK SHA-256 Thumbprint を base64url エンコードしたものでなければなりません (MUST)。リソースサーバーは、DPoP proof の公開鍵との結び付けを検証するのに十分な情報を得られなければならず (MUST)、その方法の 1 つが、アクセストークンに JWK のハッシュを直接埋め込むことです (§6)。DPoP proof の一意な識別子は jti クレーム、アクセストークンの SHA-256 ハッシュは ath クレームで、どちらも DPoP proof のペイロードに入れます (§4.2)。"
     },
     "cnf-claim": {
       "answer": 2,
-      "explanation": "§6.1。アクセストークンが JWT の場合、公開鍵の情報は、cnf クレームの下の jkt 確認方式メンバーで表します。"
+      "explanation": "§6.1。アクセストークンが JWT として表現される場合、公開鍵の情報は、cnf クレームの下の jkt 確認方式メンバーで表します。この仕様は、JWT で公開鍵のハッシュを伝えるために、cnf クレームの下で使う JWT 確認方式 [RFC7800] のメンバーとして jkt を導入しています。トークンイントロスペクションでも、同じ構造 (jkt メンバーを持つ cnf) を、レスポンスの JSON のトップレベルのメンバーとして使います (§6.2)。aud は、オーディエンスが制限されたアクセストークンの例として §2 に出てくるクレームです。sub は、jkt を置くクレームとして定められていません。"
     },
     "introspection-term": {
       "answer": 0,
-      "explanation": "§6.2。保護されたリソースが、アクセストークンがアクティブな状態かどうかを認可サーバーに問い合わせる方法です。DPoP では、公開鍵のハッシュもこのレスポンスで伝えられます。"
+      "explanation": "§6.2。トークンイントロスペクション [RFC7662] は、保護されたリソースが、アクセストークンがアクティブな状態かどうかを認可サーバーに問い合わせる方法です。DPoP で結び付けられたアクセストークンでは、結び付けられている公開鍵のハッシュが、イントロスペクションレスポンスのメタ情報として、jkt メンバーを持つ cnf の形で保護されたリソースに伝えられます。クライアントメタデータを認可サーバーに動的に登録する API を定義しているのは、Dynamic Client Registration Protocol [RFC7591] です (§5.2)。認可サーバーが新しい nonce を提供するときは、レスポンスの DPoP-Nonce HTTP ヘッダーを使います (§8.2)。"
     },
     "no-proof-on-introspection": {
       "answer": 1,
-      "explanation": "§6.2。リソースサーバーは、イントロスペクションリクエストで DPoP proof を送信しません。イントロスペクションレスポンスのデータを使って、アクセストークンの結び付けを自分で検証します。"
+      "explanation": "§6.2。リソースサーバーは、イントロスペクションリクエストで DPoP proof を送りません。認可サーバーも、イントロスペクションエンドポイントでアクセストークンの DPoP による結び付けを検証しません。その代わりに、リソースサーバーが、イントロスペクションレスポンスのデータ (jkt メンバーを持つ cnf で伝えられる公開鍵のハッシュ) を使って、アクセストークンの結び付けを自身でローカルに検証します。DPoP proof は、クライアントが作成して HTTP リクエストと一緒に送る JWT です (§4)。なお、イントロスペクションレスポンスに token_type メンバーを含める場合、その値は DPoP でなければなりません (MUST)。"
     },
     "authorization-dpop-scheme": {
       "answer": 2,
-      "explanation": "§7.1。DPoP で結び付けられたアクセストークンは、認証スキームを DPoP として、Authorization リクエストヘッダーフィールドで送ります。"
+      "explanation": "§7.1。DPoP で結び付けられたアクセストークンは、認証スキームを DPoP として、Authorization リクエストヘッダーフィールドで送ります。リソースサーバーは、DPoP ヘッダーフィールドで DPoP proof も受け取ったことと、proof の公開鍵が、アクセストークンが結び付けられている公開鍵と一致することを検査しなければなりません (MUST)。Bearer は [RFC6750] のスキームで、DPoP と Bearer の両方をサポートする保護されたリソースは、Bearer トークンとして受け取った DPoP で結び付けられたアクセストークンを拒否しなければなりません (MUST) (§7.2)。Basic は、DPoP で結び付けられたアクセストークンを送るスキームとして定められていません。"
     },
     "challenge-header": {
       "answer": 1,
-      "explanation": "§7.1。このチャレンジは、401 (Unauthorized) レスポンスステータスコードと WWW-Authenticate ヘッダーフィールドを使って行います。スキーム名は DPoP です。"
+      "explanation": "§7.1。チャレンジは、401 (Unauthorized) レスポンスステータスコードと WWW-Authenticate ヘッダーフィールドを使って行い、スキーム名は DPoP です。リクエストに有効なクレデンシャルが含まれていない場合や、アクセスに十分なアクセストークンが含まれていない場合に、サーバーはこのチャレンジで応答できます。Authorization は、クライアントが DPoP で結び付けられたアクセストークンを送るリクエストヘッダーフィールドです。DPoP-Nonce は、サーバーが nonce の値を提供するヘッダーで、リソースサーバーが nonce を要求するときは、401 と WWW-Authenticate: DPoP の値に DPoP-Nonce の値を添えます (§9)。"
     },
     "algs-term": {
       "answer": 2,
-      "explanation": "§7.1。algs パラメーターは、DPoP proof JWT に使用できる JWS アルゴリズムをクライアントに伝えます。チャレンジに含めるべきとされています (SHOULD)。"
+      "explanation": "§7.1。algs パラメーターは、DPoP proof JWT に使用できる JWS アルゴリズムをクライアントに伝えるもので、チャレンジに含めるべきとされています (SHOULD)。値は、JWS の alg (Algorithm) ヘッダーの値を空白で区切ったリストです。リクエストが拒否された理由を示すのは error パラメーターで、リクエストにアクセストークンが含まれていたが認証に失敗した場合に、含めるべきとされています (SHOULD)。スコープに関わるのは、[RFC6750] のセクション 3 で定義されている scope 認証パラメーターで、こちらは含めてもよいとされています (MAY)。"
     },
     "no-proxy-authorization": {
       "answer": 1,
-      "explanation": "§7.1。この認証スキームはオリジンサーバーの認証専用です。Proxy-Authenticate や Proxy-Authorization ヘッダーフィールドとともに使ってはなりません (MUST NOT)。"
+      "explanation": "§7.1。DPoP 認証スキームは、Proxy-Authenticate ヘッダーフィールドや Proxy-Authorization ヘッダーフィールドとともに使ってはなりません (MUST NOT)。この認証スキームは、オリジンサーバーの認証専用だからです。使うのは、クライアントが DPoP で結び付けられたアクセストークンを送る Authorization リクエストヘッダーフィールドと、サーバーが 401 (Unauthorized) レスポンスでチャレンジを行う WWW-Authenticate ヘッダーフィールドです。"
     },
     "reject-bound-token-as-bearer": {
       "answer": 1,
-      "explanation": "§7.2。そのような保護されたリソースは、ダウングレードを防ぐために、Bearer トークンとして受け取った DPoP で結び付けられたアクセストークンを拒否しなければなりません (MUST)。"
+      "explanation": "§7.2。DPoP と Bearer の両方のスキームを同時にサポートする保護されたリソースは、Bearer トークンとして受け取った DPoP で結び付けられたアクセストークンを拒否しなければなりません (MUST)。DPoP で結び付けられたアクセストークンがダウングレードされて使われるのを防ぐためで、そのために Bearer トークンの評価処理の方法を更新する必要があります。一方、[RFC6750] だけをサポートし、DPoP を認識しない保護されたリソースは、DPoP で結び付けられたアクセストークンを、おそらく Bearer トークンとして受け入れるだろうとされています。Bearer トークンとして受け入れるという説明が当てはまるのは、こちらの場合です。"
     }
   },
   "inconsistencies": []

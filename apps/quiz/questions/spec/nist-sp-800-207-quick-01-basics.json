@@ -25,6 +25,17 @@
       "excerpt": "Zero trust (ZT) is the term for an evolving set of cybersecurity paradigms that move defenses from static, network-based perimeters to focus on users, assets, and resources. A zero trust architecture (ZTA) uses zero trust principles to plan industrial and enterprise infrastructure and workflows. Zero trust assumes there is no implicit trust granted to assets or user accounts based solely on their physical or network location (i.e., local area networks versus the internet) or based on asset ownership (enterprise or personally owned). Authentication and authorization (both subject and device) are discrete functions performed before a session to an enterprise resource is established. Zero trust is a response to enterprise network trends that include remote users, bring your own device (BYOD), and cloud-based assets that are not located within an enterprise-owned network boundary. Zero trust focuses on protecting resources (assets, services, workflows, network accounts, etc.), not network segments, as the network location is no longer seen as the prime component to the security posture of the resource. This document contains an abstract definition of zero trust architecture (ZTA) and gives general deployment models and use cases where zero trust could improve an enterprise’s overall information technology security posture."
     },
     {
+      "id": "perimeter-insufficient",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 118,
+      "endLine": 118,
+      "reason": "§1: 境界型ネットワークセキュリティが不十分とされる理由",
+      "excerpt": "A typical enterprise’s infrastructure has grown increasingly complex. A single enterprise may operate several internal networks, remote offices with their own local infrastructure, remote and/or mobile individuals, and cloud services. This complexity has outstripped legacy methods of perimeter-based network security as there is no single, easily identified perimeter for the enterprise. Perimeter-based network security has also been shown to be insufficient since once attackers breach the perimeter, further lateral movement is unhindered."
+    },
+    {
       "id": "zt-model",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -91,6 +102,17 @@
       "excerpt": "Zero trust is a cybersecurity paradigm focused on resource protection and the premise that trust is never granted implicitly but must be continually evaluated. Zero trust architecture is an end-to-end approach to enterprise resource and data security that encompasses identity (person and non-person entities), credentials, access management, operations, endpoints, hosting environments, and the interconnecting infrastructure. The initial focus should be on restricting resources to those with a need to access and grant only the minimum privileges (e.g., read, write, delete) needed to perform the mission. Traditionally, agencies (and enterprise networks in general) have focused on perimeter defense and authenticated subjects are given authorized access to a broad collection of resources once on the internal network. As a result, unauthorized lateral movement within the environment has been one of the biggest challenges for federal agencies."
     },
     {
+      "id": "tic-firewalls",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 154,
+      "endLine": 154,
+      "reason": "§2: TIC と境界ファイアウォールが役立つ場面と、その限界",
+      "excerpt": "The Trusted Internet Connections (TIC) and agency perimeter firewalls provide strong internet gateways. This helps block attackers from the internet, but the TICs and perimeter firewalls are less useful for detecting and blocking attacks from inside the network and cannot protect subjects outside of the enterprise perimeter (e.g., remote workers, cloud-based services, edge devices, etc.)."
+    },
+    {
       "id": "definition",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -122,6 +144,17 @@
       "endLine": 164,
       "reason": "§2: 不確実性の軽減と最小権限",
       "excerpt": "To lessen uncertainties (as they cannot be eliminated), the focus is on authentication, authorization, and shrinking implicit trust zones while maintaining availability and minimizing temporal delays in authentication mechanisms. Access rules are made as granular as possible to enforce least privileges needed to perform the action in the request."
+    },
+    {
+      "id": "pdp-pep-access",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 166,
+      "endLine": 166,
+      "reason": "§2: アクセスは PDP と、それに対応する PEP を通じて許可される",
+      "excerpt": "In the abstract model of access shown in Figure 1, a subject needs access to an enterprise resource. Access is granted through a policy decision point (PDP) and corresponding policy enforcement point (PEP).³"
     },
     {
       "id": "two-areas",
@@ -166,6 +199,83 @@
       "endLine": 176,
       "reason": "§2: PDP/PEP をリソースの近くに移す",
       "excerpt": "Zero trust provides a set of principles and concepts around moving the PDP/PEPs closer to the resource. The idea is to explicitly authenticate and authorize all subjects, assets and workflows that make up the enterprise."
+    },
+    {
+      "id": "tenet-monitor-assets",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 193,
+      "endLine": 193,
+      "reason": "§2.1 基本原則 5: 資産の完全性とセキュリティ態勢の監視",
+      "excerpt": "5. The enterprise monitors and measures the integrity and security posture of all owned and associated assets. No asset is inherently trusted. The enterprise evaluates the security posture of the asset when evaluating a resource request. An enterprise implementing a ZTA should establish a continuous diagnostics and mitigation (CDM) or similar system to monitor the state of devices and applications and should apply patches/fixes as needed. Assets that are discovered to be subverted, have known vulnerabilities, and/or are not managed by the enterprise may be treated differently (including denial of all connections to enterprise resources) than devices owned by or associated with the enterprise that are deemed to be in their most secure state. This may also apply to associated devices (e.g., personally owned devices) that may be allowed to access some resources but not others. This, too, requires a robust monitoring and reporting system in place to provide actionable data about the current state of enterprise resources."
+    },
+    {
+      "id": "tenet-dynamic-auth",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 194,
+      "endLine": 194,
+      "reason": "§2.1 基本原則 6: 認証と認可は、アクセスが許可される前に厳格に実施される",
+      "excerpt": "6. All resource authentication and authorization are dynamic and strictly enforced before access is allowed. This is a constant cycle of obtaining access, scanning and assessing threats, adapting, and continually reevaluating trust in ongoing communication. An enterprise implementing a ZTA would be expected to have Identity, Credential, and Access Management (ICAM) and asset management systems in place. This includes the use of multifactor authentication (MFA) for access to some or all enterprise resources. Continual monitoring with possible reauthentication and reauthorization occurs throughout user transactions, as defined and enforced by policy (e.g., time-based, new resource requested, resource modification, anomalous subject activity detected) that strives to achieve a balance of security, availability, usability, and cost-efficiency."
+    },
+    {
+      "id": "assume-no-trust-zone",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 203,
+      "endLine": 203,
+      "reason": "§2.2 前提 1: すべての接続の認証と、すべてのトラフィックの暗号化",
+      "excerpt": "1. The entire enterprise private network is not considered an implicit trust zone. Assets should always act as if an attacker is present on the enterprise network, and communication should be done in the most secure manner available (see tenet 2 above). This entails actions such as authenticating all connections and encrypting all traffic."
+    },
+    {
+      "id": "policy-engine",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 218,
+      "endLine": 218,
+      "reason": "§3: ポリシーエンジン（PE）の役割",
+      "excerpt": "- Policy engine (PE): This component is responsible for the ultimate decision to grant access to a resource for a given subject. The PE uses enterprise policy as well as input from external sources (e.g., CDM systems, threat intelligence services described below) as input to a trust algorithm (see Section 3.3 for more details) to grant, deny, or revoke access to the resource. The PE is paired with the policy administrator component. The policy engine makes and logs the decision (as approved, or denied), and the policy administrator executes the decision."
+    },
+    {
+      "id": "agent-gateway",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 274,
+      "endLine": 274,
+      "reason": "§3.2.1: デバイスエージェントとゲートウェイからなる PEP",
+      "excerpt": "In this deployment model, the PEP is divided into two components that reside on the resource or as a component directly in front of a resource. For example, each enterprise-issued asset has an installed device agent that coordinates connections, and each resource has a component (i.e., gateway) that is placed directly in front so that the resource communicates only with the gateway, essentially serving as a proxy for the resource. The agent is a software component that directs some (or all) traffic to the appropriate PEP in order for requests to be evaluated. The gateway is responsible for communicating with the policy administrator and allowing only approved communication paths configured by the policy administrator (see Figure 3)."
+    },
+    {
+      "id": "tic-history",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 497,
+      "endLine": 497,
+      "reason": "§6.4: 従来の TIC と、境界の内側を信頼する前提",
+      "excerpt": "TIC is a federal cybersecurity initiative jointly managed by OMB, DHS, and the General Services Administration (GSA), and is intended to establish a network security baseline across the Federal Government. Historically, TIC was a perimeter-based cybersecurity strategy which required agencies to consolidate and monitor their external network connections. Inherent in TIC 1.0 and TIC 2.0 is the assumption that the inside of the perimeter is “trusted,” whereas ZTA assumes that network location does not infer “trust” (i.e., there is no “trust” on an agency’s internal network). TIC 2.0 provides a list of network-based security capabilities (e.g. content filtering, monitoring, authentication, and others) to be deployed at the TIC Access Point at the agency’s perimeter; many of these capabilities are aligned with ZT principles."
+    },
+    {
+      "id": "privileged-users",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "ffb08f05a0690f99436789cb1a44f7ab6f26c290",
+      "path": "apps/quiz/specs/nist-sp-800-207.txt",
+      "startLine": 566,
+      "endLine": 566,
+      "reason": "§7.3.1: 特別な権限を持つユーザーと、レガシーなアーキテクチャでの包括的な許可",
+      "excerpt": "Users with special privileges, such as developers or system administrators, require additional scrutiny when being assigned attributes or roles. In many legacy security architectures, these accounts may have blanket permission to access all enterprise resources. ZTA should allow developers and administrators to have sufficient flexibility to satisfy their business requirements while using logs and audit actions to identify access behavior patterns. ZTA deployments may require administrators to satisfy a more stringent confidence level or criteria as outlined in NIST SP 800-63A, Section 5 [SP800-63A]."
     }
   ],
   "questions": [
@@ -195,7 +305,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "abstract"
+        "abstract",
+        "tenet-dynamic-auth"
       ]
     },
     {
@@ -210,7 +321,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "zt-model"
+        "zt-model",
+        "policy-engine"
       ],
       "term": "subject（サブジェクト）"
     },
@@ -240,7 +352,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "zta-purpose"
+        "zta-purpose",
+        "perimeter-insufficient",
+        "abstract"
       ]
     },
     {
@@ -283,7 +397,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "history"
+        "history",
+        "tic-firewalls",
+        "tic-history"
       ],
       "term": "de-perimeterization（脱境界化）"
     },
@@ -299,7 +415,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "choke-points"
+        "choke-points",
+        "agent-gateway"
       ]
     },
     {
@@ -328,7 +445,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "definition"
+        "definition",
+        "tic-history",
+        "zt-model"
       ]
     },
     {
@@ -371,7 +490,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "lessen-uncertainty"
+        "lessen-uncertainty",
+        "definition"
       ]
     },
     {
@@ -386,7 +506,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "lessen-uncertainty"
+        "lessen-uncertainty",
+        "perimeter-defense",
+        "privileged-users"
       ],
       "term": "least privilege（最小権限）"
     },
@@ -402,7 +524,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "two-areas"
+        "two-areas",
+        "assume-no-trust-zone",
+        "tenet-monitor-assets"
       ]
     },
     {
@@ -417,7 +541,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "implicit-trust-zone"
+        "implicit-trust-zone",
+        "small-zone"
       ],
       "term": "implicit trust zone（暗黙的信頼ゾーン）"
     },
@@ -433,7 +558,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "implicit-trust-zone"
+        "implicit-trust-zone",
+        "pdp-pep-access"
       ]
     },
     {
@@ -447,7 +573,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "small-zone"
+        "small-zone",
+        "lessen-uncertainty"
       ]
     },
     {
@@ -462,90 +589,92 @@
       ],
       "points": 1,
       "referenceIds": [
-        "closer-to-resource"
+        "closer-to-resource",
+        "small-zone",
+        "tic-firewalls"
       ]
     }
   ],
   "solutions": {
     "focus-on-resources": {
       "answer": 1,
-      "explanation": "概要。ゼロトラストは、ネットワークセグメントではなく、リソース（資産、サービス、ワークフロー、ネットワークアカウントなど）の保護に焦点を当てます。"
+      "explanation": "概要。ゼロトラストは、ネットワークセグメントではなく、リソース（資産、サービス、ワークフロー、ネットワークアカウントなど）の保護に焦点を当てます。ネットワーク上の場所が、もはやリソースのセキュリティ態勢における主要な要素とはみなされないためです。ネットワークセグメントは、概要が、焦点を当てないものとして名指ししています。ネットワークの境界も、ゼロトラストが防御の重点を移す元とされる、静的でネットワークベースの境界にあたり、重点の移る先は、ユーザー、資産、リソースです。"
     },
     "auth-before-session": {
       "answer": 0,
-      "explanation": "概要。認証と認可（サブジェクトとデバイスの両方）は、エンタープライズリソースへのセッションが確立される前に実行される、個別の機能です。"
+      "explanation": "概要。認証と認可は、エンタープライズリソースへのセッションが確立される前に実行される、個別の機能です。対象は、サブジェクトとデバイスの両方です。概要はこの文の直前で、資産やユーザーアカウントに対して、物理的な場所やネットワーク上の場所、あるいは資産の所有形態（エンタープライズ所有か個人所有か）のみに基づいて暗黙的な信頼が与えられることはない、というゼロトラストの想定を述べています。§2.1 の基本原則 6 も、すべてのリソースの認証と認可は動的で、アクセスが許可される前に厳格に実施されるとしています。"
     },
     "subject-term": {
       "answer": 0,
-      "explanation": "§1。サブジェクトは、エンドユーザー、アプリケーション、その他の非人間エンティティのうち、リソースに情報を要求するものを指します。人間のエンドユーザーに直接関係する節では、「ユーザー」という語を使います。"
+      "explanation": "§1。サブジェクトは、エンドユーザー、アプリケーション、その他の非人間エンティティのうち、リソースに情報を要求するものを指します。本書は一貫してこの語を使い、人間のエンドユーザーに直接関係する節でだけ、「ユーザー」という語を使います。データやコンピュートリソースは、アプリケーション/サービスとともに、アクセスされる側である「リソース」の例として挙げられています。特定のサブジェクトにリソースへのアクセスを許可するかどうかの最終的な決定を担うコンポーネントは、§3 のポリシーエンジン（PE）です。"
     },
     "owned-environment-not-trusted": {
       "answer": 1,
-      "explanation": "§1。ゼロトラストのセキュリティモデルは、攻撃者が環境内に存在することと、エンタープライズが所有する環境が、所有しない環境と変わらず、それ以上に信頼できるわけではないことを前提とします。"
+      "explanation": "§1。ゼロトラストのセキュリティモデルは、エンタープライズが所有する環境が、所有しないどの環境とも変わらず、それ以上に信頼できるわけではないことを前提とします。問題文は、「所有しない環境よりも信頼できる」とした点が誤りです。攻撃者が環境内に存在することも、同じ前提に含まれます。この新しいパラダイムでは、エンタープライズは、暗黙的な信頼を一切想定せず、資産とビジネス機能に対するリスクを継続的に分析・評価したうえで、リスクを緩和する保護策を講じなければなりません。"
     },
     "zta-design-goal": {
       "answer": 0,
-      "explanation": "§1。ZTA は、ゼロトラストの原則に基づき、データ侵害を防止し、内部での横方向の移動（ラテラルムーブメント）を制限するように設計された、エンタープライズのサイバーセキュリティアーキテクチャです。"
+      "explanation": "§1。ZTA は、ゼロトラストの原則に基づき、データ侵害を防止し、内部での横方向の移動（ラテラルムーブメント）を制限するように設計された、エンタープライズのサイバーセキュリティアーキテクチャです。§1 は、境界型ネットワークセキュリティが不十分であることを示すものとして、攻撃者がいったん境界を突破すると、その後の横方向の移動が妨げられないことを挙げています。クラウドベースの資産と私物デバイスの持ち込み（BYOD）は、概要で、ゼロトラストが対応するエンタープライズネットワークの動向として挙げられているもので、ZTA の設計の目的には挙げられていません。"
     },
     "not-single-architecture": {
       "answer": 1,
-      "explanation": "§1。ZT は単一のアーキテクチャではなく、ワークフロー、システム設計、運用のための、一連の指針となる原則です。"
+      "explanation": "§1。ZT は単一のアーキテクチャではなく、ワークフロー、システム設計、運用のための、一連の指針となる原則です。問題文は、「単一のアーキテクチャである」とした点が誤りです。この原則は、あらゆる機密区分や機微性のレベルのセキュリティ態勢の改善に利用できるとされています。同じ段落は、ZTA への移行が、組織がミッションにおけるリスクをどのように評価するかに関わる道のりであり、技術を全面的に置き換えるだけで達成できるものではないことも述べています。"
     },
     "concept-predates-term": {
       "answer": 0,
-      "explanation": "§1.1。ゼロトラストの概念は、「ゼロトラスト」という用語が作られるより前から、サイバーセキュリティの分野に存在していました。"
+      "explanation": "§1.1。ゼロトラストの概念は、「ゼロトラスト」という用語が作られるより前から、サイバーセキュリティの分野に存在していました。§1.1 は続けて、境界型のセキュリティモデルから個々のトランザクションのセキュリティに重点を置くモデルへの移行を伴う「ブラックコア」と、2004 年の Jericho Forum の取り組みが広く知らしめた脱境界化を挙げています。脱境界化の概念が発展と改良を重ねて、より大きなゼロトラストの概念になり、のちに、Forrester 在籍中の John Kindervag によって命名されました。"
     },
     "deperimeterization-term": {
       "answer": 2,
-      "explanation": "§1.1。脱境界化は、ネットワーク上の場所に基づく暗黙的な信頼を制限するという考え方です。この概念が発展と改良を重ねて、より大きなゼロトラストの概念になりました。"
+      "explanation": "§1.1。脱境界化は、ネットワーク上の場所に基づく暗黙的な信頼を制限するという考え方です。2004 年の Jericho Forum の取り組みが、大規模なネットワークセグメントを対象とした単一の静的な防御に頼ることの限界とともに、広く知らしめました。境界ファイアウォールは、§2 で、インターネットからの攻撃者の阻止には役立つものの、ネットワーク内部からの攻撃の検知と阻止にはあまり役に立たないとされています。外部ネットワーク接続の集約と監視は、§6.4 が境界型の戦略と説明する従来の TIC が、政府機関に求めたものです。"
     },
     "choke-points": {
       "answer": 1,
-      "explanation": "§1.1。かつてのセキュリティポリシーはほとんど静的で、エンタープライズが制御できる大規模な「チョークポイント」で実施されていました。技術の成熟により、アクセスリクエストを動的かつ細かい粒度で継続的に分析・評価できるようになりつつあります。"
+      "explanation": "§1.1。かつてのセキュリティポリシーはほとんど静的で、エンタープライズが制御でき、労力に対して最大の効果が得られる、大規模な「チョークポイント」で実施されていました。FISMA、TIC、CDM などのプログラムは、始まった当時、情報システムの技術的能力によって制約を受けていました。技術が成熟するにつれて、アクセスリクエストを、動的かつ細かい粒度で「アクセスの必要性」に基づいて、継続的に分析・評価できるようになりつつあります。リソースの直前に置くゲートウェイと、資産にインストールするデバイスエージェントは、§3.2.1 の展開モデルで、PEP を分割した 2 つのコンポーネントです。"
     },
     "perimeter-broad-access": {
       "answer": 0,
-      "explanation": "§2。従来は境界防御に重点が置かれ、認証されたサブジェクトは、いったん内部ネットワークに入ると、広範なリソースの集合へのアクセスが認可されます。その結果、環境内での不正な横方向の移動が大きな課題になりました。"
+      "explanation": "§2。従来、政府機関や一般のエンタープライズネットワークは境界防御に重点を置いてきたため、認証されたサブジェクトは、いったん内部ネットワークに入ると、広範なリソースの集合へのアクセスが認可されます。その結果、環境内での不正な横方向の移動が、連邦政府機関にとって最大の課題の 1 つになっています。同じ段落は、当初の焦点を、リソースへのアクセスを必要がある者に限定し、ミッションの遂行に必要な最小限の権限（読み取り、書き込み、削除など）のみを付与することに置くべきとしています。"
     },
     "network-viewed-compromised": {
       "answer": 2,
-      "explanation": "§2。ZT は、ネットワークが侵害されているものとみなされる状況下で、正確で最小権限の、リクエストごとのアクセス決定を実施する際の不確実性を最小化するために設計された、概念と考え方の集合です。"
+      "explanation": "§2。ZT の実用上の定義は、ネットワークを、侵害されているものとみなします。ZT は、その状況下で、正確で最小権限の、リクエストごとのアクセス決定を実施する際の不確実性を最小化するために設計された、概念と考え方の集合です。境界の内側を「信頼されている」とするのは、§6.4 が、TIC 1.0 と TIC 2.0 に内在するとしている前提で、ZTA は、ネットワーク上の場所は「信頼」を意味しないと想定します。所有者による違いについても、§1 は、エンタープライズが所有する環境が、所有しない環境以上に信頼できるわけではないとしています。"
     },
     "zt-zta-definition": {
       "answer": 1,
-      "explanation": "§2。ZTA は、ゼロトラストの概念を活用し、コンポーネント間の関係、ワークフローの計画、アクセスポリシーを包含する、エンタープライズのサイバーセキュリティ計画です。ZT は、概念と考え方の集合です。"
+      "explanation": "§2。ゼロトラストアーキテクチャ（ZTA）は、ゼロトラストの概念を活用し、コンポーネント間の関係、ワークフローの計画、アクセスポリシーを包含する、エンタープライズのサイバーセキュリティ計画です。ゼロトラスト（ZT）は、ネットワークが侵害されているものとみなされる状況下で、アクセス決定を実施する際の不確実性を最小化するために設計された、概念と考え方の集合です。ゼロトラストエンタープライズは、ZTA の計画の成果としてエンタープライズに整備されている、ネットワークインフラストラクチャ（物理および仮想）と運用ポリシーを指します。"
     },
     "resource-not-only-data": {
       "answer": 0,
-      "explanation": "§2。「データ」という語は「リソース」に置き換えることができ、ZT と ZTA は、データへのアクセスだけでなく、プリンターやコンピュートリソースなどのリソースへのアクセスに関するものになります。"
+      "explanation": "§2。「データ」という語は「リソース」に置き換えることができ、ZT と ZTA は、データへのアクセスだけでなく、プリンター、コンピュートリソース、IoT のアクチュエーターなどのリソースへのアクセスに関するものになります。もとになる実用上の定義は、データとサービスへの不正アクセスを防止するという目標と、アクセス制御の実施をできる限りきめ細かくすることとを組み合わせた点に、焦点を当てています。認可され承認されたサブジェクト（ユーザー、アプリケーションまたはサービス、デバイスの組み合わせ）のみがアクセスでき、他のすべてのサブジェクト、すなわち攻撃者は除外されます。"
     },
     "uncertainty-remains": {
       "answer": 1,
-      "explanation": "§2。不確実性は排除できません。そのため、認証、認可、暗黙的信頼ゾーンの縮小に焦点を当てて、不確実性を軽減します。"
+      "explanation": "§2。不確実性は排除できないとされており、問題文は、「排除できる」とした点が誤りです。排除できないので、軽減するために、可用性を維持し、認証メカニズムにおける時間的な遅延を最小限に抑えながら、認証、認可、暗黙的信頼ゾーンの縮小に焦点を当てます。ZT の実用上の定義も、ZT を、アクセス決定を実施する際の不確実性を「最小化する」ために設計された概念と考え方の集合としており、不確実性をなくすとは述べていません。"
     },
     "least-privilege-term": {
       "answer": 0,
-      "explanation": "§2。アクセスルールは、リクエストされた動作の実行に必要な最小権限を適用できるよう、可能な限りきめ細かくされます。"
+      "explanation": "§2。最小権限は、リクエストされた動作の実行に必要な最小限の権限だけを適用することで、そのためにアクセスルールは、可能な限りきめ細かくされます。§2 の冒頭も、ミッションの遂行に必要な最小限の権限（読み取り、書き込み、削除など）のみを付与することに、当初の焦点を置くべきとしています。認証されたサブジェクトに広範なリソースの集合へのアクセスを認可するのは、同じ段落が、従来の境界防御について述べている状況です。開発者やシステム管理者のアカウントが、すべてのリソースにアクセスできる包括的な許可を持っていることがあるのは、§7.3.1 が、多くのレガシーなセキュリティアーキテクチャについて述べている状況です。"
     },
     "two-basic-areas": {
       "answer": 2,
-      "explanation": "§2。システムは、サブジェクトが真正であり、リクエストが有効であることを確実にしなければなりません。これは、ゼロトラストが認証と認可という 2 つの基本的な領域に適用されることを意味します。"
+      "explanation": "§2。ゼロトラストは、認証と認可という 2 つの基本的な領域に適用されます。システムは、サブジェクトが真正であり、リクエストが有効であることを確実にしなければならず、PDP/PEP が、アクセスを許可するための適切な判断を下すことから、こう言えるとされています。§2 は続けて、このリクエストについてサブジェクトの ID に対する信頼度はどの程度か、その信頼度を踏まえてリソースへのアクセスは許可できるか、といった問いを挙げています。暗号化と監視は、この 2 つの領域には挙げられていません。すべてのトラフィックの暗号化は §2.2 の前提 1 に、資産のセキュリティ態勢の監視は §2.1 の基本原則 5 に出てきます。"
     },
     "implicit-trust-zone-term": {
       "answer": 0,
-      "explanation": "§2。暗黙的信頼ゾーンは、すべてのエンティティが、少なくとも最後の PDP/PEP ゲートウェイのレベルまで信頼されている領域を表します。"
+      "explanation": "§2。暗黙的信頼ゾーンは、すべてのエンティティが、少なくとも最後の PDP/PEP ゲートウェイのレベルまで信頼されている領域を表します。空港のたとえでは、保安検査場（PDP/PEP）を通過した先の搭乗エリアがこれにあたり、そこにいる個人はすべて信頼されているとみなされます。つまり、PDP/PEP を通過する前の領域ではなく、通過した後の領域です。侵害が疑われる資産を隔離する領域という意味もありません。PDP/PEP は、トラフィックの流れの中での自身の位置より先では追加のポリシーを適用できず、このゾーンは、できる限り小さくしなければならないとされています。"
     },
     "airport-checkpoint": {
       "answer": 1,
-      "explanation": "§2。すべての乗客は、搭乗ゲートに進むために、空港の保安検査場（PDP/PEP）を通過します。その先の搭乗エリアが、暗黙的信頼ゾーンにあたります。"
+      "explanation": "§2。空港のたとえで PDP/PEP にあたるのは、保安検査場です。すべての乗客は、搭乗ゲートに進むために、保安検査場を通過します。§2 のアクセスの抽象モデルでも、サブジェクトのリソースへのアクセスは、ポリシー決定ポイント（PDP）と、それに対応するポリシー実施ポイント（PEP）を通じて許可されます。搭乗エリアは、暗黙的信頼ゾーンにあたります。乗客、空港職員、航空機の乗務員などがターミナルエリア内を自由に動き回っており、そこにいる個人はすべて信頼されているとみなされます。搭乗ゲートは、保安検査場を通過した乗客が進む先です。"
     },
     "trust-zone-small": {
       "answer": 1,
-      "explanation": "§2。PDP/PEP ができる限り個別具体的にポリシーを適用できるようにするには、暗黙的信頼ゾーンを、できる限り小さくしなければなりません。"
+      "explanation": "§2。暗黙的信頼ゾーンは、できる限り小さくしなければならず、問題文は、「大きく」とした点が誤りです。PDP/PEP は、PEP の先にあるすべてのトラフィックが共通の信頼レベルを持つように一連の制御を適用しますが、トラフィックの流れの中での自身の位置より先では、追加のポリシーを適用できません。ゾーンを小さくするのは、PDP/PEP ができる限り個別具体的にポリシーを適用できるようにするためです。不確実性を軽減するために焦点を当てるものにも、認証、認可と並んで、暗黙的信頼ゾーンの縮小が挙げられています。"
     },
     "pdp-pep-closer": {
       "answer": 2,
-      "explanation": "§2。ゼロトラストは、PDP/PEP をリソースのより近くに移すことを軸とした、一連の原則と概念を提供します。エンタープライズを構成するすべてのサブジェクト、資産、ワークフローを明示的に認証し、認可するという考え方です。"
+      "explanation": "§2。ゼロトラストは、PDP/PEP をリソースのより近くに移すことを軸とした、一連の原則と概念を提供します。その考え方は、エンタープライズを構成するすべてのサブジェクト、資産、ワークフローを、明示的に認証し、認可することです。直前の段落は、PDP/PEP が自身の位置より先では追加のポリシーを適用できないことと、暗黙的信頼ゾーンをできる限り小さくしなければならないことを述べています。インターネットとの接続点やサブジェクトのデバイスに近づけるという記述はありません。インターネットゲートウェイを提供する TIC や境界ファイアウォールは、§2 で、ネットワーク内部からの攻撃の検知と阻止にはあまり役に立たないとされています。"
     }
   },
   "inconsistencies": []

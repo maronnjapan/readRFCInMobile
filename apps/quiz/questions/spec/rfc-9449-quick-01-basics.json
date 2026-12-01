@@ -135,6 +135,17 @@
       "excerpt": "   Roughly speaking, a DPoP proof is a signature over:\n\n   *  some data of the HTTP request to which it is attached,\n\n   *  a timestamp,\n\n   *  a unique identifier,\n\n   *  an optional server-provided nonce, and\n\n   *  a hash of the associated access token when an access token is\n      present within the request."
     },
     {
+      "id": "flow-request",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 296,
+      "endLine": 300,
+      "reason": "§3 (A): トークンリクエストと DPoP proof",
+      "excerpt": "   A.  In the token request, the client sends an authorization grant\n       (e.g., an authorization code, refresh token, etc.) to the\n       authorization server in order to obtain an access token (and\n       potentially a refresh token).  The client attaches a DPoP proof\n       to the request in an HTTP header."
+    },
+    {
       "id": "flow-issue",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -177,6 +188,105 @@
       "endLine": 332,
       "reason": "§3: クライアント認証の方式ではないことと、主なユースケース",
       "excerpt": "   The DPoP mechanism presented herein is not a client authentication\n   method.  In fact, a primary use case of DPoP is for public clients\n   (e.g., single-page applications and applications on a user's device)\n   that do not use client authentication.  Nonetheless, DPoP is designed\n   to be compatible with private_key_jwt and all other client\n   authentication methods."
+    },
+    {
+      "id": "tls-integrity",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 334,
+      "endLine": 335,
+      "reason": "§3: メッセージの完全性は TLS 層に依存すること",
+      "excerpt": "   DPoP does not directly ensure message integrity, but it relies on the\n   TLS layer for that purpose.  See Section 11 for details."
+    },
+    {
+      "id": "proof-overview",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 339,
+      "endLine": 341,
+      "reason": "§4: DPoP proof の概要と、リクエストごとに一意な DPoP proof",
+      "excerpt": "   DPoP introduces the concept of a DPoP proof, which is a JWT created\n   by the client and sent with an HTTP request using the DPoP header\n   field.  Each HTTP request requires a unique DPoP proof."
+    },
+    {
+      "id": "not-access-control",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 351,
+      "endLine": 357,
+      "reason": "§4: DPoP proof は認証やアクセス制御の仕組みではないこと",
+      "excerpt": "   The DPoP proof demonstrates possession of a key and, by itself, is\n   not an authentication or access control mechanism.  When presented in\n   conjunction with a key-bound access token as described in\n   Section 7.1, the DPoP proof provides additional assurance about the\n   legitimacy of the client to present the access token.  However, a\n   valid DPoP proof JWT is not sufficient alone to make access control\n   decisions."
+    },
+    {
+      "id": "payload-claims",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 411,
+      "endLine": 430,
+      "reason": "§4.2: ペイロードに必須の jti・htm・htu・iat",
+      "excerpt": "   The payload of a DPoP proof MUST contain at least the following\n   claims:\n\n   jti:  Unique identifier for the DPoP proof JWT.  The value MUST be\n      assigned such that there is a negligible probability that the same\n      value will be assigned to any other DPoP proof used in the same\n      context during the time window of validity.  Such uniqueness can\n      be accomplished by encoding (base64url or any other suitable\n      encoding) at least 96 bits of pseudorandom data or by using a\n      version 4 Universally Unique Identifier (UUID) string according to\n      [RFC4122].  The jti can be used by the server for replay detection\n      and prevention; see Section 11.1.\n\n   htm:  The value of the HTTP method (Section 9.1 of [RFC9110]) of the\n      request to which the JWT is attached.\n\n   htu:  The HTTP target URI (Section 7.1 of [RFC9110]) of the request\n      to which the JWT is attached, without query and fragment parts.\n\n   iat:  Creation timestamp of the JWT (Section 4.1.6 of [RFC7519])."
+    },
+    {
+      "id": "nonce-claim",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 441,
+      "endLine": 445,
+      "reason": "§4.2: nonce クレームが必須になる場合",
+      "excerpt": "   When the authentication server or resource server provides a DPoP-\n   Nonce HTTP header in a response (see Sections 8 and 9), the DPoP\n   proof MUST also contain the following claim:\n\n   nonce:  A recent nonce provided via the DPoP-Nonce HTTP header."
+    },
+    {
+      "id": "confidential-client",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 637,
+      "endLine": 649,
+      "reason": "§5: コンフィデンシャルクライアントとそのリフレッシュトークン",
+      "excerpt": "   Refresh tokens issued to confidential clients (those having\n   established authentication credentials with the authorization server)\n   are not bound to the DPoP proof public key because they are already\n   sender-constrained with a different existing mechanism.  The OAuth\n   2.0 Authorization Framework [RFC6749] already requires that an\n   authorization server bind refresh tokens to the client to which they\n   were issued and that confidential clients authenticate to the\n   authorization server when presenting a refresh token.  As a result,\n   such refresh tokens are sender-constrained by way of the client\n   identifier and the associated authentication requirement.  This\n   existing sender-constraining mechanism is more flexible (e.g., it\n   allows credential rotation for the client without invalidating\n   refresh tokens) than binding directly to a particular public key."
+    },
+    {
+      "id": "authorization-header",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 832,
+      "endLine": 838,
+      "reason": "§7.1: Authorization ヘッダーフィールドと DPoP 認証スキーム",
+      "excerpt": "   A DPoP-bound access token is sent using the Authorization request\n   header field per Section 11.6.2 of [RFC9110] with an authentication\n   scheme of DPoP.  The syntax of the Authorization header field for the\n   DPoP scheme uses the token68 syntax defined in Section 11.2 of\n   [RFC9110] for credentials and is repeated below for ease of\n   reference.  The ABNF notation syntax for DPoP authentication scheme\n   credentials is as follows:"
+    },
+    {
+      "id": "rs-checks",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 847,
+      "endLine": 854,
+      "reason": "§7.1: リソースサーバーが行う検査",
+      "excerpt": "   For such an access token, a resource server MUST check that a DPoP\n   proof was also received in the DPoP header field of the HTTP request,\n   check the DPoP proof according to the rules in Section 4.3, and check\n   that the public key of the DPoP proof matches the public key to which\n   the access token is bound per Section 6.\n\n   The resource server MUST NOT grant access to the resource unless all\n   checks are successful."
+    },
+    {
+      "id": "challenge",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 899,
+      "endLine": 907,
+      "reason": "§7.1: 401 と WWW-Authenticate によるチャレンジ",
+      "excerpt": "   Upon receipt of a request to a protected resource within the\n   protection space requiring DPoP authentication, the server can\n   respond with a challenge to the client to provide DPoP authentication\n   information if the request does not include valid credentials or does\n   not contain an access token sufficient for access.  Such a challenge\n   is made using the 401 (Unauthorized) response status code ([RFC9110],\n   Section 15.5.2) and the WWW-Authenticate header field ([RFC9110],\n   Section 11.6.1).  The server MAY include the WWW-Authenticate header\n   in response to other conditions as well."
     }
   ],
   "questions": [
@@ -192,7 +302,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "intro"
+        "intro",
+        "client-auth"
       ]
     },
     {
@@ -207,7 +318,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "intro"
+        "intro",
+        "client-auth",
+        "transport-layer"
       ],
       "term": "proof of possession（所持証明）"
     },
@@ -223,7 +336,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "intro"
+        "intro",
+        "authorization-header",
+        "challenge"
       ]
     },
     {
@@ -238,7 +353,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "intro"
+        "intro",
+        "aim",
+        "audience-restriction"
       ],
       "term": "sender-constrained token（送信者制約付きトークン）"
     },
@@ -270,7 +387,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "client-auth"
+        "client-auth",
+        "not-client-auth",
+        "confidential-client"
       ],
       "term": "public client（パブリッククライアント）"
     },
@@ -286,7 +405,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "aim"
+        "aim",
+        "client-auth",
+        "https"
       ]
     },
     {
@@ -301,7 +422,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "bearer"
+        "bearer",
+        "aim"
       ],
       "term": "bearer token（Bearer トークン）"
     },
@@ -317,7 +439,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "https"
+        "https",
+        "tls-integrity"
       ]
     },
     {
@@ -346,7 +469,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "xss-exfiltration"
+        "xss-exfiltration",
+        "xss-in-client"
       ]
     },
     {
@@ -360,7 +484,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "xss-in-client"
+        "xss-in-client",
+        "xss-exfiltration"
       ]
     },
     {
@@ -375,7 +500,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "proof-jwt"
+        "proof-jwt",
+        "flow-issue",
+        "flow-access"
       ],
       "term": "DPoP proof"
     },
@@ -391,7 +518,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "proof-signature"
+        "proof-signature",
+        "payload-claims",
+        "nonce-claim"
       ]
     },
     {
@@ -406,7 +535,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "flow-issue"
+        "flow-issue",
+        "flow-request",
+        "flow-access"
       ]
     },
     {
@@ -420,7 +551,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "flow-access"
+        "flow-access",
+        "flow-request",
+        "proof-overview"
       ]
     },
     {
@@ -435,7 +568,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "flow-access"
+        "flow-access",
+        "flow-issue"
       ]
     },
     {
@@ -449,7 +583,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "flow-refuse"
+        "flow-refuse",
+        "rs-checks"
       ]
     },
     {
@@ -463,7 +598,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "not-client-auth"
+        "not-client-auth",
+        "not-access-control",
+        "client-auth"
       ]
     },
     {
@@ -477,90 +614,92 @@
       ],
       "points": 1,
       "referenceIds": [
-        "not-client-auth"
+        "not-client-auth",
+        "transport-layer",
+        "client-auth"
       ]
     }
   ],
   "solutions": {
     "tokens-covered": {
       "answer": 1,
-      "explanation": "§1。DPoP は、OAuth のアクセストークンとリフレッシュトークンに送信者制約を課すための仕組みです。"
+      "explanation": "§1。DPoP は、OAuth のアクセストークンとリフレッシュトークンに送信者制約を課す、アプリケーションレベルの仕組みです。認可サーバーが発行するトークンをクライアントの鍵ペアの公開鍵に結び付け、トークンを受け取った側がその結び付けを検証できるようにします。リフレッシュトークンについては、パブリッククライアントに発行するものに送信者制約を課すために使えます。ID トークンと SAML アサーション、クライアント識別子とリダイレクト URI は、DPoP が送信者制約を課す対象ではありません。"
     },
     "pop-term": {
       "answer": 0,
-      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで鍵ペアの所持を証明します。これにより、トークンを提示するクライアントが秘密鍵も持っていることを、ある程度保証できます。"
+      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで、公開鍵と秘密鍵のペアの所持を証明します。認可サーバーは発行するトークンをその公開鍵に結び付けるので、トークンを受け取った側は、提示したクライアントが秘密鍵も持っていることについて、ある程度の保証を得られます。クライアントシークレットの所持を示すものではなく、DPoP 自体はクライアント認証には使われません。TLS のクライアント認証は、下位のトランスポート層の要素を利用する [RFC8705] などの別の方式に関連して挙げられているものです。"
     },
     "dpop-header-name": {
       "answer": 0,
-      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで、公開鍵と秘密鍵のペアを所持していることを証明します。"
+      "explanation": "§1。クライアントは、HTTP リクエストに DPoP ヘッダーを含めることで、公開鍵と秘密鍵のペアを所持していることを証明します。このヘッダーの値は JWT で、認可サーバーはこれによって、発行するトークンをクライアントの鍵ペアの公開鍵に結び付けられます。Authorization は、DPoP で結び付けられたアクセストークンを、認証スキームを DPoP として送るリクエストヘッダーフィールドです (§7.1)。WWW-Authenticate は、サーバーが 401 (Unauthorized) レスポンスでチャレンジを行うときに使うヘッダーフィールドです (§7.1)。"
     },
     "sender-constrained-term": {
       "answer": 1,
-      "explanation": "§1。トークンを鍵ペアに結び付け、その秘密鍵を保持して所持を証明する送信者だけを、トークンの正当な提示者にします。"
+      "explanation": "§1。送信者制約付きトークンは、鍵ペアに結び付けられ、その秘密鍵を保持して所持を証明する送信者だけが正当な提示者になるトークンです。漏洩したり盗まれたりしたアクセストークンを、権限のない当事者が使うのを防ぐことが目的です (§2)。特定のリソースサーバーだけで使えるようにする考え方は、JWT の aud クレームなどを使う、オーディエンスが制限されたアクセストークンにあたり、送信者制約とは別の仕組みです (§2)。発行からの時間の短さを表す用語でもありません。"
     },
     "application-level": {
       "answer": 0,
-      "explanation": "§1。DPoP はアプリケーションレベルの仕組みです。[RFC8705] のように下位のトランスポート層の要素を利用する方式が、利用できない場合や望ましくない場合に使えます。"
+      "explanation": "§1。DPoP は、アプリケーションレベルで送信者制約を課す仕組みです。[RFC8705] や [TOKEN-BINDING] のように、下位の安全なトランスポート層の要素を利用する方式が、利用できない場合や望ましくない場合に使えます。たとえば、Web ブラウザーに動的にダウンロードされて実行されるアプリケーション (シングルページアプリケーション) では、ユーザーエージェントでの TLS クライアント認証のユーザー体験が劣ることなどから、それらの方式を使えません。トランスポート層を利用するのは、その [RFC8705] などの側です。ハードウェアレベルという分類は、この仕様に出てきません。"
     },
     "public-client-term": {
       "answer": 2,
-      "explanation": "§1。パブリッククライアントは、client_id に関連付けられた認証クレデンシャルを持たないクライアントです。"
+      "explanation": "§1。パブリッククライアントは、client_id に関連付けられた認証クレデンシャルを持たないクライアントです。DPoP は、パブリッククライアントに発行するリフレッシュトークンに送信者制約を課すためにも使えます。クライアント認証を使用しないパブリッククライアントは DPoP の主なユースケースなので (§3)、DPoP をサポートしないクライアントという意味ではありません。認可サーバーとの間で認証クレデンシャルを確立しているクライアントは、コンフィデンシャルクライアントです (§5)。"
     },
     "primary-aim": {
       "answer": 0,
-      "explanation": "§2。主な目的は、漏洩したり盗まれたりしたアクセストークンを、権限のない当事者が使うのを防ぐことです。"
+      "explanation": "§2。DPoP の主な目的は、漏洩したり盗まれたりしたアクセストークンを、権限のない当事者や正当でない当事者が使うのを防ぐことです。そのために、発行時にトークンを公開鍵に結び付け、トークンを使うときに、対応する秘密鍵の所持を証明するようクライアントに求めます。クライアントの認証は目的ではなく、DPoP 自体はクライアント認証には使われません (§1)。リクエストの本文の暗号化も、目的として挙げられていません。DPoP は安全なトランスポートの代わりにはならず、必ず HTTPS と併用しなければなりません (MUST)。"
     },
     "bearer-token-term": {
       "answer": 1,
-      "explanation": "§2。一般的な Bearer トークンは、それを持っている当事者なら誰でも使えます。DPoP で送信者制約を課したアクセストークンは、これと対照的です。"
+      "explanation": "§2。一般的な Bearer トークンは、それを持っている当事者なら誰でも使えるトークンです。そのため、漏洩したり盗まれたりしたトークンは、権限のない当事者にも使えてしまいます。DPoP の主な目的は、これを防ぐことです。公開鍵に結び付けられているのは、DPoP で送信者制約を課したアクセストークンのほうで、Bearer トークンと対照的なものとされています。こちらは、対応する秘密鍵を利用できる当事者だけが正当な送信者になります。認可サーバーだけが使えるトークン、という意味はありません。"
     },
     "https-required": {
       "answer": 2,
-      "explanation": "§2。DPoP は安全なトランスポートの代わりにはなりません。必ず HTTPS と併用しなければなりません (MUST)。"
+      "explanation": "§2。DPoP は、必ず HTTPS と併用しなければなりません (MUST)。DPoP は、予期しないトークンの漏洩による影響に対する全般的な多層防御を提供しますが、安全なトランスポートの代わりにはならないとされています。DPoP はメッセージの完全性を直接には保証せず、その目的では TLS 層に依存しています (§3)。「常に」併用することが求められているので、MAY (してもよい) や SHOULD (すべきである) の強さではありません。"
     },
     "sender-constraining-vs-audience": {
       "answer": 1,
-      "explanation": "§2。オーディエンスの制限でも悪用は防げますが、多くのデプロイメントでは煩雑すぎるとされます。送信者制約を課すことが、より堅牢で簡明な仕組みです。"
+      "explanation": "§2。アクセストークンに送信者制約を課すことが、別のエンドポイントでのトークンのリプレイを防ぐ、より堅牢で簡明な仕組みとされています。OAuth では、クライアントはアクセスする保護されたリソースにアクセストークンを開示するので、偽物の、悪意のある、または侵害された保護されたリソースが、受け取ったトークンを他の保護されたリソースに対して使うおそれがあります。オーディエンスの制限 (JWT の aud クレームなど) でもこの悪用は防げますが、多くのデプロイメントでは実際に行うのが非常に煩雑だとされています。JWT 形式にすること自体は、対策として挙げられていません。"
     },
     "non-extractable-key": {
       "answer": 0,
-      "explanation": "§2。秘密鍵が取り出し不可能であれば、DPoP により、XSS などで持ち出されたトークンだけでは使えなくなります。"
+      "explanation": "§2。秘密鍵が取り出し不可能であれば、DPoP により、持ち出されたトークンだけでは使えなくなります。XSS に基づく最も単純な攻撃は、攻撃者がトークンを持ち出し、正当なクライアントとは無関係に自分で使うものです。盗まれたアクセストークンは保護されたリソースへのアクセスに、盗まれたリフレッシュトークンは新しいアクセストークンの取得に使われます。秘密鍵は、[W3C.WebCryptoAPI] で取り出し不可能にできます。一方、XSS でクライアントのコンテキスト内でコードを実行され、クライアントを通じてトークンを使われる脅威は、DPoP の範囲外です。"
     },
     "xss-in-client-out-of-scope": {
       "answer": 1,
-      "explanation": "§2。そのコードは署名鍵を利用して DPoP proof を作れます。XSS を全般的に防ぐこと以外に現実的な防御策はおそらくなく、この脅威は DPoP の範囲外とされています。"
+      "explanation": "§2。この脅威は DPoP では防げず、DPoP の範囲外とされています。XSS の脆弱性があると、攻撃者は、ブラウザーベースのクライアントアプリケーションのコンテキストでコードを実行し、クライアントを通じて間接的にトークンを悪用できます。その実行コンテキストは署名鍵を利用できるので、トークンと組み合わせて使う DPoP proof を作れるからです。このアプリケーション層では、XSS を全般的に防ぐこと以外に、現実的な防御策はおそらくないとされています。DPoP で防げるのは、秘密鍵が取り出し不可能な場合に、持ち出されたトークンだけを使われることです。"
     },
     "dpop-proof-term": {
       "answer": 2,
-      "explanation": "§3。DPoP proof は、HTTP リクエストのヘッダーとして送る JWT です。クライアントはこれを使って、ある公開鍵に対応する秘密鍵の所持を証明します。"
+      "explanation": "§3。DPoP proof は、クライアントが HTTP リクエストのヘッダーとして送る JWT で、この仕様が導入する主なデータ構造です。クライアントはこれを使って、ある公開鍵に対応する秘密鍵の所持を証明します。アクセストークンは DPoP proof とは別のもので、認可サーバーは、アクセストークンを、クライアントが DPoP proof で主張した公開鍵に結び付けます。リソースサーバーが返すレスポンスでもありません。リソースサーバーは、アクセストークンが結び付けられている公開鍵が、クライアントの送った DPoP proof の公開鍵と一致することを検証する側です。"
     },
     "optional-nonce": {
       "answer": 2,
-      "explanation": "§3。DPoP proof は、おおまかに言えば、HTTP リクエストの一部のデータ、タイムスタンプ、一意な識別子などへの署名です。サーバーが提供する nonce は任意です。"
+      "explanation": "§3。任意とされているのは、サーバーが提供する nonce です。DPoP proof は、おおまかに言えば、付加される HTTP リクエストの一部のデータ、タイムスタンプ、一意な識別子、任意の nonce、そしてリクエストにアクセストークンがある場合はそのハッシュに対する署名です。タイムスタンプにあたる iat クレームと、一意な識別子にあたる jti クレームは、DPoP proof のペイロードに必ず含めなければなりません (MUST) (§4.2)。nonce クレームが必須になるのは、サーバーがレスポンスで DPoP-Nonce HTTP ヘッダーを提供した場合です (§4.2)。"
     },
     "who-binds-token": {
       "answer": 1,
-      "explanation": "§3。認可サーバーは、アクセストークンを、クライアントが DPoP proof で主張した公開鍵に結び付けます。"
+      "explanation": "§3。結び付けるのは認可サーバーです。認可サーバーは、アクセストークンを、クライアントが DPoP proof で主張した公開鍵に結び付けます (送信者制約を課します)。これにより、対応する秘密鍵の所持を証明しなければ、そのアクセストークンは使えなくなります。クライアントは、トークンリクエストに HTTP ヘッダーで DPoP proof を付ける側です。リソースサーバーは、アクセストークンを使うリクエストで、アクセストークンが結び付けられている公開鍵が DPoP proof の公開鍵と一致することを検証する側です。"
     },
     "proof-on-resource-access": {
       "answer": 1,
-      "explanation": "§3。アクセストークンを使うときも、クライアントは、そのリクエストに対する DPoP proof を含むヘッダーを追加して、秘密鍵の所持を証明する必要があります。"
+      "explanation": "§3。DPoP proof は、トークンリクエストのときだけでなく、アクセストークンを使うときにも送ります。クライアントは、そのリクエストに対する DPoP proof を運ぶヘッダーをリクエストに追加して、秘密鍵の所持を証明する必要があります。リソースサーバーは、アクセストークンが結び付けられている公開鍵が DPoP proof の公開鍵と一致することと、proof 内のアクセストークンのハッシュが、提示されたアクセストークンと一致することを検証します。トークンリクエストでは、クライアントは認可グラントを認可サーバーに送り、HTTP ヘッダーで DPoP proof を付けます。HTTP リクエストごとに、一意な DPoP proof が必要です (§4)。"
     },
     "who-verifies-key-match": {
       "answer": 2,
-      "explanation": "§3。リソースサーバーは、アクセストークンが結び付けられている公開鍵が、DPoP proof の公開鍵と一致することを検証します。"
+      "explanation": "§3。検証するのはリソースサーバーです。リソースサーバーは、アクセストークンが結び付けられている公開鍵が、DPoP proof の公開鍵と一致することを検証します。そのために、アクセストークンが結び付けられている公開鍵についての情報を受け取る必要があり、この情報は、JWT 構造のアクセストークンに直接エンコードされている場合もあれば、トークンイントロスペクションエンドポイントを通じて提供される場合もあります。認可サーバーの役割は、アクセストークンを、クライアントが DPoP proof で主張した公開鍵に結び付けることです。クライアントは、秘密鍵の所持を証明する側です。"
     },
     "refuse-on-failed-signature": {
       "answer": 0,
-      "explanation": "§3。リソースサーバーは、署名の検査に失敗した場合や、DPoP proof 内のデータが誤っている場合 (ターゲット URI が一致しないなど) は、リクエストに応じません。"
+      "explanation": "§3。リソースサーバーは、署名の検査に失敗した場合、リクエストに応じることを拒否します。DPoP proof 内のデータが誤っている場合も同じで、たとえば、ターゲット URI が DPoP proof JWT の URI のクレームと一致しない場合です。もちろん、アクセストークン自体も、その他のすべての点で有効である必要があります。§7.1 は、DPoP proof を §4.3 の規則に従って検査することなどをリソースサーバーに求め (MUST)、すべての検査に成功しない限り、リソースへのアクセスを許可してはならない (MUST NOT) と定めています。"
     },
     "not-client-authentication": {
       "answer": 1,
-      "explanation": "§3。DPoP はクライアント認証の方式ではありません。private_key_jwt など、すべてのクライアント認証の方式と両立するように設計されています。"
+      "explanation": "§3。DPoP は、クライアント認証の方式ではありません。DPoP proof は鍵の所持を示すもので、それ自体は認証やアクセス制御の仕組みではないとされています (§4)。private_key_jwt はクライアント認証の方式で、DPoP は、これを含むすべてのクライアント認証の方式と両立するように設計されています。DPoP 自体はクライアント認証には使われませんが、採用しているクライアント認証の方式にかかわらず、アクセストークンに送信者制約を課すために使えます (§1)。"
     },
     "primary-use-case": {
       "answer": 0,
-      "explanation": "§3。DPoP の主なユースケースは、シングルページアプリケーションやユーザーのデバイス上のアプリケーションのような、クライアント認証を使用しないパブリッククライアントです。"
+      "explanation": "§3。DPoP の主なユースケースは、クライアント認証を使用しないパブリッククライアントです。例として、シングルページアプリケーションと、ユーザーのデバイス上のアプリケーションが挙げられています。シングルページアプリケーションでは、下位のトランスポート層の要素を利用する [RFC8705] などの方式を使えません (§1)。ユーザーのデバイスに直接インストールされて実行されるアプリケーションは、暗号鍵のための専用の保護されたストレージを備えていることが多いとされています (§1)。パブリッククライアントに発行するリフレッシュトークンにも、DPoP で送信者制約を課せます (§1)。"
     }
   },
   "inconsistencies": []

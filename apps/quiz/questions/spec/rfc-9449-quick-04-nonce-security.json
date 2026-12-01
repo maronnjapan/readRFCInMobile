@@ -162,10 +162,10 @@
       "repository": "maronnjapan/readRFCInMobile",
       "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
       "path": "rfcs/rfc9449.txt",
-      "startLine": 1395,
+      "startLine": 1393,
       "endLine": 1396,
       "reason": "§11.3: DPoP nonce のダウングレード",
-      "excerpt": "   A server MUST NOT accept any DPoP proofs without the nonce claim when\n   a DPoP nonce has been provided to the client."
+      "excerpt": "11.3.  DPoP Nonce Downgrade\n\n   A server MUST NOT accept any DPoP proofs without the nonce claim when\n   a DPoP nonce has been provided to the client."
     },
     {
       "id": "hash-agility",
@@ -174,9 +174,9 @@
       "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
       "path": "rfcs/rfc9449.txt",
       "startLine": 1518,
-      "endLine": 1524,
-      "reason": "§11.10: SHA-256 を共通して使うこと",
-      "excerpt": "   The jkt confirmation method member, the ath JWT claim, and the\n   dpop_jkt authorization request parameter defined herein all use the\n   output of the SHA-256 hash function as their value.  The use of a\n   single hash function by this specification was intentional and aimed\n   at simplicity and avoidance of potential security and\n   interoperability issues arising from common mistakes implementing and\n   deploying parameterized algorithm agility schemes.  However, the use"
+      "endLine": 1528,
+      "reason": "§11.10: SHA-256 を共通して使うことと、その理由",
+      "excerpt": "   The jkt confirmation method member, the ath JWT claim, and the\n   dpop_jkt authorization request parameter defined herein all use the\n   output of the SHA-256 hash function as their value.  The use of a\n   single hash function by this specification was intentional and aimed\n   at simplicity and avoidance of potential security and\n   interoperability issues arising from common mistakes implementing and\n   deploying parameterized algorithm agility schemes.  However, the use\n   of a different hash function is not precluded if future circumstances\n   change and make SHA-256 insufficient for the requirements of this\n   specification.  Should that need arise, it is expected that a short\n   specification will be produced that updates this one.  Using the"
     },
     {
       "id": "iana-claims",
@@ -185,9 +185,152 @@
       "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
       "path": "rfcs/rfc9449.txt",
       "startLine": 1685,
-      "endLine": 1714,
+      "endLine": 1718,
       "reason": "§12.7: JSON Web Token Claims の登録",
-      "excerpt": "   IANA has registered the following Claims in the \"JSON Web Token\n   Claims\" registry [IANA.JWT] established by [RFC7519].\n\n   HTTP method:\n\n      Claim Name:  htm\n\n      Claim Description:  The HTTP method of the request\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449\n\n   HTTP URI:\n\n      Claim Name:  htu\n\n      Claim Description:  The HTTP URI of the request (without query and\n         fragment parts)\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449\n\n   Access token hash:\n\n      Claim Name:  ath\n\n      Claim Description:  The base64url-encoded SHA-256 hash of the\n         ASCII encoding of the associated access token's value"
+      "excerpt": "   IANA has registered the following Claims in the \"JSON Web Token\n   Claims\" registry [IANA.JWT] established by [RFC7519].\n\n   HTTP method:\n\n      Claim Name:  htm\n\n      Claim Description:  The HTTP method of the request\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449\n\n   HTTP URI:\n\n      Claim Name:  htu\n\n      Claim Description:  The HTTP URI of the request (without query and\n         fragment parts)\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449\n\n   Access token hash:\n\n      Claim Name:  ath\n\n      Claim Description:  The base64url-encoded SHA-256 hash of the\n         ASCII encoding of the associated access token's value\n\n      Change Controller:  IETF\n\n      Reference:  Section 4.2 of RFC 9449"
+    },
+    {
+      "id": "nonce-may",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1081,
+      "endLine": 1087,
+      "reason": "§8: 認可サーバーが nonce を使って有効期間を制限してもよいこと",
+      "excerpt": "   Including a nonce value contributed by the authorization server in\n   the DPoP proof MAY be used by authorization servers to limit the\n   lifetime of DPoP proofs.  The server determines when to issue a new\n   DPoP nonce challenge and if it is needed, thereby requiring the use\n   of the nonce value in subsequent DPoP proofs.  The logic through\n   which the server makes that determination is out of scope of this\n   document."
+    },
+    {
+      "id": "nonce-mismatch",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1137,
+      "endLine": 1141,
+      "reason": "§8: nonce が一致しないリクエストの拒否",
+      "excerpt": "   If the nonce claim in the DPoP proof does not exactly match a nonce\n   recently supplied by the authorization server to the client, the\n   authorization server MUST reject the request.  The rejection response\n   MAY include a DPoP-Nonce HTTP header providing a new nonce value to\n   use for subsequent requests."
+    },
+    {
+      "id": "new-nonce",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1172,
+      "endLine": 1181,
+      "reason": "§8.2: 新しい nonce を提供する時期と方法",
+      "excerpt": "   It is up to the authorization server when to supply a new nonce value\n   for the client to use.  The client is expected to use the existing\n   supplied nonce in DPoP proofs until the server supplies a new nonce\n   value.\n\n   The authorization server MAY supply the new nonce in the same way\n   that the initial one was supplied: by using a DPoP-Nonce HTTP header\n   in the response.  The DPoP-Nonce HTTP header field uses the nonce\n   syntax defined in Section 8.1.  Each time this happens, it requires\n   an extra protocol round trip."
+    },
+    {
+      "id": "nonce-claim",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 441,
+      "endLine": 445,
+      "reason": "§4.2: DPoP proof の nonce クレーム",
+      "excerpt": "   When the authentication server or resource server provides a DPoP-\n   Nonce HTTP header in a response (see Sections 8 and 9), the DPoP\n   proof MUST also contain the following claim:\n\n   nonce:  A recent nonce provided via the DPoP-Nonce HTTP header."
+    },
+    {
+      "id": "claims",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 411,
+      "endLine": 430,
+      "reason": "§4.2: DPoP proof に必須のクレーム (jti・htm・htu・iat)",
+      "excerpt": "   The payload of a DPoP proof MUST contain at least the following\n   claims:\n\n   jti:  Unique identifier for the DPoP proof JWT.  The value MUST be\n      assigned such that there is a negligible probability that the same\n      value will be assigned to any other DPoP proof used in the same\n      context during the time window of validity.  Such uniqueness can\n      be accomplished by encoding (base64url or any other suitable\n      encoding) at least 96 bits of pseudorandom data or by using a\n      version 4 Universally Unique Identifier (UUID) string according to\n      [RFC4122].  The jti can be used by the server for replay detection\n      and prevention; see Section 11.1.\n\n   htm:  The value of the HTTP method (Section 9.1 of [RFC9110]) of the\n      request to which the JWT is attached.\n\n   htu:  The HTTP target URI (Section 7.1 of [RFC9110]) of the request\n      to which the JWT is attached, without query and fragment parts.\n\n   iat:  Creation timestamp of the JWT (Section 4.1.6 of [RFC7519])."
+    },
+    {
+      "id": "invalid-proof",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 558,
+      "endLine": 561,
+      "reason": "§5: DPoP proof が無効な場合のエラー",
+      "excerpt": "   The DPoP HTTP header field MUST contain a valid DPoP proof JWT.  If\n   the DPoP proof is invalid, the authorization server issues an error\n   response per Section 5.2 of [RFC6749] with invalid_dpop_proof as the\n   value of the error parameter."
+    },
+    {
+      "id": "jkt",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 703,
+      "endLine": 713,
+      "reason": "§6.1: jkt 確認方式メンバー",
+      "excerpt": "   When access tokens are represented as JWTs [RFC7519], the public key\n   information is represented using the jkt confirmation method member\n   defined herein.  To convey the hash of a public key in a JWT, this\n   specification introduces the following JWT Confirmation Method\n   [RFC7800] member for use under the cnf claim.\n\n   jkt:  JWK SHA-256 Thumbprint confirmation method.  The value of the\n      jkt member MUST be the base64url encoding (as defined in\n      [RFC7515]) of the JWK SHA-256 Thumbprint (according to [RFC7638])\n      of the DPoP public key (in JWK format) to which the access token\n      is bound."
+    },
+    {
+      "id": "dpop-jkt-check",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1248,
+      "endLine": 1252,
+      "reason": "§10: トークンリクエストでの dpop_jkt との照合",
+      "excerpt": "   When a token request is received, the authorization server computes\n   the JWK Thumbprint of the proof-of-possession public key in the DPoP\n   proof and verifies that it matches the dpop_jkt parameter value in\n   the authorization request.  If they do not match, it MUST reject the\n   request."
+    },
+    {
+      "id": "jti-tracking",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1331,
+      "endLine": 1338,
+      "reason": "§11.1: jti の保存による再利用の防止",
+      "excerpt": "   In the context of the target URI, servers can store the jti value of\n   each DPoP proof for the time window in which the respective DPoP\n   proof JWT would be accepted to prevent multiple uses of the same DPoP\n   proof.  HTTP requests to the same URI for which the jti value has\n   been seen before would be declined.  When strictly enforced, such a\n   single-use check provides a very strong protection against DPoP proof\n   replay, but it may not always be feasible in practice, e.g., when\n   multiple servers behind a single endpoint have no shared state."
+    },
+    {
+      "id": "clock-offsets",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1344,
+      "endLine": 1351,
+      "reason": "§11.1: 時計のずれへの対応",
+      "excerpt": "   Note: To accommodate for clock offsets, the server MAY accept DPoP\n   proofs that carry an iat time in the reasonably near future (on the\n   order of seconds or minutes).  Because clock skews between servers\n   and clients may be large, servers MAY limit DPoP proof lifetimes by\n   using server-provided nonce values containing the time at the server\n   rather than comparing the client-supplied iat time to the time at the\n   server.  Nonces created in this way yield the same result even in the\n   face of arbitrarily large clock skews."
+    },
+    {
+      "id": "jwt-swapping",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1435,
+      "endLine": 1439,
+      "reason": "§11.5: 署名付き JWT のすり替え",
+      "excerpt": "11.5.  Signed JWT Swapping\n\n   Servers accepting signed DPoP proof JWTs MUST verify that the typ\n   field is dpop+jwt in the headers of the JWTs to ensure that\n   adversaries cannot use JWTs created for other purposes."
+    },
+    {
+      "id": "signature-algorithms",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1441,
+      "endLine": 1446,
+      "reason": "§11.6: 署名アルゴリズム",
+      "excerpt": "11.6.  Signature Algorithms\n\n   Implementers MUST ensure that only asymmetric digital signature\n   algorithms (such as ES256) that are deemed secure can be used for\n   signing DPoP proofs.  In particular, the algorithm none MUST NOT be\n   allowed."
+    },
+    {
+      "id": "code-binding",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "993c1cf7f6b5fd47c151a56d60bb801bdd921aac",
+      "path": "rfcs/rfc9449.txt",
+      "startLine": 1512,
+      "endLine": 1514,
+      "reason": "§11.9: 認可コードと公開鍵の結び付けに使う JWK Thumbprint",
+      "excerpt": "   The binding of the authorization code to the DPoP public key uses a\n   JWK Thumbprint of the public key, just as the access token binding\n   does.  The same JWK Thumbprint considerations apply."
     }
   ],
   "questions": [
@@ -203,7 +346,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "nonce-purpose"
+        "nonce-purpose",
+        "nonce-may"
       ]
     },
     {
@@ -218,7 +362,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "nonce-error"
+        "nonce-error",
+        "invalid-proof"
       ],
       "term": "use_dpop_nonce"
     },
@@ -234,7 +379,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "nonce-error"
+        "nonce-error",
+        "rs-nonce",
+        "nonce-claim"
       ]
     },
     {
@@ -249,7 +396,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "nonce-window"
+        "nonce-window",
+        "new-nonce"
       ]
     },
     {
@@ -263,7 +411,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "nonce-200"
+        "nonce-200",
+        "new-nonce"
       ]
     },
     {
@@ -308,7 +457,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "dpop-jkt"
+        "dpop-jkt",
+        "dpop-jkt-check",
+        "nonce-claim"
       ],
       "term": "dpop_jkt"
     },
@@ -324,7 +475,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "dpop-jkt"
+        "dpop-jkt",
+        "dpop-jkt-check",
+        "par"
       ]
     },
     {
@@ -338,7 +491,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "dpop-jkt"
+        "dpop-jkt",
+        "jkt",
+        "code-binding"
       ]
     },
     {
@@ -353,7 +508,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "dpop-jkt-optional"
+        "dpop-jkt-optional",
+        "dpop-jkt-check"
       ]
     },
     {
@@ -368,7 +524,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "par"
+        "par",
+        "nonce-error"
       ]
     },
     {
@@ -383,7 +540,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "replay"
+        "replay",
+        "jti-tracking",
+        "signature-algorithms"
       ],
       "term": "replay（DPoP proof のリプレイ）"
     },
@@ -398,7 +557,8 @@
       ],
       "points": 1,
       "referenceIds": [
-        "replay"
+        "replay",
+        "clock-offsets"
       ]
     },
     {
@@ -412,7 +572,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "nonce-reuse"
+        "nonce-reuse",
+        "new-nonce",
+        "claims"
       ]
     },
     {
@@ -427,7 +589,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "pre-generation"
+        "pre-generation",
+        "nonce-downgrade",
+        "jwt-swapping"
       ],
       "term": "pre-generation（DPoP proof の事前生成）"
     },
@@ -457,7 +621,9 @@
       ],
       "points": 1,
       "referenceIds": [
-        "nonce-downgrade"
+        "nonce-downgrade",
+        "nonce-claim",
+        "nonce-mismatch"
       ]
     },
     {
@@ -487,90 +653,91 @@
       ],
       "points": 1,
       "referenceIds": [
-        "iana-claims"
+        "iana-claims",
+        "claims"
       ]
     }
   ],
   "solutions": {
     "nonce-purpose": {
       "answer": 0,
-      "explanation": "§8。サーバーが提供する nonce は、DPoP proof の有効期間を制限するために使えます。この仕組みがなければ、任意に遠い未来に使う DPoP proof を作成できてしまいます。"
+      "explanation": "§8。サーバーが提供する nonce は、DPoP proof の有効期間を制限するために使えます。この仕組みがなければ、クライアントを制御する悪意のある当事者 (エンドユーザーである可能性もあります) が、任意に遠い未来に使う DPoP proof を作成できてしまうからです。認可サーバーは、新しい nonce をいつ要求するか、そもそも必要かどうかを自分で判断し、以後の DPoP proof でその nonce の値を使うよう求めます。アクセストークンの値の暗号化や client_id の確認は、nonce の役割として定められていません。"
     },
     "use-dpop-nonce-term": {
       "answer": 1,
-      "explanation": "§8。認可サーバーが nonce を提供する場合、nonce を含まないリクエストには、エラーコード use_dpop_nonce のエラーレスポンスで応答します。nonce が一致せず、新しい nonce を提供するときも、同じエラーコードを使います。"
+      "explanation": "§8。use_dpop_nonce は、DPoP proof に nonce が必要であることを伝えるエラーコードです。認可サーバーが nonce を提供する場合、nonce を含まないリクエストには、このエラーコードを使った HTTP 400 (Bad Request) のエラーレスポンスで応答し、次のリクエストで使う nonce の値を DPoP-Nonce ヘッダーで伝えます。nonce が一致せず、新しい nonce を提供するときも、同じエラーコードを使います。クライアントは通常、提供された nonce でリクエストを再試行します。DPoP proof が無効な場合のエラーは、use_dpop_nonce ではなく invalid_dpop_proof です (§5)。"
     },
     "dpop-nonce-header": {
       "answer": 2,
-      "explanation": "§8。認可サーバーは、後続のリクエストで使う nonce の値を提供する DPoP-Nonce HTTP ヘッダーを、レスポンスに含めます。"
+      "explanation": "§8。サーバーは、nonce の値を DPoP-Nonce HTTP ヘッダーでクライアントに伝えます。認可サーバーは、use_dpop_nonce のエラーレスポンスにこのヘッダーを含めて、後続のリクエストで使う nonce の値を提供します。リソースサーバーも、同じ DPoP-Nonce ヘッダーで nonce を提供します (§9)。クライアントは、このヘッダーで提供された最近の nonce を、DPoP proof の nonce クレームに入れます (§4.2)。DPoP は、クライアントが DPoP proof を送るためのヘッダーです。WWW-Authenticate は、リソースサーバーが 401 のレスポンスに DPoP-Nonce と一緒に付けるヘッダーで、nonce の値を運ぶのは DPoP-Nonce のほうです。"
     },
     "client-keeps-one-nonce": {
       "answer": 0,
-      "explanation": "§8。意図されているのは、クライアントは nonce の値を 1 つだけ保持し、サーバーは最近の nonce を一定の範囲 (ウィンドウ) で保持する、という形です。"
+      "explanation": "§8。クライアントが保持する必要がある nonce の値は、1 つだけです。意図されているのは、クライアントは nonce の値を 1 つだけ保持し、サーバーは最近の nonce を一定の範囲 (ウィンドウ) で保持する、という形です。サーバーとクライアントが保存している値が一時的に食い違うこともありますが、この状況は自然に解消されます。サーバーは、拒否のメッセージで使ってほしい nonce の値を送ることができ、クライアントはその値を保存してリクエストを再試行できるからです。クライアントは、サーバーが新しい nonce を提供するまで、提供済みの nonce を DPoP proof に使うことが想定されています (§8.2)。"
     },
     "nonce-in-200-response": {
       "answer": 0,
-      "explanation": "§8.2。前のリクエストに対する HTTP 200 (OK) レスポンスに DPoP-Nonce HTTP ヘッダーを含めることで、新しい nonce の値を、より効率的に提供できます。"
+      "explanation": "§8.2。認可サーバーは、前のリクエストに対する HTTP 200 (OK) レスポンスに DPoP-Nonce HTTP ヘッダーを含めて、新しい nonce の値を提供できます。最初の nonce と同じ方法で提供してもかまいませんが (MAY)、そのたびにプロトコルの往復が 1 回余分に必要になります。200 のレスポンスを使う方法は、より効率的な方法として定義されています。クライアントは、認可サーバーがさらに新しい nonce を提供するまで、次のトークンリクエストとそれ以降のすべてのトークンリクエストで、提供された新しい値を使わなければなりません (MUST)。新しい nonce をいつ提供するかは、認可サーバーが決めます。"
     },
     "rs-nonce-status": {
       "answer": 1,
-      "explanation": "§9。リソースサーバーは、HTTP 401 (Unauthorized) に WWW-Authenticate: DPoP の値と DPoP-Nonce の値を添えて、nonce を要求します。認可サーバーは HTTP 400 (Bad Request) を使います。"
+      "explanation": "§9。リソースサーバーは、HTTP 401 (Unauthorized) を使って nonce を要求します。401 のレスポンスに、WWW-Authenticate: DPoP の値と DPoP-Nonce の値を添えます。エラーの伝え方は、§7.1 の DPoP 認証スキームの説明に従います。一方、認可サーバーは、[RFC6749] のセクション 5.2 に従ったエラーレスポンスとして、HTTP 400 (Bad Request) を使います (§8)。どちらの場合も、nonce の値は DPoP-Nonce ヘッダーで提供されます。403 を使うとは定められていません。"
     },
     "nonce-per-server": {
       "answer": 1,
-      "explanation": "§9。認可サーバーが提供する nonce とリソースサーバーが提供する nonce は別のものです。nonce は、それを発行したサーバーだけが受け入れます。"
+      "explanation": "§9。認可サーバーから受け取った nonce は、リソースサーバーへのリクエストには使えません。認可サーバーが提供する nonce とリソースサーバーが提供する nonce は別のもので、nonce は、それを発行したサーバーだけが受け入れるからです。クライアントが複数の認可サーバーやリソースサーバーを使う場合も、どのサーバーが発行した nonce も、発行したサーバーに対してだけ使うことが望ましいとされています。あわせて、DPoP の nonce を OpenID Connect の ID トークンの nonce と混同しないよう、開発者に注意が促されています。"
     },
     "dpop-jkt-term": {
       "answer": 0,
-      "explanation": "§10。発行された認可コードをクライアントの所持証明の鍵に結び付けるためのパラメーターです。これにより、認可フロー全体をエンドツーエンドで結び付けられます。"
+      "explanation": "§10。dpop_jkt は、発行される認可コードを、クライアントの所持証明の鍵 (DPoP 鍵) に結び付けるための認可リクエストパラメーターです。これにより、認可フロー全体をエンドツーエンドで結び付けられます。認可サーバーは、トークンリクエストを受け取ると、DPoP proof の公開鍵の JWK Thumbprint を計算し、認可リクエストの dpop_jkt の値と一致することを検証します。一致しなければ、リクエストを拒否しなければなりません (MUST)。アクセストークンの有効期間を指定するパラメーターではありません。サーバーが提供した nonce は、dpop_jkt ではなく、DPoP proof の nonce クレームに入れます (§4.2)。"
     },
     "dpop-jkt-location": {
       "answer": 1,
-      "explanation": "§10。この仕様は、dpop_jkt を認可リクエストパラメーターとして定義しています。"
+      "explanation": "§10。dpop_jkt は、認可リクエストのパラメーターとして定義されています。値は、所持証明の公開鍵の JWK Thumbprint です。トークンリクエストを受け取った認可サーバーは、DPoP proof の公開鍵の JWK Thumbprint を計算し、認可リクエストの dpop_jkt の値と一致することを検証します。つまり、トークンリクエストで鍵を示すのは、dpop_jkt ではなく DPoP proof です。PAR を使う場合、dpop_jkt は、ほかの認可リクエストパラメーターと一緒に PAR リクエストの POST 本文に含めなければなりません (MUST) (§10.1)。イントロスペクションリクエストのパラメーターとしては定義されていません。"
     },
     "dpop-jkt-same-as-jkt": {
       "answer": 0,
-      "explanation": "§10。dpop_jkt の値は、SHA-256 を使った所持証明の公開鍵の JWK Thumbprint で、jkt 確認方式で使われるのと同じ値です。"
+      "explanation": "§10。dpop_jkt の値は、cnf クレームの jkt 確認方式で使う値と同じです。どちらも、SHA-256 ハッシュ関数を使った、所持証明の公開鍵の JWK Thumbprint [RFC7638] です。jkt は、アクセストークンが JWT の場合に、そのアクセストークンが結び付けられている DPoP 公開鍵を、cnf クレームの下で表す確認方式メンバーです (§6.1)。認可コードと DPoP 公開鍵の結び付けは、アクセストークンの結び付けと同じく公開鍵の JWK Thumbprint を使うので、JWK Thumbprint についての同じ考慮事項が当てはまります (§11.9)。"
     },
     "dpop-jkt-optional": {
       "answer": 2,
-      "explanation": "§10。dpop_jkt 認可リクエストパラメーターの使用は任意です (OPTIONAL)。"
+      "explanation": "§10。dpop_jkt 認可リクエストパラメーターの使用は任意です (OPTIONAL)。REQUIRED でも RECOMMENDED でもありません。dpop_jkt は、PKCE [RFC7636] と組み合わせて使ってもかまいません (MAY)。PKCE は、認可コードインジェクションへの対策として [SECURITY-TOPICS] が推奨しているものです。dpop_jkt が PKCE と同様の保護を提供するのは、認可リクエストごとに一意な DPoP 鍵を使う場合だけです。dpop_jkt を使った場合、認可サーバーは、トークンリクエストの DPoP proof の鍵が dpop_jkt の値と一致しなければ、リクエストを拒否しなければなりません (MUST)。"
     },
     "par-dpop-header": {
       "answer": 0,
-      "explanation": "§10.1。PAR リクエストで DPoP 鍵を伝える方法は 2 つあります。dpop_jkt パラメーターを使う方法と、PAR リクエストに DPoP ヘッダーを追加する方法です。"
+      "explanation": "§10.1。PAR リクエストで DPoP 鍵を伝えるもう 1 つの方法は、PAR リクエストに DPoP ヘッダーを追加することです。この場合、認可サーバーは、DPoP proof JWT を §4.3 のとおりに検査しなければならず (MUST)、その公開鍵の Thumbprint が dpop_jkt で提供されたかのように振る舞わなければなりません (MUST)。つまり、同じ鍵の DPoP proof が提供されないかぎり、後続のトークンリクエストを拒否します。DPoP ヘッダーには秘密鍵の所持証明が含まれるので、より強い結び付けになります。DPoP-Nonce は、サーバーが nonce の値を提供するヘッダーです (§8)。Authorization ヘッダーは、鍵を伝える方法として挙げられていません。"
     },
     "replay-term": {
       "answer": 0,
-      "explanation": "§11.1。攻撃者が DPoP proof JWT を入手できた場合、同じエンドポイントでリプレイできる可能性があります。HTTP のエンドポイントとメソッドは、JWT 内のクレームによって強制されます。"
+      "explanation": "§11.1。DPoP proof のリプレイは、攻撃者が、入手した DPoP proof JWT を同じエンドポイントで再び使うことです。HTTP のエンドポイントとメソッドは JWT 内のクレームによって強制されるので、リプレイの対象は同じエンドポイントになります。これを制限するために、サーバーは、DPoP proof を作成後の限られた時間だけ受け入れなければなりません (MUST)。さらに、サーバーは、proof が受け入れられる時間枠のあいだ jti の値を保存しておくことで、同じ DPoP proof が複数回使われるのを防げます。署名アルゴリズムの none は、そもそも許可してはなりません (MUST NOT) (§11.6)。"
     },
     "limited-acceptance-time": {
       "answer": 0,
-      "explanation": "§11.1。リプレイを制限するために、サーバーは、DPoP proof を作成後の限られた時間だけ受け入れなければなりません (MUST)。数秒から数分程度の比較的短い期間が望ましいとされています。"
+      "explanation": "§11.1。サーバーは、DPoP proof を、作成後の限られた時間だけ受け入れなければなりません (MUST)。攻撃者が DPoP proof JWT を入手すると、同じエンドポイントでリプレイできる可能性があるので、それを制限するための要件です。受け入れる期間は、数秒から数分程度の比較的短い期間が望ましいとされています。時計のずれに対応するために、サーバーは、妥当な近い未来 (数秒から数分程度) の iat を持つ DPoP proof を受け入れてもかまいません (MAY)。クロックスキューが大きい場合に備えて、iat を比較する代わりに、サーバーの時刻を含む nonce で DPoP proof の有効期間を制限することもできます (MAY)。"
     },
     "nonce-reusable": {
       "answer": 1,
-      "explanation": "§11.1。暗号学的な nonce とは異なり、クライアントが同じ nonce を複数回使うことも、サーバーが同じ nonce を複数回受け入れることも許容されます。"
+      "explanation": "§11.1。サーバーが提供した nonce は、1 回限りの使い捨てではありません。暗号学的な nonce とは異なり、クライアントが同じ nonce を複数回使うことも、サーバーが同じ nonce を複数回受け入れることも許容されます。nonce の有効期間のあいだ jti の値を追跡して重複を拒否していれば、トークンのリプレイのリスクが増えることはないからです。クライアントは、サーバーが新しい nonce を提供するまで、提供済みの nonce を DPoP proof に使うことが想定されています (§8.2)。proof ごとに値が重ならないようにしなければならないのは、DPoP proof の一意な識別子である jti のほうです (§4.2)。"
     },
     "pre-generation-term": {
       "answer": 1,
-      "explanation": "§11.2。クライアントを制御する攻撃者は、iat の値を選ぶことで、任意に遠い未来まで DPoP proof を事前生成できます。攻撃者が予測できない、サーバーが提供する nonce を使えば防げます。"
+      "explanation": "§11.2。DPoP proof の事前生成は、クライアントを制御する攻撃者が、iat の値を選んで、任意に遠い未来に使う DPoP proof を先に作っておくことです。クライアントの正規のユーザーも、この攻撃者になりえます。事前生成した proof を鍵のない別のマシンに持ち出せると、証明されるのは DPoP proof の所持だけで、所持証明の鍵の所持ではなくなります。攻撃者が予測できない、サーバーが提供する nonce を使えば、この攻撃を防げます。nonce クレームのない proof を受け入れることは「DPoP nonce のダウングレード」(§11.3)、他の目的で作られた JWT を使うことは「署名付き JWT のすり替え」(§11.5) で扱われています。"
     },
     "no-long-lived-tokens": {
       "answer": 1,
-      "explanation": "§11.2。nonce の仕組みを利用しないデプロイメントは、DPoP で制約された長期間有効なアクセストークンを発行すべきではありません (SHOULD NOT)。短期間有効なアクセストークンとリフレッシュトークンを使うほうがよいとされています。"
+      "explanation": "§11.2。nonce の仕組みを利用しないデプロイメントは、DPoP で制約された長期間有効なアクセストークンを発行すべきではありません (SHOULD NOT)。MUST NOT のような禁止ではなく、MAY のような許可でもありません。ath クレームがあるので、事前生成された DPoP proof を使えるのは、アクセストークンの有効期間のあいだに限られます。そのため、短期間有効なアクセストークンとリフレッシュトークンを使うほうがよいとされています。攻撃者は、リフレッシュトークンで新しいアクセストークンを得るための proof は事前生成できても、新しく発行されたアクセストークンを使うための proof は、現実的には事前生成できないからです。"
     },
     "nonce-downgrade": {
       "answer": 1,
-      "explanation": "§11.3。クライアントに DPoP nonce を提供している場合、サーバーは nonce クレームのない DPoP proof を受け入れてはなりません (MUST NOT)。"
+      "explanation": "§11.3。クライアントに DPoP nonce を提供している場合、サーバーは nonce クレームのない DPoP proof を受け入れてはなりません (MUST NOT)。この節の題名は「DPoP nonce のダウングレード」です。サーバーがレスポンスで DPoP-Nonce HTTP ヘッダーを提供した場合、DPoP proof には、そのヘッダーで提供された最近の nonce を入れた nonce クレームも含めなければなりません (MUST) (§4.2)。認可サーバーは、nonce クレームが、クライアントに最近提供した nonce と正確に一致しない場合も、リクエストを拒否しなければなりません (MUST) (§8)。"
     },
     "sha-256-everywhere": {
       "answer": 2,
-      "explanation": "§11.10。jkt 確認方式メンバー、ath クレーム、dpop_jkt 認可リクエストパラメーターは、いずれも SHA-256 ハッシュ関数の出力を値として使います。単一のハッシュ関数を使うのは、意図的な設計です。"
+      "explanation": "§11.10。jkt 確認方式メンバー、ath クレーム、dpop_jkt 認可リクエストパラメーターは、いずれも SHA-256 ハッシュ関数の出力を値として使います。単一のハッシュ関数を使うのは、意図的な設計です。簡潔にすることと、パラメーター化されたアルゴリズムアジリティの仕組みを実装・デプロイする際のよくある誤りから生じる、セキュリティと相互運用性の問題を避けることがねらいです。ただし、将来の状況の変化で SHA-256 では不十分になった場合に、別のハッシュ関数を使うことまでは排除されていません。SHA-1 と SHA-512 は、この仕様のこれらの値には使われていません。"
     },
     "iana-jwt-claims": {
       "answer": 2,
-      "explanation": "§12.7。この仕様が \"JSON Web Token Claims\" レジストリに登録したクレームは、htm (HTTP メソッド)・htu (HTTP URI)・ath (アクセストークンのハッシュ) の 3 つです。"
+      "explanation": "§12.7。この仕様が \"JSON Web Token Claims\" レジストリに登録したクレームは、htm (リクエストの HTTP メソッド)、htu (クエリ部分とフラグメント部分を除いたリクエストの HTTP URI)、ath (アクセストークンのハッシュ) の 3 つです。3 つとも、参照先は §4.2 です。jti と iat も DPoP proof に必ず含めなければならないクレームですが (MUST)、この節の登録には含まれていません。iat は、§4.2 で JWT [RFC7519] のセクション 4.1.6 を参照する形で説明されています。"
     }
   },
   "inconsistencies": []
