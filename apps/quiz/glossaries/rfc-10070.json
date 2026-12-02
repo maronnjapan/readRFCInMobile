@@ -7,7 +7,7 @@
     {"term":"RFC 10070","description":"2026 年 11 月に公開された RFC です。RFC 7521・RFC 7522・RFC 7523・RFC 9126 の 4 つを更新します。クライアント認証などに使うトークンのあて先の決まりに、攻撃に使える弱点が見つかったので、その決まりを厳しくしました。題名は「OAuth 2.0 の JWT クライアント認証と、アサーションに基づく認可グラントの更新」という意味です。"},
     {"term":"Updates","description":"RFC の先頭に書かれる欄の 1 つで、その RFC が、どの RFC の内容の一部を変えるかを示します。元の RFC はなくならず、変えられた箇所だけを、新しい RFC の内容に読み替えます。元の RFC を丸ごと置き換える「廃止」とは違います。RFC 10070 の Updates の欄には、7521、7522、7523、9126 が並んでいます。"},
     {"term":"Standards Track","description":"RFC の区分の 1 つで、インターネットの標準として使われることを目指す仕様に付けられます。IETF での合意を経て公開されます。参考情報を伝えるだけの RFC とは違い、実装が従うべき決まりを定めます。RFC 10070 は、この区分の文書です。"},
-    {"term":"IETF","description":"インターネットで使う技術の決まりごとを話し合って作る団体です。Internet Engineering Task Force の略です。作業部会ごとに仕様の案を作り、合意が得られたものを RFC として公開します。OAuth の仕様は、IETF の OAuth 作業部会が作っています。"},
+    {"term":"IETF","description":"インターネットで使う技術の決まりごとを話し合って作る団体です。Internet Engineering Task Force の略です。ワーキンググループと呼ばれる作業の集まりごとに仕様の案を作り、合意が得られたものを RFC として公開します。OAuth の仕様は、IETF の OAuth ワーキンググループが作っています。"},
     {"term":"MUST","aliases":["MUST NOT"],"description":"仕様の中で、「必ずそうしなければならない」ことを表す決まった語です。MUST NOT は、「してはならない」を表します。従わない実装は、その仕様に合っていないことになります。"},
     {"term":"SHOULD","aliases":["SHOULD NOT","RECOMMENDED","NOT RECOMMENDED"],"description":"仕様の中で、「特別な理由がない限り、そうすべきである」ことを表す決まった語です。RECOMMENDED も、同じ意味です。SHOULD NOT と NOT RECOMMENDED は、「特別な理由がない限り、すべきではない」を表します。MUST より弱く、MAY より強い決まりです。"},
     {"term":"MAY","aliases":["OPTIONAL"],"description":"仕様の中で、「してもしなくてもよい」ことを表す決まった語です。OPTIONAL も、同じ意味です。どちらを選んでも、仕様には合っています。"},
