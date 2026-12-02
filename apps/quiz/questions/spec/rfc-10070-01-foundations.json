@@ -167,6 +167,17 @@
       "excerpt": "8.2.  OAuth Token Endpoint Authentication Methods\n\n   IANA has updated the following entries in the \"OAuth Token Endpoint\n   Authentication Methods\" registry of [IANA.OAuthParameters].\n\n8.2.1.  Registry Contents\n\n   Token Endpoint Authentication Method Name:  private_key_jwt\n   Change Controller:  IESG\n   Reference:  Section 9 of [OpenID.Core], RFC 10070\n\n   Token Endpoint Authentication Method Name:  client_secret_jwt\n   Change Controller:  IESG\n   Reference:  Section 9 of [OpenID.Core], RFC 10070"
     },
     {
+      "id": "refs-oidc",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 626,
+      "endLine": 630,
+      "reason": "RFC 10070 §9.1: OpenID Connect Core 1.0（Errata 2 を取り込んだ版）の書誌情報",
+      "excerpt": "   [OpenID.Core]\n              Sakimura, N., Bradley, J., Jones, M.B., de Medeiros, B.,\n              and C. Mortimore, \"OpenID Connect Core 1.0 incorporating\n              errata set 2\", 15 December 2023,\n              <https://openid.net/specs/openid-connect-core-1_0.html>."
+    },
+    {
       "id": "rfc7521-purpose",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -198,6 +209,17 @@
       "endLine": 326,
       "reason": "RFC 7521 §3: Bearer アサーションと Holder-of-Key アサーション",
       "excerpt": "   From the perspective of what must be done by the entity presenting\n   the assertion, there are two general types of assertions:\n\n   1.  Bearer Assertions: Any entity in possession of a bearer assertion\n       (the bearer) can use it to get access to the associated resources\n       (without demonstrating possession of a cryptographic key).  To\n       prevent misuse, bearer assertions need to be protected from\n       disclosure in storage and in transport.  Secure communication\n       channels are required between all entities to avoid leaking the\n       assertion to unauthorized parties.\n\n   2.  Holder-of-Key Assertions: To access the associated resources, the\n       entity presenting the assertion must demonstrate possession of\n       additional cryptographic material.  The token service thereby\n       binds a key identifier to the assertion, and the client has to\n       demonstrate to the relying party that it knows the key\n       corresponding to that identifier when presenting the assertion."
+    },
+    {
+      "id": "rfc7521-bearer-scope",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 328,
+      "endLine": 331,
+      "reason": "RFC 7521 §3: この文書のパラメーターと処理の決まりは、Bearer アサーションの提示を想定している",
+      "excerpt": "   The protocol parameters and processing rules defined in this document\n   are intended to support a client presenting a bearer assertion to an\n   authorization server.  They are not directly suitable for use with\n   holder-of-key assertions.  While they could be used as a baseline for"
     },
     {
       "id": "rfc7521-client-auth",
@@ -570,9 +592,9 @@
       "category": "knowledge",
       "prompt": "RFC 10070 は、どのような文書ですか？",
       "options": [
-        "攻撃手法の分析結果だけを報告する、要件を含まない文書",
+        "研究者が見つけた攻撃手法の分析結果を報告するだけで、実装が従う要件は定めない文書",
         "RFC 7523 を廃止して全体を置き換える、JWT クライアント認証の新しい完全版の文書",
-        "RFC 7521・7522・7523・9126 を更新し、認可サーバーに送るアサーションのオーディエンスの扱いを厳しくする、Standards Track の文書",
+        "RFC 7521・7522・7523・9126 を更新し、オーディエンスの扱いを厳しくする文書",
         "アクセストークンのオーディエンスをリソースサーバーごとに制限する、新しい仕組みを定義する文書"
       ],
       "points": 1,
@@ -588,10 +610,10 @@
       "category": "vocabulary",
       "prompt": "この用語が表すものはどれですか？",
       "options": [
-        "セキュリティドメインをまたいで、身元やセキュリティに関する情報を共有できるようにする、ひとまとまりの情報",
+        "セキュリティドメインをまたいで、身元などの情報を共有するための、ひとまとまりの情報",
         "認可サーバーが、自分のエンドポイントや対応機能を知らせるために公開する JSON 文書",
-        "認可サーバーがクライアントに発行する、API を呼び出すための許可証",
-        "ログインと同意のあとで、利用者のブラウザーを戻す先として登録しておく URL"
+        "認可サーバーが、登録済みのクライアントに発行する、API を呼び出すときに見せるための許可証",
+        "ログインと同意のあとで、利用者のブラウザーを戻す先として、クライアントが登録しておく URL"
       ],
       "points": 1,
       "referenceIds": [
@@ -607,9 +629,9 @@
       "prompt": "アサーションの 2 つの使い方（クライアント認証と認可グラント）の関係として、正しいものはどれですか？",
       "options": [
         "互いに独立していて、組み合わせても別々にも使える。クライアント認証は、何らかのグラントタイプと一緒に使う",
-        "認可グラントとして使うときは、必ずクライアント認証のアサーションも一緒に送る",
-        "1 つのアサーションが必ず両方を兼ねるので、別々には使えない",
-        "クライアント認証のアサーションを送れば、グラントを示さなくてもアクセストークンを受け取れる"
+        "認可グラントとして使うときは、クライアント認証のためのアサーションも、必ず一緒に送る",
+        "1 つのアサーションが必ず両方の役目を兼ねるので、どちらか一方だけの目的では使えない",
+        "クライアント認証のアサーションを送れば、グラントタイプを示さなくても、認可サーバーからアクセストークンを受け取れる"
       ],
       "points": 1,
       "referenceIds": [
@@ -624,10 +646,10 @@
       "category": "debugging",
       "prompt": "原因はどれですか？",
       "options": [
-        "クライアント認証の JWT は、Authorization ヘッダーに入れて送らなければならない",
-        "クライアント認証の JWT は client_assertion に入れ、client_assertion_type も付ける。assertion パラメーターは、JWT を認可グラントとして送るときのものである",
-        "grant_type を urn:ietf:params:oauth:grant-type:jwt-bearer に変えれば、assertion パラメーターのままでクライアント認証になる",
-        "client_id パラメーターが必須なのに、付けていない"
+        "クライアント認証 JWT は、パラメーターではなく、Authorization ヘッダーに入れて送らなければならない",
+        "クライアント認証 JWT は client_assertion に入れ、client_assertion_type も付ける。assertion パラメーターは、認可グラント用である",
+        "assertion パラメーターで送る JWT は、grant_type が urn:ietf:params:oauth:grant-type:jwt-bearer のときだけ、クライアント認証として扱われる",
+        "assertion パラメーターを使うときは client_id パラメーターが必須なのに、付けていない"
       ],
       "points": 1,
       "referenceIds": [
@@ -673,6 +695,8 @@
         "rfc7521-issuer",
         "rfc7521-subject",
         "rfc7521-assertion-id",
+        "rfc7521-rules",
+        "rfc7523-iss-sub",
         "rfc7523-jti-sig"
       ],
       "term": "audience（オーディエンス）"
@@ -683,9 +707,9 @@
       "category": "knowledge",
       "prompt": "RFC 7519 は、aud クレームの値の形を、どう定めていますか？",
       "options": [
-        "必ず配列で、要素が 2 つ以上なければならない",
-        "複数の値を空白で区切って並べた、1 つの文字列",
-        "必ず 1 つの文字列で、配列は使えない",
+        "必ず配列で、オーディエンスが 1 つのときも、要素が 1 つだけの配列にしなければならない",
+        "複数の値を空白で区切って並べた 1 つの文字列で、配列は使わない",
+        "必ず 1 つの文字列で、複数のオーディエンスを表すための配列は使えない",
         "一般には文字列の配列で、オーディエンスが 1 つのときは 1 つの文字列でもよい"
       ],
       "points": 1,
@@ -700,9 +724,9 @@
       "category": "knowledge",
       "prompt": "JWT を受け取った側が aud を検証するのは、どんな攻撃を防ぐためですか？",
       "options": [
-        "JWT の有効期限を書き換えて、長く使い続ける攻撃",
-        "署名に使う秘密鍵を、総当たりで割り出す攻撃",
-        "通信を盗み見て、JWT の中の個人情報を読み取る攻撃",
+        "JWT の有効期限を先の日時に書き換えて、期限が切れたあとも長く使い続ける攻撃",
+        "署名に使われた秘密鍵を、集めた多数の JWT から総当たりで割り出して、署名を偽造する攻撃",
+        "暗号化されていない通信を盗み見て、JWT の中に入っている個人情報を読み取る攻撃",
         "ある受け手に向けて作られた JWT を、受け取った者が別の受け手に持ち込んで使う攻撃"
       ],
       "points": 1,
@@ -718,10 +742,10 @@
       "category": "vocabulary",
       "prompt": "RFC 8414 でのこの用語は、何を表しますか？",
       "options": [
-        "認可サーバーが、トークンの発行を受け付ける窓口の URL",
+        "認可サーバーが、トークンの発行を受け付ける窓口の URL。メタデータに載っている",
         "認可サーバーを識別する https の URL。メタデータの公開場所も、この値から決まる",
-        "JWT を発行したクライアントを識別する client_id",
-        "認可サーバーの、署名検証用の公開鍵を置いた場所の URL"
+        "JWT を発行したクライアントを識別する値。認可サーバーが、登録のときに発行する",
+        "認可サーバーの公開鍵を並べた文書が置いてある場所の URL。メタデータにも載っている値である"
       ],
       "points": 1,
       "referenceIds": [
@@ -781,7 +805,9 @@
       "points": 1,
       "referenceIds": [
         "rfc7521-rules",
-        "rfc7521-assertion"
+        "rfc7521-assertion",
+        "rfc8725-audience",
+        "upd-7523-aud"
       ]
     },
     {
@@ -790,10 +816,10 @@
       "category": "knowledge",
       "prompt": "更新前の RFC 7523 §3 の項目 3 は、aud について、どう定めていましたか？",
       "options": [
-        "認可サーバーを意図されたオーディエンスの 1 つとして識別する値を含める。その値に、トークンエンドポイントの URL を使ってもよい (MAY)",
-        "トークンエンドポイントの URL だけを、唯一の値として入れなければならない (MUST)",
-        "認可サーバーの発行者識別子だけを、唯一の値として入れなければならない (MUST)",
-        "aud は任意 (OPTIONAL) で、省略されたときは、認可サーバーはオーディエンスの検証を省く"
+        "認可サーバーを意図されたオーディエンスとして識別する値を含める (MUST)。その値に、トークンエンドポイントの URL を使ってもよい (MAY)",
+        "トークンエンドポイントの URL だけを、唯一の値として入れる (MUST)。発行者識別子は、使ってはならない (MUST NOT)",
+        "認可サーバーの発行者識別子だけを、唯一の値として入れる (MUST)。トークンエンドポイントの URL は、使ってはならない (MUST NOT)",
+        "aud を入れるかどうかは、任意である (OPTIONAL)。省略されたときは、認可サーバーは、オーディエンスの検証を省いてよい (MAY)"
       ],
       "points": 1,
       "referenceIds": [
@@ -808,16 +834,17 @@
       "category": "knowledge",
       "prompt": "更新前の RFC 7523 では、ある認可サーバーに対して aud に使う正確な文字列を、どうやって決めることになっていましたか？",
       "options": [
-        "認可サーバーメタデータの issuer の値を、必ず使う",
-        "IANA のレジストリに登録された値の中から選ぶ",
-        "リクエストを送る先の URL を、そのまま使う",
+        "認可サーバーメタデータの issuer の値を、そのまま使うと決まっている",
+        "IANA のレジストリに登録された値の中から、認可サーバーが選ぶ",
+        "リクエストを送る先のエンドポイントの URL を、そのまま使うと決まっている",
         "認可サーバーと JWT の発行者が、アウトオブバンドで取り決める"
       ],
       "points": 1,
       "referenceIds": [
         "rfc7523-aud-old",
         "rfc7523-interop",
-        "upd-7523-interop"
+        "upd-7523-interop",
+        "upd-7523-aud"
       ]
     },
     {
@@ -826,10 +853,10 @@
       "category": "comparison",
       "prompt": "クライアント認証の方式 private_key_jwt と client_secret_jwt の違いとして、正しいものはどれですか？",
       "options": [
-        "private_key_jwt は aud が必須である。client_secret_jwt は aud を省略できる",
-        "private_key_jwt はクライアント認証に使う。client_secret_jwt は認可グラントに使う",
-        "private_key_jwt は、登録した公開鍵と対になる秘密鍵で JWT に署名する。client_secret_jwt は、client_secret を共有鍵にして JWT の HMAC を計算する",
-        "private_key_jwt は JWT を送る。client_secret_jwt は JWT を使わず、client_secret をそのまま送る"
+        "private_key_jwt は、JWT に aud が必須である。client_secret_jwt は、決まった相手としか鍵を共有しないので、aud を省略できる",
+        "private_key_jwt は、クライアント認証に使う。client_secret_jwt は、クライアント認証ではなく、認可グラントとして送る JWT に使う",
+        "private_key_jwt は、登録した公開鍵と対になる秘密鍵で JWT に署名する。client_secret_jwt は、client_secret を鍵にして JWT の HMAC を計算する",
+        "private_key_jwt は、JWT を client_assertion で送る。client_secret_jwt は、JWT を使わず、client_secret をそのままリクエストに入れて送る"
       ],
       "points": 1,
       "referenceIds": [
@@ -845,19 +872,20 @@
       "id": "oidc-aud-token-endpoint",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "このリポジトリに保存している OpenID Connect Core 1.0（Errata 1）の §9 は、private_key_jwt の aud に、どの値を使うべきだとしていますか？",
+      "prompt": "OpenID Connect Core 1.0（Errata 1 を取り込んだ版）の §9 は、private_key_jwt の aud に、どの値を使うべきだとしていますか？",
       "options": [
         "認可サーバーの認可エンドポイントの URL (SHOULD)",
         "認可サーバーのトークンエンドポイントの URL (SHOULD)",
-        "認可サーバーの発行者識別子 (MUST)",
-        "クライアントの client_id (MUST)"
+        "認可サーバーの発行者識別子として公開されている URL (MUST)",
+        "認可サーバーが発行した client_id (MUST)"
       ],
       "points": 1,
       "referenceIds": [
         "oidc-client-auth-intro",
         "oidc-private-key-jwt",
         "rfc9126-client-auth",
-        "rfc9126-aud-old"
+        "rfc9126-aud-old",
+        "refs-oidc"
       ]
     },
     {
@@ -866,10 +894,10 @@
       "category": "knowledge",
       "prompt": "RFC 9126 §2 は、PAR エンドポイントでのクライアント認証について、どう定めていますか？",
       "options": [
-        "PAR エンドポイント専用の認証方式を、トークンエンドポイント用とは別に登録しなければならない",
-        "トークンエンドポイントへのリクエスト向けに定められたクライアント認証の規則が、認証方式も含めて、PAR エンドポイントにも当てはまる",
-        "PAR エンドポイントでは、client_secret を使う認証方式だけを使える",
-        "PAR エンドポイントは利用者のブラウザー経由で呼ばれるので、クライアント認証は行わない"
+        "PAR エンドポイント専用の認証方式を、トークンエンドポイント用とは別に、登録しなければならない",
+        "トークンエンドポイント向けに定められたクライアント認証の規則が、認証方式も含めて、PAR エンドポイントにも当てはまる",
+        "PAR エンドポイントでは、client_secret を使う認証方式だけを使え、JWT による認証方式は、使うことができない",
+        "PAR エンドポイントは、利用者のブラウザーを通して呼ばれるので、クライアント認証は行わない"
       ],
       "points": 1,
       "referenceIds": [
@@ -885,10 +913,10 @@
       "category": "knowledge",
       "prompt": "更新前の RFC 9126 §2 は、クライアント認証 JWT の aud について、認可サーバーに何を求めていましたか？",
       "options": [
-        "PAR エンドポイントの URL だけを受け入れなければならない (MUST)",
-        "自分の発行者識別子だけを受け入れ、それ以外は拒否しなければならない (MUST)",
-        "自分の発行者識別子、トークンエンドポイントの URL、PAR エンドポイントの URL のどれも、受け入れなければならない (MUST)",
-        "どの値を受け入れるかは、認可サーバーが自由に決めてよい (MAY)"
+        "リクエストの送り先である PAR エンドポイントの URL だけを受け入れ、それ以外の値は、すべて拒否しなければならない (MUST)",
+        "発行者識別子だけを受け入れ、トークンエンドポイントの URL などの、それ以外の値は拒否しなければならない (MUST)",
+        "発行者識別子、トークンエンドポイントの URL、PAR エンドポイントの URL のどれも、受け入れなければならない (MUST)",
+        "どの値を受け入れるかは、認可サーバーが自分の方針で決めてよく、クライアントと事前に取り決める (MAY)"
       ],
       "points": 1,
       "referenceIds": [
@@ -912,6 +940,7 @@
       "points": 1,
       "referenceIds": [
         "rfc7521-bearer",
+        "rfc7521-bearer-scope",
         "rfc7523-profile"
       ],
       "term": "bearer assertion（Bearer アサーション）"
@@ -922,10 +951,10 @@
       "category": "knowledge",
       "prompt": "RFC 7523 は、同じ JWT の使い回し（リプレイ）を防ぐことを、どの強さで求めていますか？",
       "options": [
-        "必須にはしていない。jti を入れることも、使用済みの jti を記録して使い回しを防ぐことも、任意である (MAY)",
-        "必須である。jti を必ず入れ、認可サーバーは同じ jti の JWT を必ず拒否する (MUST)",
-        "必須である。クライアントが、同じ JWT を二度送らないことを保証する (MUST)",
-        "jti は任意だが、認可サーバーは exp を確かめることで、使い回しを必ず防げる"
+        "必須にはしていない。jti を入れることも、使用済みの jti を覚えておいて使い回しを防ぐことも、任意である (MAY)",
+        "必須にしている。JWT には jti を必ず入れ、認可サーバーは、同じ jti の JWT を、必ず拒否しなければならない (MUST)",
+        "必須にしている。クライアントは、同じ JWT を二度送らないことを、保証しなければならない (MUST)",
+        "jti は任意だが、認可サーバーは exp を確かめるので、jti がなくても、使い回しは必ず防げるとしている"
       ],
       "points": 1,
       "referenceIds": [
@@ -956,7 +985,7 @@
   "solutions": {
     "what-is-rfc10070": {
       "answer": 2,
-      "explanation": "RFC 10070 の冒頭と概要。RFC 10070 は、RFC 7521・7522・7523・9126 の 4 つを更新する Standards Track の文書です。冒頭の Updates の欄に、この 4 つの番号が並んでいます。目的は、認可サーバーに送るアサーションのオーディエンスの決まりにあった脆弱性への対処です。元の RFC を廃止して丸ごと置き換えるのではなく、§2〜§5 で、決まった箇所の文章を新しい文章に差し替えます。MUST などの要件を含むので、分析の報告だけの文書ではありません。対象は、クライアント認証と認可グラントに使うアサーションです。アクセストークンのオーディエンスは扱いません。"
+      "explanation": "RFC 10070 の冒頭と概要。RFC 10070 は、RFC 7521・7522・7523・9126 の 4 つを更新する Standards Track の文書です。冒頭の Updates の欄に、この 4 つの番号が並んでいます。目的は、認可サーバーに送るアサーションのオーディエンスの決まりにあった脆弱性への対処です。元の RFC を廃止して丸ごと置き換えるのではなく、§2〜§5 で、決まった箇所の文章を差し替えたり、書き足したりします。MUST などの要件を含むので、分析の報告だけの文書ではありません。対象は、クライアント認証と認可グラントに使うアサーションです。アクセストークンのオーディエンスは扱いません。"
     },
     "assertion-term": {
       "answer": 0,
@@ -968,7 +997,7 @@
     },
     "wrong-parameter": {
       "answer": 1,
-      "explanation": "RFC 7523 §2.2。クライアント認証に JWT を使うときは、client_assertion に JWT を 1 つだけ入れ、client_assertion_type を urn:ietf:params:oauth:client-assertion-type:jwt-bearer にします。assertion パラメーターは、JWT を認可グラントとして送るときに使うもので、そのときの grant_type は urn:ietf:params:oauth:grant-type:jwt-bearer です (§2.1)。grant_type をその値に変えると、JWT は認可グラントとして扱われ、クライアント認証にはなりません。Authorization ヘッダーで送る決まりはありません。client_id パラメーターは任意です。クライアントは、アサーションの Subject で識別されるからです (RFC 7521 §4.2)。"
+      "explanation": "RFC 7523 §2.2。クライアント認証に JWT を使うときは、client_assertion に JWT を 1 つだけ入れ、client_assertion_type を urn:ietf:params:oauth:client-assertion-type:jwt-bearer にします。assertion パラメーターは、JWT を認可グラントとして送るときに使うもので、そのときの grant_type は urn:ietf:params:oauth:grant-type:jwt-bearer です (§2.1)。grant_type がその値のとき、assertion パラメーターの JWT は認可グラントとして扱われ、クライアント認証にはなりません。Authorization ヘッダーで送る決まりはありません。client_id パラメーターは任意です。クライアントは、アサーションの Subject で識別されるからです (RFC 7521 §4.2)。"
     },
     "iss-sub-client": {
       "answer": 2,
@@ -980,11 +1009,11 @@
     },
     "aud-shape": {
       "answer": 3,
-      "explanation": "RFC 7519 §4.1.3。aud の値は、一般には文字列の配列です。オーディエンスが 1 つだけのときは、1 つの文字列にしてもよいとされています (MAY)。JWT を処理する側は、aud の中に自分を識別する値がなければ、その JWT を拒否しなければなりません (MUST)。つまり JWT の一般的な決まりでは、aud に複数の受け手を並べられます。RFC 10070 §4 は、クライアント認証の JWT について、この一般的な決まりよりも厳しく、認可サーバーの発行者識別子を唯一の値にすることを求めます。空白で区切って並べる書き方は、aud の決まりにはありません。"
+      "explanation": "RFC 7519 §4.1.3。aud の値は、一般には文字列の配列です。オーディエンスが 1 つだけのときは、1 つの文字列にしてもよいとされています (MAY)。JWT を処理する側は、aud の中に自分を識別する値がなければ、その JWT を拒否しなければなりません (MUST)。つまり JWT の一般的な決まりでは、aud に複数の受け手を並べられます。RFC 10070 §4 は、クライアント認証 JWT について、この一般的な決まりよりも厳しく、認可サーバーの発行者識別子を唯一の値にすることを求めます。必ず 1 つの文字列にする決まりも、必ず配列にする決まりも、空白で区切って並べる書き方も、RFC 7519 にはありません。"
     },
     "why-validate-aud": {
       "answer": 3,
-      "explanation": "RFC 8725 §2.7・§3.9。aud の検証は、ある受け手に向けて作られた JWT を、それを受け取った者が別の受け手に持ち込んで使う攻撃を防ぐためのものです。RFC 8725 は、これを置き換え攻撃と呼びます。同じ発行者の JWT が複数の受け手で使われる場合、JWT には aud を入れなければなりません (MUST)。受け手は、aud が自分に結び付いていなければ、拒否しなければなりません (MUST)。RFC 10070 が扱う脆弱性は、aud に入れる値に曖昧さがあったために、この検証が役目を果たせない場合があった、というものです (RFC 10070 §1)。秘密鍵の割り出し、有効期限の書き換え、通信の盗み見は、aud の検証が防ぐ対象ではありません。"
+      "explanation": "RFC 8725 §2.7・§3.9。aud の検証は、ある受け手に向けて作られた JWT を、それを受け取った者が別の受け手に持ち込んで使う攻撃を防ぐためのものです。RFC 8725 は、これを置き換え攻撃と呼びます。同じ発行者の JWT が複数の受け手で使われる場合、JWT には aud を入れなければなりません (MUST)。受け手は、aud が自分に結び付いていなければ、拒否しなければなりません (MUST)。RFC 10070 §1 は、認可サーバーに送るトークンのオーディエンスの値にあった曖昧さが、脆弱性の原因だったと述べています。秘密鍵の割り出し、有効期限の書き換え、通信の盗み見は、aud の検証が防ぐ対象ではありません。"
     },
     "issuer-identifier-term": {
       "answer": 1,
@@ -1002,7 +1031,7 @@
     },
     "as-must-reject": {
       "answer": 3,
-      "explanation": "RFC 7521 §5.2。認可サーバーは、自分を意図されたオーディエンスとして含まないアサーションを、拒否しなければなりません (MUST)。アサーションに、認可サーバーを意図されたオーディエンスとして識別する値を入れることも必須です (MUST)。署名が正しいことから分かるのは、発行者が本物で、中身が書き換えられていないことです (§3)。そのアサーションが自分あてに作られたかどうかは、署名からは分かりません。そのため、署名とは別にオーディエンスを確かめます。この決まりは、クライアント認証と認可グラントのどちらにも当てはまります。RFC 10070 は、この決まりはそのままに、オーディエンスに使える値を絞り込みます。"
+      "explanation": "RFC 7521 §5.2。認可サーバーは、自分を意図されたオーディエンスとして含まないアサーションを、拒否しなければなりません (MUST)。アサーションに、認可サーバーを意図されたオーディエンスとして識別する値を入れることも必須です (MUST)。署名が保証するのは、発行者が本物で、中身が書き換えられていないことです (§3)。RFC 8725 §3.9 は、JWT が意図された相手のところで使われているのか、攻撃者が別の相手に持ち込んだのかを見分けるために、aud を使うとしています。この決まりは、クライアント認証と認可グラントのどちらにも当てはまります。RFC 10070 §4 は、クライアント認証 JWT について、オーディエンスに使える値を、発行者識別子だけに絞り込みます。"
     },
     "old-7523-aud": {
       "answer": 0,
@@ -1010,19 +1039,19 @@
     },
     "out-of-band": {
       "answer": 3,
-      "explanation": "RFC 7523 §3 項目 3・§5（更新前）。aud に使う正確な文字列は、認可サーバーと JWT の発行者が、アウトオブバンドで取り決める必要がありました。§5 は、相互運用性のために取り決めが要る項目として、発行者とオーディエンスの識別子の値、トークンエンドポイントの場所、鍵などを挙げています。その情報の交換は、仕様の範囲外です。つまり、どの値を使うかは導入ごとに違ってよく、仕様としては 1 つに決まっていませんでした。RFC 10070 §4 は、クライアント認証の JWT については、オーディエンスの識別子の取り決めはもう要らないとしています。aud が発行者識別子に決まったからです。issuer を必ず使う決まりも、送り先の URL を使う決まりも、IANA に登録する決まりも、更新前にはありませんでした。"
+      "explanation": "RFC 7523 §3 項目 3・§5（更新前）。aud に使う正確な文字列は、認可サーバーと JWT の発行者が、アウトオブバンドで取り決める必要がありました。§5 は、相互運用性のために取り決めが要る項目として、発行者とオーディエンスの識別子の値、トークンエンドポイントの場所、鍵などを挙げています。その情報の交換は、仕様の範囲外です。つまり、どの値を使うかは導入ごとに違ってよく、仕様としては 1 つに決まっていませんでした。RFC 10070 §4 は、クライアント認証 JWT については、オーディエンスの識別子の取り決めはもう要らないとしています。同じ §4 が、その aud を発行者識別子だけにすると定めています。issuer を必ず使う決まりも、送り先の URL を使う決まりも、IANA に登録する決まりも、更新前にはありませんでした。"
     },
     "pkj-vs-csj": {
       "answer": 2,
-      "explanation": "OpenID Connect Core 1.0 §9。private_key_jwt では、クライアントが、登録した公開鍵と対になる秘密鍵で JWT に署名します。client_secret_jwt では、認可サーバーから受け取った client_secret を共有鍵にして、JWT の HMAC を計算します。どちらも、JWT を client_assertion で送るクライアント認証の方式で、RFC 7523 に従います。iss・sub・aud が必須である点も同じです。そのため、RFC 10070 の aud の決まりは、両方の方式に当てはまります。RFC 10070 §8.2 は、IANA のレジストリにあるこの 2 つの方式の登録に、参照先として RFC 10070 を加えています。client_secret をそのまま送るのは、client_secret_basic や client_secret_post という別の方式です。"
+      "explanation": "OpenID Connect Core 1.0 §9。private_key_jwt では、クライアントが、登録した公開鍵と対になる秘密鍵で JWT に署名します。client_secret_jwt では、認可サーバーから受け取った client_secret を鍵にして、JWT の HMAC を計算します。どちらも、JWT を client_assertion で送るクライアント認証の方式で、RFC 7523 に従います。iss・sub・aud が必須である点も同じです。そのため、RFC 10070 の aud の決まりは、両方の方式に当てはまります。RFC 10070 §8.2 は、IANA のレジストリにあるこの 2 つの方式の登録に、参照先として RFC 10070 を加えています。client_secret をそのまま送るのは、client_secret_basic や client_secret_post という別の方式です。"
     },
     "oidc-aud-token-endpoint": {
       "answer": 1,
-      "explanation": "OpenID Connect Core 1.0 §9（Errata 1 の版）。private_key_jwt の aud は、認可サーバーを意図されたオーディエンスとして識別する値で、トークンエンドポイントの URL であるべきだとされています (SHOULD)。認可サーバーは、自分が意図されたオーディエンスであることを検証しなければなりません (MUST)。§9 は、これらの方式を、トークンエンドポイントを使うときのクライアント認証として定めています。一方、RFC 9126 §2 は、同じ認証を PAR エンドポイントでも使うと定めました。そのうえで、aud にどの値を使うかには、歴史的な経緯による曖昧さがありうると述べていました。client_id は、aud ではなく iss と sub に入れる値です。"
+      "explanation": "OpenID Connect Core 1.0 §9（Errata 1 を取り込んだ版）。private_key_jwt の aud は、認可サーバーを意図されたオーディエンスとして識別する値で、トークンエンドポイントの URL であるべきだとされています (SHOULD)。認可サーバーは、自分が意図されたオーディエンスであることを検証しなければなりません (MUST)。§9 は、これらの方式を、トークンエンドポイントを使うときのクライアント認証として定めています。一方、RFC 9126 §2 は、同じ認証を PAR エンドポイントでも使うと定めました。そのうえで、aud にどの値を使うかには、歴史的な経緯による曖昧さがありうると述べていました。client_id は、aud ではなく iss と sub に入れる値です。なお、RFC 10070 が参照しているのは、Errata 2 を取り込んだ版です。"
     },
     "par-client-auth": {
       "answer": 1,
-      "explanation": "RFC 9126 §2。トークンエンドポイントへのリクエスト向けに定められたクライアント認証の規則は、使える認証方式も含めて、PAR エンドポイントにも当てはまります。PAR は、認可リクエストの中身を、クライアントから認可サーバーへ直接送っておく仕組みです。ブラウザーを通さないので、利用者とのやり取りが始まる前に、クライアントを認証できます (§1)。この結果、同じクライアント認証 JWT が、トークンエンドポイントと PAR エンドポイントという 2 つの窓口に送られます。RFC 9126 は、このときの aud の値に曖昧さがありうると認め、更新前は 3 種類の値を受け入れるよう求めていました。専用の認証方式を別に登録する決まりや、client_secret に限る決まりはありません。"
+      "explanation": "RFC 9126 §2。トークンエンドポイントへのリクエスト向けに定められたクライアント認証の規則は、使える認証方式も含めて、PAR エンドポイントにも当てはまります。PAR は、認可リクエストの中身を、クライアントから認可サーバーへ直接送っておく仕組みです。ブラウザーを通さないので、利用者とのやり取りが始まる前に、クライアントを認証できます (§1)。この結果、同じ方式で作るクライアント認証 JWT を、トークンエンドポイントと PAR エンドポイントという 2 つの窓口のどちらにも送ることになります。RFC 9126 は、このときの aud の値に曖昧さがありうると認め、更新前は 3 種類の値を受け入れるよう求めていました。専用の認証方式を別に登録する決まりや、client_secret に限る決まりはありません。"
     },
     "old-9126-aud": {
       "answer": 2,
@@ -1034,7 +1063,7 @@
     },
     "replay-optional": {
       "answer": 0,
-      "explanation": "RFC 7523 §3 項目 7・§6。リプレイを防ぐことは、必須ではありません。JWT に jti を入れてもよく (MAY)、認可サーバーは、使用済みの jti を覚えておいて使い回しを防いでもよい (MAY)、という任意の機能です。§6 も、認可グラントとクライアント認証のどちらについても、リプレイの防止を義務付けていないと明記しています。必須なのは exp で、期限を過ぎた JWT は拒否されます (MUST)。ただし exp は使える時間を区切るだけで、期限内の使い回しは防ぎません。つまり、有効な JWT を手に入れた者は、期限内なら、それを提示できる場合があります。どの受け手あてかを示す aud が、それだけ重要になります。"
+      "explanation": "RFC 7523 §3 項目 7・§6。リプレイを防ぐことは、必須ではありません。JWT に jti を入れてもよく (MAY)、認可サーバーは、使用済みの jti を覚えておいて使い回しを防いでもよい (MAY)、という任意の機能です。§6 も、認可グラントとクライアント認証のどちらについても、リプレイの防止を義務付けていないと明記しています。必須なのは exp で、期限を過ぎた JWT は拒否されます (MUST)。ただし exp は使える時間を区切るだけで、期限内の使い回しは防ぎません。使い回しを必ず防ぐ決まりや、クライアントに保証を求める決まりは、RFC 7523 にはありません。"
     },
     "explain-claims": {
       "explanation": "RFC 7523 §3 と RFC 7521 §5.2。iss は JWT を発行した者で、クライアントが自分で発行する場合は、クライアントの client_id です。sub は JWT が誰について述べているかで、クライアント認証では、クライアントの client_id です。aud は JWT を処理することが意図されている受け手で、ここでは認可サーバーを指します。署名の検証で分かるのは、発行者が本物で、中身が書き換えられていないことだけです。その JWT が自分あてに作られたかどうかは分かりません。Bearer アサーションは、持っている者が誰でも提示できます。aud を確かめないと、別の受け手のために作られた JWT を受け取った者が、それを持ち込んで使えてしまいます (RFC 8725 §2.7)。そのため認可サーバーは、自分を意図されたオーディエンスとして含まない JWT を、拒否しなければなりません (MUST)。",

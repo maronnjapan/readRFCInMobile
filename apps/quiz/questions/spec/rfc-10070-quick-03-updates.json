@@ -14,17 +14,6 @@
   },
   "references": [
     {
-      "id": "intro-fix",
-      "kind": "spec",
-      "repository": "maronnjapan/readRFCInMobile",
-      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
-      "path": "rfcs/rfc10070.txt",
-      "startLine": 99,
-      "endLine": 106,
-      "reason": "RFC 10070 §1: オーディエンスの選択肢をなくす。issuer だけが検証され、ほかのエンドポイントの値は検証できない",
-      "excerpt": "   This specification updates the affected OAuth specifications to\n   address the security vulnerability that was identified.\n   Specifically, it eliminates former choices in the audience values of\n   tokens sent to OAuth 2.0 authorization servers.  Section 3.3 of\n   [RFC8414] requires that the client having retrieved the metadata\n   validates the returned issuer value.  Other endpoint values of the\n   metadata cannot be directly validated and, if used as the audience\n   when sent to a different endpoint, can open an attack vector."
-    },
-    {
       "id": "intro-summary",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -230,7 +219,7 @@
       "path": "rfcs/rfc10070.txt",
       "startLine": 687,
       "endLine": 713,
-      "reason": "RFC 10070 §9.2: 攻撃を説明する論文 [Audience.Injection] と開示文書 [private_key_jwt.Disclosure] の書誌情報",
+      "reason": "RFC 10070 §9.2: 攻撃を説明する論文 [Audience.Injection] と開示文書 [private_key_jwt.Disclosure] の書誌情報。攻撃の具体的な説明は、ここに挙げられた文書にあり、このリポジトリには保存していない",
       "excerpt": "   [Audience.Injection]\n              Hosseyni, P., Küsters, R., and T. Würtele, \"Audience\n              Injection Attacks: A New Class of Attacks on Web-Based\n              Authorization and Authentication Standards\", Cryptology\n              ePrint Archive, Paper 2025/629, April 2025,\n              <https://eprint.iacr.org/2025/629>.\n\n   [IANA.MediaTypes]\n              IANA, \"Media Types\",\n              <https://www.iana.org/assignments/media-types>.\n\n   [IANA.OAuthParameters]\n              IANA, \"OAuth Parameters\",\n              <https://www.iana.org/assignments/oauth-parameters>.\n\n   [OpenID.Federation]\n              Hedberg, R., Ed., Jones, M. B., Solberg, A., Bradley, J.,\n              Marco, G. D., and V. Dzhuvinov, \"OpenID Federation 1.0\",\n              17 February 2026,\n              <https://openid.net/specs/openid-federation-1_0.html>.\n\n   [private_key_jwt.Disclosure]\n              OpenID Foundation, \"OIDF Responsible Disclosure Notice on\n              Security Vulnerability for private_key_jwt\", 24 January\n              2025, <https://openid.net/wp-content/uploads/2025/01/OIDF-\n              Responsible-Disclosure-Notice-on-Security-Vulnerability-\n              for-private_key_jwt.pdf>."
     },
     {
@@ -243,6 +232,17 @@
       "endLine": 159,
       "reason": "RFC 7521 §1: アサーションを認可グラントとクライアント認証に使うための枠組み。具体化は RFC 7522 と RFC 7523",
       "excerpt": "   This specification provides a general framework for the use of\n   assertions as authorization grants with OAuth 2.0.  It also provides\n   a framework for assertions to be used for client authentication.  It\n   provides generic mechanisms for transporting assertions during\n   interactions with an authorization server's token endpoint as well as\n   general rules for the content and processing of those assertions.\n   The intent is to provide an alternative client authentication\n   mechanism (one that doesn't send client secrets) and to facilitate\n   the use of OAuth 2.0 in client-server integration scenarios, where\n   the end user may not be present.\n\n   This specification only defines abstract message flows and processing\n   rules.  In order to be implementable, companion specifications are\n   necessary to provide the corresponding concrete instantiations.  For\n   instance, \"Security Assertion Markup Language (SAML) 2.0 Profile for\n   OAuth 2.0 Client Authentication and Authorization Grants\" [RFC7522]\n   defines a concrete instantiation for Security Assertion Markup\n   Language (SAML) 2.0 Assertions and \"JSON Web Token (JWT) Profile for\n   OAuth 2.0 Client Authentication and Authorization Grants\" [RFC7523]\n   defines a concrete instantiation for JWTs."
+    },
+    {
+      "id": "rfc7521-audience",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 580,
+      "endLine": 588,
+      "reason": "RFC 7521 §5.1: Audience（オーディエンス）の更新前の定義",
+      "excerpt": "   Audience\n      A value that identifies the party or parties intended to process\n      the assertion.  The URL of the token endpoint, as defined in\n      Section 3.2 of OAuth 2.0 [RFC6749], can be used to indicate that\n      the authorization server is a valid intended audience of the\n      assertion.  In the absence of an application profile specifying\n      otherwise, compliant applications MUST compare the Audience values\n      using the Simple String Comparison method defined in Section 6.2.1\n      of RFC 3986 [RFC3986]."
     },
     {
       "id": "rfc7521-rules",
@@ -379,13 +379,31 @@
   ],
   "questions": [
     {
+      "id": "explicit-typing-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この語は、JWT のどこに、種類を表す値を入れることですか？",
+      "options": [
+        "クレームの iss",
+        "ヘッダーの typ",
+        "クレームの aud"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc8725-typing",
+        "upd-7523-typ",
+        "example-client-auth"
+      ],
+      "term": "explicit typing（明示的な型付け）"
+    },
+    {
       "id": "typ-value",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "クライアント認証 JWT に使うべきだとされる typ の値は、どれですか？",
+      "prompt": "RFC 10070 が、クライアント認証 JWT のために定めた typ の値は、どれですか？",
       "options": [
-        "private_key_jwt",
         "client-authentication+jwt",
+        "private_key_jwt",
         "jwt-bearer"
       ],
       "points": 1,
@@ -403,8 +421,8 @@
       "category": "knowledge",
       "prompt": "クライアント認証 JWT に明示的な型を付けることは、どの強さの要件ですか？",
       "options": [
-        "SHOULD",
         "MAY",
+        "SHOULD",
         "MUST"
       ],
       "points": 1,
@@ -417,7 +435,7 @@
       "id": "reject-untyped",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "型のない JWT を認可サーバーが拒否することは、推奨されない。",
+      "prompt": "明示的な型のない JWT を、認可サーバーが拒否することは、推奨されない。",
       "options": [
         "正しい",
         "誤り"
@@ -431,17 +449,34 @@
       "id": "typ-role",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "明示的な型付けは、何を見分けるための目印ですか？",
+      "prompt": "RFC 10070 では、クライアント認証 JWT の明示的な型付けは、何を見分ける目印ですか？",
       "options": [
         "正規のクライアントと、攻撃者",
         "認可グラントと、アクセストークン",
-        "更新前のトークンと、更新後のトークン"
+        "更新前の仕様のトークンと、更新後の仕様のトークン"
       ],
       "points": 1,
       "referenceIds": [
         "intro-summary",
         "upd-7523-typ",
         "refs-attack"
+      ]
+    },
+    {
+      "id": "typ-omit-application",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "typ の値は、メディアタイプの先頭の application/ を省いて書くことが推奨されている。",
+      "options": [
+        "正しい",
+        "誤り"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc8725-typing",
+        "iana-media",
+        "upd-7523-typ",
+        "example-client-auth"
       ]
     },
     {
@@ -508,19 +543,19 @@
       ]
     },
     {
-      "id": "par-url-rejected",
+      "id": "rfc7521-example",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "更新後も、PAR エンドポイントの URL を aud にした JWT は、受け入れられる。",
+      "prompt": "更新後の RFC 7521 も、認可サーバーを示す Audience の値として、トークンエンドポイントの URL を挙げている。",
       "options": [
         "正しい",
         "誤り"
       ],
       "points": 1,
       "referenceIds": [
-        "upd-9126",
-        "upd-9126-old",
-        "intro-fix"
+        "upd-7521",
+        "rfc7521-audience",
+        "upd-7523-aud"
       ]
     },
     {
@@ -562,7 +597,7 @@
       "prompt": "認可グラントの JWT で、aud が送り先に合っていることに責任を持つのは、誰ですか？",
       "options": [
         "認可サーバー",
-        "IANA",
+        "リソースオーナー",
         "クライアント"
       ],
       "points": 1,
@@ -585,64 +620,37 @@
       "referenceIds": [
         "upd-7523-interop",
         "rfc7523-interop",
-        "rfc7523-aud-old"
+        "rfc7523-aud-old",
+        "upd-7523-aud"
       ]
     },
     {
       "id": "who-breaks",
       "type": "choice",
       "category": "comparison",
-      "prompt": "厳格な認可サーバーとつながらなくなるおそれがあるのは、どちらのクライアントですか？",
+      "prompt": "更新後の要件を厳格に適用する認可サーバーと、相互運用できないおそれがあるのは、どちらですか？",
       "options": [
         "以前の版を実装したクライアント",
         "RFC 10070 を実装したクライアント"
       ],
       "points": 1,
       "referenceIds": [
-        "operational"
+        "operational",
+        "upd-7523-aud"
       ]
     },
     {
-      "id": "update-order",
+      "id": "affected-methods",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "移行では、どちらを先に、または足並みをそろえて更新する必要がありえますか？",
-      "options": [
-        "認可サーバー",
-        "クライアント"
-      ],
-      "points": 1,
-      "referenceIds": [
-        "operational"
-      ]
-    },
-    {
-      "id": "media-type",
-      "type": "choice",
-      "category": "knowledge",
-      "prompt": "IANA に登録されたメディアタイプは、application/client-authentication+jwt である。",
-      "options": [
-        "正しい",
-        "誤り"
-      ],
-      "points": 1,
-      "referenceIds": [
-        "iana-media",
-        "upd-7523-typ",
-        "rfc8725-typing"
-      ]
-    },
-    {
-      "id": "iana-methods",
-      "type": "choice",
-      "category": "knowledge",
-      "prompt": "IANA の登録で、参照先に RFC 10070 が加わった認証方式の組は、どれですか？",
+      "prompt": "RFC 10070 の aud の決まりが当てはまる認証方式の組は、どれですか？",
       "options": [
         "client_secret_basic と client_secret_post",
         "private_key_jwt と client_secret_jwt"
       ],
       "points": 1,
       "referenceIds": [
+        "upd-9126",
         "iana-methods",
         "oidc-client-secret-basic",
         "oidc-client-secret-jwt",
@@ -670,7 +678,7 @@
       "id": "comparison-method",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "オーディエンスの値は、どの方法で比べなければなりませんか？",
+      "prompt": "JWT の aud の値は、プロファイルが別に定めない限り、どの方法で比べなければなりませんか？",
       "options": [
         "大文字と小文字を区別しない比較",
         "URL を正規化してからの比較",
@@ -687,7 +695,7 @@
       "id": "invalid-client",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "クライアント認証の JWT が無効なとき、認可サーバーが返すエラーコードは、どれですか？",
+      "prompt": "クライアント認証 JWT が無効なとき、認可サーバーが返すエラーコードは、どれですか？",
       "options": [
         "invalid_client",
         "invalid_grant"
@@ -698,33 +706,19 @@
         "rfc7523-grant-errors",
         "upd-7523-aud"
       ]
-    },
-    {
-      "id": "explicit-typing-term",
-      "type": "choice",
-      "category": "vocabulary",
-      "prompt": "この語は、JWT のどこに、種類を表す値を入れることですか？",
-      "options": [
-        "クレームの iss",
-        "ヘッダーの typ",
-        "クレームの aud"
-      ],
-      "points": 1,
-      "referenceIds": [
-        "rfc8725-typing",
-        "upd-7523-typ",
-        "example-client-auth"
-      ],
-      "term": "explicit typing（明示的な型付け）"
     }
   ],
   "solutions": {
-    "typ-value": {
+    "explicit-typing-term": {
       "answer": 1,
-      "explanation": "§4。クライアント認証 JWT の typ の値は、client-authentication+jwt にすべきだとされています (SHOULD)。typ は JWT のヘッダーに書く項目で、その JWT の種類を表します。private_key_jwt は、クライアント認証の方式の名前で、typ の値ではありません。jwt-bearer は、client_assertion_type や grant_type に使う URN の末尾に出てくる語です。RFC 10070 は、これらの名前や URN は変えていません (§8.2・§8.3)。新しく加わったのは、typ の値と、それに対応するメディアタイプです (§8.1)。"
+      "explanation": "RFC 8725 §3.11。明示的な型付けは、JWT のヘッダーの typ に、その JWT の種類を表す値を入れることです。別の種類の JWT と取り違えられるのを防ぐために使います。RFC 10070 は、クライアント認証 JWT のための typ の値を定めています。§4.1 の例のヘッダーにも、typ が入っています。aud は、JWT が誰あてかを表すクレームです。iss は、JWT を発行した者を表すクレームです。どちらも、JWT の種類を表すものではありません。"
+    },
+    "typ-value": {
+      "answer": 0,
+      "explanation": "§4。RFC 10070 が定めた typ の値は、client-authentication+jwt です。この仕様のプロファイルが、より具体的な型の値を定めている場合は、その値を使うこともできます。private_key_jwt は、クライアント認証の方式の名前で、typ の値ではありません。jwt-bearer は、client_assertion_type や grant_type に使う URN の末尾に出てくる語です。RFC 10070 は、これらの名前や URN は変えていません (§8.2・§8.3)。新しく加わったのは、typ の値と、それに対応するメディアタイプです (§8.1)。"
     },
     "typ-strength": {
-      "answer": 0,
+      "answer": 1,
       "explanation": "§4。明示的な型を付けることは、SHOULD の要件です。特別な理由がなければ従うべき、という強さです。MUST ではありません。RFC 10070 は、型付けを、更新を取り入れたことを知らせる目印と位置付けていて、主な防御は、厳しくしたオーディエンスの要件だとしています。これに対して、aud を認可サーバーの発行者識別子だけにすることは、MUST の要件です。型と aud で、要件の強さが違います。MAY は、どちらでもよい、という強さで、型付けの要件はそれより強いものです。"
     },
     "reject-untyped": {
@@ -733,15 +727,19 @@
     },
     "typ-role": {
       "answer": 2,
-      "explanation": "§1・§4。明示的な型付けは、更新前の仕様に従って作られたトークンと、更新を取り入れたトークンを見分けるための目印です。クライアントは、型を付けることで、RFC 10070 の要件に従っていることを知らせられます。型で、正規のクライアントと攻撃者を見分けることはできません。開示文書が説明する攻撃で持ち込まれるのは、正規のクライアントが署名した JWT だからです。RFC 10070 も、型付けだけでは攻撃を防げないと明記しています。認可グラントとアクセストークンを見分けるためのものでもありません。"
+      "explanation": "§1・§4。明示的な型付けは、更新前の仕様に従って作られたトークンと、更新を取り入れたトークンを見分けるための目印です。クライアントは、型を付けることで、RFC 10070 の要件に従っていることを知らせられます。型で、正規のクライアントと攻撃者を見分けることはできません。RFC 10070 が参照する開示文書の攻撃で持ち込まれるのは、正規のクライアントが署名した JWT だからです。RFC 10070 も、型付けだけでは攻撃を防げないと明記しています。認可グラントとアクセストークンを見分けるためのものでもありません。"
+    },
+    "typ-omit-application": {
+      "answer": 0,
+      "explanation": "RFC 8725 §3.11。typ の値は、メディアタイプの名前から、先頭の application/ を省いて書くことが推奨されています (RECOMMENDED)。RFC 10070 は、メディアタイプ application/client-authentication+jwt を、IANA に登録しました (§8.1)。クライアント認証 JWT の typ には、先頭を省いた client-authentication+jwt を書きます。§4.1 の例のヘッダーも、この値です。メディアタイプは、データの種類を表す名前です。ここでは、その JWT がクライアント認証 JWT であることを表します。"
     },
     "saml-client-auth": {
       "answer": 1,
-      "explanation": "§3。SAML Bearer アサーションは、新しいアプリケーションでは、クライアント認証に使ってはなりません (MUST NOT)。RFC 7522 が定めていた使い方の説明は、この決まりに置き換えられました。SHOULD NOT や MAY ではなく、MUST NOT です。対象は、新しいアプリケーションです。SAML アサーションを認可グラントとして使うことは、禁じられていません。認可グラントについては、Audience の決まりが書き換えられて、残っています。RFC 7522 は、SAML アサーションを OAuth で使うための仕様です。"
+      "explanation": "§3。SAML Bearer アサーションは、新しいアプリケーションでは、クライアント認証に使ってはなりません (MUST NOT)。RFC 7522 が定めていた使い方の説明は、この決まりに置き換えられました。SHOULD NOT は、特別な理由があれば許される強さです。MAY は、どちらでもよい、という強さです。この決まりは、そのどちらでもなく、MUST NOT です。対象は、新しいアプリケーションです。SAML アサーションを認可グラントとして使うことは、禁じられていません。認可グラントについては、Audience の決まりが書き換えられて、残っています。"
     },
     "saml-existing": {
       "answer": 1,
-      "explanation": "§3。すでに SAML アサーションでクライアント認証をしているアプリケーションに、移行は義務付けられていません。この機能から移行するか、RFC 7523 への変更と同じようにオーディエンスの値を厳しくするか、その両方をするかは、実装者と導入者の判断に任されています。禁止されているのは、新しいアプリケーションで使うことです (MUST NOT)。JWT のクライアント認証とは、扱いが違います。JWT では、aud を認可サーバーの発行者識別子だけにすることが、必須になっています (MUST)（§4）。"
+      "explanation": "§3。すでに SAML アサーションでクライアント認証をしているアプリケーションに、移行は義務付けられていません。この機能から移行するかどうか、RFC 7523 への変更と同じようにオーディエンスの値を厳しくするかどうかは、実装者と導入者の判断に任されています。禁止されているのは、新しいアプリケーションで使うことです (MUST NOT)。JWT のクライアント認証とは、扱いが違います。JWT では、aud を認可サーバーの発行者識別子だけにすることが、必須です (§4)。"
     },
     "saml-grant-audience": {
       "answer": 0,
@@ -749,43 +747,35 @@
     },
     "par-should-to-must": {
       "answer": 2,
-      "explanation": "§5。更新前の RFC 9126 は、発行者識別子を、オーディエンスの値に使うべきだとしていました (SHOULD)。更新後は、唯一の値として使わなければなりません (MUST)。更新前は、認可サーバーが、トークンエンドポイントの URL や PAR エンドポイントの URL も受け入れなければならなかったので、ほかの値を使うクライアントも通りました。MUST になったことで、発行者識別子のほかに選択肢がなくなりました。あわせて、認可サーバーには、自分の発行者識別子が唯一の値になっていない JWT の拒否が求められています (MUST)。"
+      "explanation": "§5。更新前の RFC 9126 は、発行者識別子を、オーディエンスの値に使うべきだとしていました (SHOULD)。更新後は、唯一の値として使わなければなりません (MUST)。更新前は、認可サーバーが、トークンエンドポイントの URL や PAR エンドポイントの URL も受け入れなければならなかったので、ほかの値を使うクライアントも通りました。更新後は、認可サーバーに、自分の発行者識別子が唯一の値になっていない JWT の拒否が求められています (MUST)。更新前の要件は、MUST でも MAY でもありませんでした。"
     },
-    "par-url-rejected": {
+    "rfc7521-example": {
       "answer": 1,
-      "explanation": "§5。更新後は、PAR エンドポイントの URL を aud にした JWT は、受け入れられません。認可サーバーは、自分の発行者識別子が唯一の値になっていない JWT を、拒否しなければならないからです (MUST)。更新前の RFC 9126 では、PAR エンドポイントの URL は、受け入れなければならない 3 種類の値の 1 つでした。送り先の URL と aud が同じでも、更新後は通りません。RFC 10070 は、これまであった値の選択肢をなくし (§1)、認可サーバーの発行者識別子という 1 つの値を使わせます。"
+      "explanation": "§2。更新後の RFC 7521 が挙げているのは、認可サーバーの発行者識別子です。更新前の Audience の説明は、認可サーバーが有効なオーディエンスであることを示すのに、トークンエンドポイントの URL を使える、としていました。RFC 10070 は、この説明を置き換えました。更新後は、RFC 8414 が定める発行者識別子を使える、と書かれています。JWT のクライアント認証についての必須の決まりは、RFC 7523 の更新のほうにあります (§4)。"
     },
     "framework-rfc": {
       "answer": 0,
-      "explanation": "RFC 7521 §1。SAML アサーションと JWT に共通する枠組みを定めているのは、RFC 7521 です。アサーションをクライアント認証と認可グラントに使うための、一般的な決まりをまとめています。形式ごとの具体的な決まりは、別の仕様が定めます。RFC 7522 が SAML アサーション、RFC 7523 が JWT です。RFC 9126 は、PAR の仕様です。RFC 10070 §2 は、RFC 7521 の Audience の説明を書き換えました。認可サーバーを示すのに使える値が、トークンエンドポイントの URL から、発行者識別子に変わっています。"
+      "explanation": "RFC 7521 §1。SAML アサーションと JWT に共通する枠組みを定めているのは、RFC 7521 です。アサーションをクライアント認証と認可グラントに使うための、一般的な決まりをまとめています。形式ごとの具体的な決まりは、別の仕様が定めます。RFC 7522 が SAML アサーション、RFC 7523 が JWT です。RFC 9126 は、PAR の仕様です。RFC 10070 は、この枠組みにある Audience の説明も、書き換えています (§2)。"
     },
     "grant-aud-choice": {
       "answer": 0,
-      "explanation": "§4。認可グラントの JWT では、認可サーバーを、発行者識別子とトークンエンドポイントの URL のどちらで識別してもよいとされています (MAY)。クライアント認証の JWT とは、決まりが違います。クライアント認証では、発行者識別子だけを唯一の値にしなければなりません (MUST)。RFC 10070 は、この 2 つの使い方を A と B に分けて、別々に定めています。client_id は、クライアントを識別する値です。認可サーバーを識別する aud に使う値ではありません。"
+      "explanation": "§4。認可グラントの JWT では、認可サーバーを、発行者識別子とトークンエンドポイントの URL のどちらで識別してもよいとされています (MAY)。クライアント認証 JWT とは、決まりが違います。クライアント認証では、発行者識別子だけを唯一の値にしなければなりません (MUST)。RFC 10070 は、この 2 つの使い方を A と B に分けて、別々に定めています。client_id は、クライアントを識別する値です。認可サーバーを識別する aud に使う値ではありません。"
     },
     "grant-responsibility": {
       "answer": 2,
-      "explanation": "§4。認可グラントの JWT では、オーディエンスが送り先の認可サーバーに合っていることに、クライアントが責任を持ちます。認可グラントでは、使える値に選択肢が残っています。認可サーバーの役目は、届いたアサーションを確かめることです。自分を意図されたオーディエンスとして含まないアサーションは、拒否しなければなりません (MUST)（RFC 7521 §5.2）。IANA は、名前や値の登録を管理する組織で、個々の JWT の中身には関わりません。SAML の認可グラントについても、同じく、クライアントが責任を持つと定められています (§3)。"
+      "explanation": "§4。認可グラントの JWT では、オーディエンスが送り先の認可サーバーに合っていることに、クライアントが責任を持ちます。認可グラントでは、使える値に選択肢が残っています。認可サーバーの役目は、届いたアサーションを検証することです。自分を意図されたオーディエンスとして含まないアサーションは、拒否しなければなりません (RFC 7521 §5.2)。リソースオーナーは、データの持ち主のことで、aud の値を決める役ではありません。SAML アサーションの認可グラントについても、同じく、クライアントが責任を持つと定められています (§3)。"
     },
     "agreement-not-needed": {
       "answer": 0,
-      "explanation": "§4。RFC 7523 §5 は、相互運用のために当事者どうしの取り決めが要る項目を挙げていて、その中に、オーディエンスの識別子が入っていました。RFC 10070 は、クライアント認証 JWT については、この取り決めはもう要らないとしています。aud が、認可サーバーの発行者識別子に決まったからです。更新前は、aud に使う正確な文字列を、アウトオブバンドで取り決めることになっていました。鍵や、トークンエンドポイントの場所など、ほかの項目については、RFC 10070 は変更していません。"
+      "explanation": "§4。RFC 7523 §5 は、相互運用のために当事者どうしの取り決めが要る項目を挙げていて、その中に、オーディエンスの識別子が入っていました。RFC 10070 は、クライアント認証 JWT については、この取り決めはもう要らないとしています。同じ §4 が、その aud を、認可サーバーの発行者識別子だけにすると定めています。更新前は、aud に使う正確な文字列を、アウトオブバンドで取り決めることになっていました。鍵や、トークンエンドポイントの場所など、ほかの項目については、RFC 10070 は変更していません。"
     },
     "who-breaks": {
       "answer": 0,
-      "explanation": "§6。つながらなくなるおそれがあるのは、以前の版を実装したクライアントの一部です。たとえば、aud にトークンエンドポイントの URL を入れるクライアントは、更新後の要件を厳格に適用する認可サーバーに、拒否されます。RFC 10070 を実装したクライアントは、更新後の認可サーバーとも、以前の版を実装した認可サーバーとも、相互運用できるとされています。このように、互換性は対称ではありません。相互運用性の問題が出るのは、古いクライアントと新しい認可サーバーの組み合わせです。"
+      "explanation": "§6。相互運用できないおそれがあるのは、以前の版を実装したクライアントの一部です。たとえば、クライアント認証 JWT の aud にトークンエンドポイントの URL を入れるクライアントは、更新後の要件を厳格に適用する認可サーバーに、拒否されます。RFC 10070 を実装したクライアントは、更新後の認可サーバーとも、以前の版を実装した認可サーバーとも、相互運用できるとされています。互換性は、対称ではありません。そのため §6 は、認可サーバーが更新後の動作を強制する前に、または足並みをそろえて、クライアントを更新する必要がありうる、としています。"
     },
-    "update-order": {
+    "affected-methods": {
       "answer": 1,
-      "explanation": "§6。認可サーバーが更新後の動作を強制する前に、または足並みをそろえて、クライアントを更新する必要がある場合があります。互換性が対称でないからです。更新したクライアントは、以前の版の認可サーバーとも相互運用できるので、クライアントを先に更新しても、つながらなくなる相手は生じません。逆に、認可サーバーを先に厳しくすると、更新していないクライアントの認証が、通らなくなるおそれがあります。RFC 10070 は、導入や移行を計画するときに、この違いを考えに入れるよう勧めています。"
-    },
-    "media-type": {
-      "answer": 0,
-      "explanation": "§8.1。RFC 10070 は、メディアタイプ application/client-authentication+jwt を、IANA に登録しました。型の名前が application、サブタイプの名前が client-authentication+jwt です。JWT の typ に書くときは、先頭の application/ を省いた client-authentication+jwt を使います。省くことは、RFC 8725 §3.11 が推奨している書き方です。メディアタイプは、データの種類を表す名前です。ここでは、その JWT がクライアント認証 JWT であることを表します。"
-    },
-    "iana-methods": {
-      "answer": 1,
-      "explanation": "§8.2。参照先に RFC 10070 が加わったのは、private_key_jwt と client_secret_jwt です。どちらも、JWT を client_assertion で送って、クライアント認証をする方式です。private_key_jwt は秘密鍵による署名を、client_secret_jwt は client_secret を鍵にした HMAC を使います。JWT の aud の決まりが変わったので、この 2 つの方式の登録が更新されました。方式の名前は、変わっていません。client_secret_basic と client_secret_post は、client_secret をそのまま送る方式です (OpenID Connect Core 1.0 §9)。"
+      "explanation": "§5・§8.2。決まりが当てはまるのは、private_key_jwt と client_secret_jwt です。どちらも、JWT を client_assertion で送って、クライアント認証をする方式です。private_key_jwt は秘密鍵による署名を、client_secret_jwt は client_secret を鍵にした HMAC を使います。RFC 10070 §5 は、この 2 つの名前を挙げて、aud を発行者識別子だけにするよう定めています。§8.2 は、IANA のレジストリにあるこの 2 つの方式の登録を、更新しています。方式の名前は、変わっていません。client_secret_basic と client_secret_post は、client_secret をそのまま送る方式です (OpenID Connect Core 1.0 §9)。"
     },
     "urn-unchanged": {
       "answer": 1,
@@ -793,15 +783,11 @@
     },
     "comparison-method": {
       "answer": 2,
-      "explanation": "§4。別の決まりを定めるアプリケーションプロファイルがない限り、オーディエンスの値は、RFC 3986 §6.2.1 の単純文字列比較で比べなければなりません (MUST)。単純文字列比較は、2 つの値を文字の並びとして見て、同一かどうかを判定する方法です。末尾のスラッシュの有無だけが違う値も、同一ではありません。URL を正規化してから比べる方法や、大文字と小文字を区別しない比べ方は、求められていません。この決まりは、更新前の RFC 7523 にもあり、RFC 10070 でも残っています。"
+      "explanation": "§4。別の決まりを定めるアプリケーションプロファイルがない限り、JWT のオーディエンスの値は、RFC 3986 §6.2.1 の単純文字列比較で比べなければなりません (MUST)。単純文字列比較は、2 つの値を文字の並びとして見て、同一かどうかを判定する方法です。末尾のスラッシュの有無だけが違う値は、同一とは判定されません。URL を正規化してから比べる方法や、大文字と小文字を区別しない比べ方は、求められていません。この決まりは、更新前の RFC 7523 にもあり、RFC 10070 でも残っています。"
     },
     "invalid-client": {
       "answer": 0,
-      "explanation": "RFC 7523 §3.2。クライアント認証の JWT が無効なとき、認可サーバーは、エラーコード invalid_client を返さなければなりません (MUST)。invalid_grant は、認可グラントとして送られた JWT が無効なときのエラーコードです (§3.1)。同じ JWT の仕様でも、クライアント認証か認可グラントかで、エラーコードが違います。認可サーバーは、無効と判断した理由を伝える追加の情報を、error_description などに入れてもよいとされています (MAY)。RFC 10070 は、aud の決まりを厳しくしましたが、エラーコードは変更していません。"
-    },
-    "explicit-typing-term": {
-      "answer": 1,
-      "explanation": "RFC 8725 §3.11。明示的な型付けは、JWT のヘッダーの typ に、その JWT の種類を表す値を入れることです。別の種類の JWT と取り違えられるのを防ぐために使います。RFC 10070 では、クライアント認証 JWT の typ に、client-authentication+jwt を入れます。§4.1 の例のヘッダーにも、この値が入っています。aud は、JWT が誰あてかを表すクレームです。iss は、JWT を発行した者を表すクレームです。どちらも、JWT の種類を表すものではありません。"
+      "explanation": "RFC 7523 §3.2。クライアント認証 JWT が無効なとき、認可サーバーは、エラーコード invalid_client を返さなければなりません (MUST)。invalid_grant は、認可グラントとして送られた JWT が無効なときのエラーコードです (§3.1)。同じ JWT の仕様でも、クライアント認証か認可グラントかで、エラーコードが違います。認可サーバーは、無効と判断した理由を伝える追加の情報を、レスポンスに入れてもよいとされています (MAY)。RFC 10070 は、aud の決まりを厳しくしましたが、エラーコードは変更していません。"
     }
   },
   "inconsistencies": []

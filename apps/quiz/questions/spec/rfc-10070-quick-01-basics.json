@@ -102,6 +102,17 @@
       "excerpt": "   NEW:\n\n   |  The JWT MUST contain an \"aud\" (audience) claim containing a value\n   |  that identifies the authorization server as the intended audience.\n   |  Two cases are differentiated:\n   |  \n   |  A.  For the authorization grant, the client is responsible for\n   |      ensuring that the audience of the JWT assertion is appropriate\n   |      for the authorization server to which it is sent.  An\n   |      authorization server MAY be identified by either its issuer\n   |      identifier or its token endpoint URL.\n   |  \n   |  B.  For client authentication, the \"aud\" (audience) claim value\n   |      MUST use the issuer identifier [RFC8414] of the authorization\n   |      server as its sole value.  The authorization server MUST have\n   |      an issuer identifier to be used with this specification.  The\n   |      \"aud\" claim value MUST indicate only the issuer identifier of\n   |      the intended authorization server as the audience of the JWT;\n   |      this includes that the token endpoint URL of the authorization\n   |      server MUST NOT be used as an audience value.  The\n   |      authorization server MUST reject any JWT that does not contain\n   |      its issuer identifier as its sole audience value.\n   |  \n   |  In the absence of an application profile specifying otherwise,\n   |  applications MUST compare the audience values using the Simple\n   |  String Comparison method defined in Section 6.2.1 of [RFC3986]."
     },
     {
+      "id": "upd-7523-typ",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 313,
+      "endLine": 337,
+      "reason": "RFC 10070 §4: RFC 7523 §3.2 に加わった要件（typ による明示的な型付けと、その位置付け）",
+      "excerpt": "   In Section 3.2 of [RFC7523] (Client Authentication Processing), the\n   following requirement is added:\n\n   |  Client authentication JWTs SHOULD be explicitly typed by using the\n   |  \"typ\" header parameter value \"client-authentication+jwt\" or\n   |  another more specific explicit type value defined by a\n   |  specification profiling this specification.\n   |  \n   |  The introduction of strong typing for JWTs (using explicit \"typ\"\n   |  values) serves as a signal to distinguish between tokens produced\n   |  in accordance with specifications published prior to these updates\n   |  and those incorporating them.  However, the primary security\n   |  protection comes from the tightened audience requirements.  The\n   |  use of explicit typing enables clients to signal their compliance\n   |  with the requirements herein.  However, since strong typing alone\n   |  does not prevent the attacks described in\n   |  [private_key_jwt.Disclosure] and [Audience.Injection], it is NOT\n   |  RECOMMENDED for servers to reject JWTs that do not have explicit\n   |  types.  Such rejection would cause interoperability issues with\n   |  clients that already conform to the tightened audience\n   |  requirements but have not yet adopted explicit typing.  This\n   |  approach balances security signaling with practical deployment\n   |  considerations, avoiding disruption to client deployments that\n   |  already conform to the tightened audience requirements but have\n   |  not yet adopted explicit typing."
+    },
+    {
       "id": "example-client-auth",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -322,6 +333,17 @@
       "excerpt": "   4.   The JWT MUST contain an \"exp\" (expiration time) claim that\n        limits the time window during which the JWT can be used.  The\n        authorization server MUST reject any JWT with an expiration time\n        that has passed, subject to allowable clock skew between\n        systems.  Note that the authorization server may reject JWTs\n        with an \"exp\" claim value that is unreasonably far in the\n        future."
     },
     {
+      "id": "rfc7523-nbf",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 331,
+      "endLine": 333,
+      "reason": "RFC 7523 §3 項目 5: nbf（任意）",
+      "excerpt": "   5.   The JWT MAY contain an \"nbf\" (not before) claim that identifies\n        the time before which the token MUST NOT be accepted for\n        processing."
+    },
+    {
       "id": "rfc7523-jti-sig",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -421,6 +443,17 @@
       "excerpt": "   The rules for client authentication as defined in [RFC6749] for token\n   endpoint requests, including the applicable authentication methods,\n   apply for the PAR endpoint as well.  If applicable, the\n   \"token_endpoint_auth_method\" client metadata parameter [RFC7591]\n   indicates the registered authentication method for the client to use\n   when making direct requests to the authorization server, including\n   requests to the PAR endpoint.  Similarly, the\n   \"token_endpoint_auth_methods_supported\" authorization server metadata\n   [RFC8414] parameter lists client authentication methods supported by\n   the authorization server when accepting direct requests from clients,\n   including requests to the PAR endpoint."
     },
     {
+      "id": "rfc8725-audience",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8725.txt",
+      "startLine": 416,
+      "endLine": 424,
+      "reason": "RFC 8725 §3.9: オーディエンスを使い、検証する",
+      "excerpt": "   If the same issuer can issue JWTs that are intended for use by more\n   than one relying party or application, the JWT MUST contain an \"aud\"\n   (audience) claim that can be used to determine whether the JWT is\n   being used by an intended party or was substituted by an attacker at\n   an unintended party.\n\n   In such cases, the relying party or application MUST validate the\n   audience value, and if the audience value is not present or not\n   associated with the recipient, it MUST reject the JWT."
+    },
+    {
       "id": "oidc-client-secret-jwt",
       "kind": "spec",
       "repository": "maronnjapan/readRFCInMobile",
@@ -465,7 +498,7 @@
       "id": "standards-track",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "RFC 10070 は、IETF の合意を表す Standards Track の文書である。",
+      "prompt": "RFC 10070 は、Standards Track の文書である。",
       "options": [
         "正しい",
         "誤り"
@@ -505,7 +538,8 @@
       "referenceIds": [
         "header",
         "upd-7523-old",
-        "upd-7523-aud"
+        "upd-7523-aud",
+        "upd-7523-typ"
       ]
     },
     {
@@ -538,7 +572,9 @@
       "points": 1,
       "referenceIds": [
         "intro-tokens",
-        "rfc7523-iss-sub"
+        "rfc7523-iss-sub",
+        "rfc7523-aud-old",
+        "upd-7523-aud"
       ]
     },
     {
@@ -557,7 +593,8 @@
         "rfc7521-issuer",
         "rfc7521-subject",
         "rfc7521-audience",
-        "rfc7521-rules"
+        "rfc7521-rules",
+        "rfc8725-audience"
       ],
       "term": "audience（オーディエンス）"
     },
@@ -581,35 +618,35 @@
       ]
     },
     {
-      "id": "client-assertion-param",
+      "id": "with-grant-type",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "クライアント認証の JWT は、client_assertion パラメーターに入れて送る。",
+      "prompt": "JWT によるクライアント認証は、何らかのグラントタイプと一緒に使う必要がある。",
       "options": [
         "正しい",
         "誤り"
       ],
       "points": 1,
       "referenceIds": [
-        "rfc7523-client-auth",
-        "rfc7523-grant",
+        "rfc7523-orthogonal",
         "example-request"
       ]
     },
     {
-      "id": "grant-param",
+      "id": "client-auth-param",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "JWT を認可グラントとして送るとき、JWT を入れるパラメーターは、どれですか？",
+      "prompt": "クライアント認証のための JWT を入れるパラメーターは、どれですか？",
       "options": [
         "client_assertion",
-        "client_assertion_type",
+        "grant_type",
         "assertion"
       ],
       "points": 1,
       "referenceIds": [
+        "rfc7523-client-auth",
         "rfc7523-grant",
-        "rfc7523-client-auth"
+        "example-request"
       ]
     },
     {
@@ -664,20 +701,22 @@
       ]
     },
     {
-      "id": "token-endpoint-metadata",
+      "id": "required-claim",
       "type": "choice",
       "category": "knowledge",
-      "prompt": "認可サーバーメタデータで、トークンエンドポイントの URL を載せる項目は、どれですか？",
+      "prompt": "RFC 7523 が、JWT に必ず入れるよう求めているクレームは、どれですか？",
       "options": [
-        "token_endpoint",
-        "jwks_uri",
-        "issuer"
+        "nbf",
+        "jti",
+        "exp"
       ],
       "points": 1,
       "referenceIds": [
-        "rfc8414-issuer",
-        "rfc7523-aud-old",
-        "upd-7523-aud"
+        "rfc7523-exp",
+        "rfc7523-nbf",
+        "rfc7523-jti-sig",
+        "rfc7523-iss-sub",
+        "rfc7523-aud-old"
       ]
     },
     {
@@ -791,15 +830,15 @@
     },
     "standards-track": {
       "answer": 0,
-      "explanation": "RFC 10070 の「このメモの位置付け」。RFC 10070 は、Standards Track の文書です。IETF が作成した文書で、IETF の合意を表します。公開の場でレビューを受け、公開が承認されています。Standards Track は、インターネットの標準として使われることを目指す仕様の区分です。RFC 10070 の本文には、MUST や SHOULD といった要件が含まれています。攻撃の分析を報告するだけの文書ではなく、クライアントと認可サーバーが従う決まりを定める文書です。"
+      "explanation": "RFC 10070 の「このメモの位置付け」。RFC 10070 は、Standards Track の文書です。冒頭のカテゴリーの欄にも、そう書かれています。IETF が作成した文書で、IETF の合意を表します。公開の場でレビューを受け、公開が承認されています。RFC 10070 の本文には、MUST や SHOULD といった要件が含まれています。攻撃の分析を報告するだけの文書ではなく、クライアントと認可サーバーが従う決まりを定める文書です。"
     },
     "purpose": {
       "answer": 1,
-      "explanation": "RFC 10070 の概要。RFC 10070 は、オーディエンスの値についての以前の決まりに見つかった、セキュリティ上の脆弱性に対処するための文書です。対象は、OAuth 2.0 のクライアント認証と認可グラントに使うアサーションです。認可サーバーに送るトークンに「誰あてか」を書く部分の決まりが曖昧で、そこを攻撃に使えることが分かりました。そこで、4 つの RFC にまたがる決まりを、まとめて厳しくしています。署名アルゴリズムや有効期限は、対処の対象として挙げられていません。"
+      "explanation": "RFC 10070 の概要。RFC 10070 は、オーディエンスの値についての以前の決まりに見つかった、セキュリティ上の脆弱性に対処するための文書です。対象は、OAuth 2.0 のクライアント認証と認可グラントに使うアサーションです。認可サーバーに送るトークンのオーディエンスの値に曖昧さがあり、それが脆弱性の原因でした (§1)。そこで、4 つの RFC にまたがる決まりを、まとめて厳しくしています。署名アルゴリズムは、署名の計算方法のことです。有効期限は、JWT では exp で表します。どちらも、対処の対象として挙げられていません。"
     },
     "not-obsolete": {
       "answer": 1,
-      "explanation": "RFC 10070 の冒頭と §4。RFC 10070 は、RFC 7523 を廃止するのではなく、更新します。冒頭には Updates の欄があり、そこに 7523 が載っています。§4 では、RFC 7523 の決まった箇所について、古い文章と新しい文章を並べて、差し替える内容を示しています。たとえば、aud についての項目です。差し替えられていない部分は、これまでどおりです。RFC 7523 を読むときは、RFC 10070 による差し替えを合わせて読む必要があります。RFC 7521・7522・9126 についても、同じ形で更新しています。"
+      "explanation": "RFC 10070 の冒頭と §4。RFC 10070 は、RFC 7523 を廃止するのではなく、更新します。冒頭には Updates の欄があり、そこに 7523 が載っています。§4 では、RFC 7523 の決まった箇所について、古い文章と新しい文章を並べて、差し替える内容を示しています。たとえば、aud についての項目です。書き足す文章もあります。RFC 7523 を読むときは、RFC 10070 による変更を合わせて読む必要があります。RFC 7521・7522・9126 についても、同じ形で更新しています。"
     },
     "assertion-alias": {
       "answer": 0,
@@ -807,27 +846,27 @@
     },
     "aud-claim": {
       "answer": 2,
-      "explanation": "§1。トークンが JWT のとき、オーディエンスの値は、aud クレームに入ります。オーディエンスは、そのトークンの意図された受け手を識別する値です。受け取った側は、aud に自分を指す値があるかを確かめます。iss は、JWT を発行した者を表すクレームです。sub は、JWT が誰について述べているかを表すクレームです。クライアント認証の JWT では、sub にはクライアントの client_id が入り、aud には認可サーバーを指す値が入ります (RFC 7523 §3)。RFC 10070 が決まりを厳しくしたのは、この aud です。"
+      "explanation": "§1。トークンが JWT のとき、オーディエンスの値は、aud クレームに入ります。オーディエンスは、そのトークンの意図された受け手を識別する値です。iss は、JWT を発行した者を表すクレームです。sub は、JWT が誰について述べているかを表すクレームです。クライアント認証 JWT では、sub にはクライアントの client_id が入り、aud には認可サーバーを識別する値が入ります (RFC 7523 §3)。RFC 10070 が決まりを厳しくしたのは、この aud です。"
     },
     "audience-term": {
       "answer": 0,
-      "explanation": "§1。オーディエンスは、トークンの意図された受け手を識別する値です。認可サーバーに送るアサーションでは、認可サーバーが受け手にあたります。認可サーバーは、自分を意図されたオーディエンスとして含まないアサーションを、拒否しなければなりません (MUST)（RFC 7521 §5.2）。別の受け手のために作られたトークンを、受け入れないためです。トークンを発行した者を識別するのは、Issuer です。トークンが述べている対象を識別するのは、Subject です (RFC 7521 §5.1)。"
+      "explanation": "§1。オーディエンスは、トークンの意図された受け手を識別する値です。認可サーバーに送るアサーションでは、認可サーバーが受け手にあたります。認可サーバーは、自分を意図されたオーディエンスとして含まないアサーションを、拒否しなければなりません (RFC 7521 §5.2)。RFC 8725 §3.9 は、JWT が意図された相手のところで使われているのか、攻撃者が別の相手に持ち込んだのかを見分けるために、オーディエンスを使うとしています。トークンを発行した者を識別するのは、Issuer です。トークンが述べている対象を識別するのは、Subject です (RFC 7521 §5.1)。"
     },
     "two-uses": {
       "answer": 1,
-      "explanation": "RFC 7521 §1。アサーションの使い方は、クライアント認証と認可グラントの 2 つです。クライアント認証では、クライアントが、自分が登録済みのクライアントであることを、アサーションで認可サーバーに示します。認可グラントでは、アクセストークンを受け取るための根拠として、アサーションを出します。この 2 つは独立していて、組み合わせても別々にも使えます (RFC 7523 §1)。RFC 10070 は、この 2 つで aud の決まりを分けています。メタデータの取得と検証は、認可サーバーの設定を知るための手順です。メディアタイプの登録は、IANA に対する手続きです。"
+      "explanation": "RFC 7521 §1。アサーションの使い方は、クライアント認証と認可グラントの 2 つです。クライアント認証では、クライアントが、アサーションを使って、認可サーバーに自分を証明します。認可グラントでは、アクセストークンを受け取るための根拠として、アサーションを出します。この 2 つは独立していて、組み合わせても別々にも使えます (RFC 7523 §1)。RFC 10070 は、この 2 つで aud の決まりを分けています (§4)。メタデータの取得と検証は、認可サーバーの設定を知るための手順です。メディアタイプの登録は、IANA に対する手続きです。"
     },
-    "client-assertion-param": {
+    "with-grant-type": {
       "answer": 0,
-      "explanation": "RFC 7523 §2.2。クライアント認証に JWT を使うときは、client_assertion パラメーターに、JWT を 1 つ入れます。2 つ以上入れてはなりません (MUST NOT)。あわせて、client_assertion_type パラメーターに、JWT であることを表す決まった URN を入れます。RFC 10070 §4.1 の例でも、同じパラメーターを使っています。RFC 10070 は、パラメーターは変えずに、JWT の中身の決まりを変えました。JWT を認可グラントとして送るときは、別の assertion パラメーターを使います (RFC 7523 §2.1)。"
+      "explanation": "RFC 7523 §1。JWT によるクライアント認証は、クライアントがトークンエンドポイントに対して、自分を証明する方法の 1 つです。意味のあるリクエストにするには、何らかのグラントタイプと一緒に使う必要があります。RFC 10070 §4.1 の例では、認可コードをトークンに換えるリクエストに、クライアント認証 JWT を添えています。一方、JWT を認可グラントとして使う場合は、クライアント認証があってもなくても使えます。クライアント認証を求めるかどうかは、認可サーバーの方針で決まります。"
     },
-    "grant-param": {
-      "answer": 2,
-      "explanation": "RFC 7523 §2.1。JWT を認可グラントとして送るときは、assertion パラメーターに、JWT を 1 つ入れます (MUST)。grant_type には、urn:ietf:params:oauth:grant-type:jwt-bearer を入れます。認可グラントは、アクセストークンを受け取るための根拠として出すものです。client_assertion は、クライアント認証のための JWT を入れるパラメーターです。client_assertion_type は、その形式を表す URN を入れるパラメーターです (§2.2)。名前が似ていますが、assertion パラメーターは認可グラント用、client_assertion はクライアント認証用です。"
+    "client-auth-param": {
+      "answer": 0,
+      "explanation": "RFC 7523 §2.2。クライアント認証のための JWT は、client_assertion パラメーターに入れます。JWT を 2 つ以上入れてはなりません (MUST NOT)。あわせて、client_assertion_type パラメーターに、JWT であることを表す決まった URN を入れます。assertion パラメーターは、JWT を認可グラントとして送るときに使います (§2.1)。grant_type は、グラントタイプを伝えるパラメーターです。名前が似ていますが、client_assertion はクライアント認証用、assertion パラメーターは認可グラント用です。RFC 10070 §4.1 の例でも、同じパラメーターを使っています。"
     },
     "iss-self-issued": {
       "answer": 1,
-      "explanation": "RFC 7521 §5.2。クライアントが自分で発行するアサーションでは、発行者の値は、クライアントの client_id でなければなりません (MUST)。JWT では、iss に client_id が入ります。iss は、その JWT を発行した者を表すからです。RFC 10070 §4.1 の例でも、iss はクライアントを表す https://client.example です。認可サーバーの発行者識別子は、認可サーバーを識別する URL で、クライアント認証の JWT では aud に入ります。名前が似ているので、取り違えないよう注意が要ります。トークンエンドポイントの URL は、クライアント認証の JWT の aud に使ってはならない値です (RFC 10070 §4)。"
+      "explanation": "RFC 7521 §5.2。クライアントが自分で発行するアサーションでは、発行者の値は、クライアントの client_id でなければなりません (MUST)。JWT では、iss に client_id が入ります。iss は、その JWT を発行した者を表すからです。RFC 10070 §4.1 の例でも、iss はクライアントを表す https://client.example です。認可サーバーの発行者識別子は、認可サーバーを識別する URL で、クライアント認証 JWT では aud に入ります。名前が似ているので、取り違えないよう注意が要ります。トークンエンドポイントの URL は、クライアント認証 JWT の aud に使ってはならない値です (RFC 10070 §4)。"
     },
     "issuer-identifier-term": {
       "answer": 2,
@@ -837,17 +876,17 @@
       "answer": 0,
       "explanation": "RFC 8414 §3。認可サーバーメタデータは、発行者識別子から決まる場所で公開されます。発行者識別子のホストの部分とパスの部分の間に、well-known で始まる決まった文字列を挟んだ場所です。メタデータは JSON の文書で、認可サーバーのエンドポイントの場所や、対応している機能が書かれています (§1)。クライアントは、発行者識別子を知っていれば、メタデータの場所を組み立てて、取りに行けます。取りに行くのに使った発行者識別子と、中に書かれた issuer を突き合わせて確かめることも、求められています (§3.3)。"
     },
-    "token-endpoint-metadata": {
-      "answer": 0,
-      "explanation": "RFC 8414 §2。トークンエンドポイントの URL は、メタデータの token_endpoint に載ります。トークンエンドポイントは、クライアントがトークンを受け取るために、リクエストを送る窓口です。issuer には、認可サーバーの発行者識別子が載ります。jwks_uri には、認可サーバーの公開鍵を置いた文書の URL が載ります。更新前は、クライアント認証 JWT の aud に、トークンエンドポイントの URL を使ってもよいとされていました。RFC 10070 は、これを禁じ、issuer の値である発行者識別子だけを使わせます。"
+    "required-claim": {
+      "answer": 2,
+      "explanation": "RFC 7523 §3。3 つのうち、必ず入れなければならないのは、exp です (MUST)。exp は、その JWT を使える期限を表します。認可サーバーは、期限を過ぎた JWT を拒否しなければなりません (MUST)。jti は、JWT 1 つ 1 つを区別する ID で、入れてもよいクレームです (MAY)。nbf は、その時刻より前には受け入れてはならない、という時刻を表すクレームで、これも入れてもよいものです (MAY)。なお、iss、sub、aud も、exp と同じく必須です。RFC 10070 が決まりを厳しくしたのは、このうちの aud です。"
     },
     "private-key-jwt-term": {
       "answer": 0,
-      "explanation": "OpenID Connect Core 1.0 §9。private_key_jwt は、クライアントが、登録した公開鍵と対になる秘密鍵で JWT に署名する、クライアント認証の方式です。認可サーバーは、登録済みの公開鍵で、署名を確かめます。client_secret を鍵にして JWT を作るのは、client_secret_jwt という別の方式です。どちらも RFC 7523 に従うので、RFC 10070 の aud の決まりが当てはまります。認可サーバーの秘密鍵は、認可サーバーだけが持つ鍵です。クライアントが、それで署名することはありません。"
+      "explanation": "OpenID Connect Core 1.0 §9。private_key_jwt は、公開鍵を登録したクライアントが、その鍵と対になる秘密鍵で JWT に署名する、クライアント認証の方式です。client_secret を鍵にして JWT を作るのは、client_secret_jwt という別の方式です。どちらも RFC 7523 に従うので、RFC 10070 の aud の決まりが当てはまります。RFC 10070 §8.2 は、IANA のレジストリにあるこの 2 つの方式の登録を、更新しています。認可サーバーの秘密鍵は、認可サーバーだけが持つ鍵で、クライアントが署名に使うものではありません。"
     },
     "par-same-rules": {
       "answer": 1,
-      "explanation": "RFC 9126 §2。PAR エンドポイントには、トークンエンドポイントへのリクエスト向けに定められたクライアント認証の規則が、そのまま当てはまります。使える認証方式も同じです。PAR は、認可リクエストの中身を、クライアントから認可サーバーへ直接送っておく仕組みです。この結果、同じクライアント認証 JWT が、トークンエンドポイントにも PAR エンドポイントにも送られます。RFC 10070 は、PAR エンドポイントに送る場合も、aud を発行者識別子だけにするよう求めています (RFC 10070 §5)。PAR エンドポイント専用の規則はなく、認証を行わないわけでもありません。"
+      "explanation": "RFC 9126 §2。PAR エンドポイントには、トークンエンドポイントへのリクエスト向けに定められたクライアント認証の規則が、そのまま当てはまります。使える認証方式も同じです。PAR は、認可リクエストの中身を、クライアントから認可サーバーへ直接送っておく仕組みです。この結果、同じ方式で作ったクライアント認証 JWT を、トークンエンドポイントにも PAR エンドポイントにも送ることになります。RFC 10070 は、PAR エンドポイントに送る場合も、aud を発行者識別子だけにするよう求めています (RFC 10070 §5)。PAR エンドポイント専用の規則はなく、認証を行わないわけでもありません。"
     },
     "bearer-assertion-term": {
       "answer": 2,
@@ -855,15 +894,15 @@
     },
     "replay-not-mandated": {
       "answer": 1,
-      "explanation": "RFC 7523 §6。RFC 7523 は、JWT の使い回しを防ぐこと、つまりリプレイの防止を、必須にしていません。認可グラントでもクライアント認証でも、実装が自分の判断で取り入れてよい、任意の機能です。JWT 1 つ 1 つを区別する jti を入れることも、認可サーバーが使用済みの jti を覚えておくことも、任意です (MAY)。必須なのは、有効期限を表す exp です。期限を過ぎた JWT は、拒否されます (MUST)。期限内の JWT は、手に入れた者が提示できる場合があるので、誰あてかを表す aud が重要になります。"
+      "explanation": "RFC 7523 §6。RFC 7523 は、JWT の使い回しを防ぐこと、つまりリプレイの防止を、必須にしていません。認可グラントでもクライアント認証でも、実装が自分の判断で取り入れてよい、任意の機能です。JWT 1 つ 1 つを区別する jti を入れることも、認可サーバーが使用済みの jti を覚えておくことも、任意です (MAY)。必須なのは、有効期限を表す exp です。期限を過ぎた JWT は、拒否されます (MUST)。exp は使える時間を区切るもので、期限内の使い回しを防ぐものではありません。"
     },
     "old-may-token-endpoint": {
       "answer": 0,
-      "explanation": "RFC 7523 §3 項目 3（更新前）。更新前の RFC 7523 は、認可サーバーを識別するために、aud の値として、トークンエンドポイントの URL を使ってもよいとしていました (MAY)。どの文字列を使うかは、認可サーバーと JWT の発行者が、あらかじめ取り決めることになっていました。RFC 10070 は、クライアント認証の JWT について、この選択肢をなくしました。更新後は、トークンエンドポイントの URL を使ってはなりません (MUST NOT)。client_id は、クライアント認証の JWT では sub に入れる値です。認可エンドポイントの URL を aud に使う決まりは、ありません。"
+      "explanation": "RFC 7523 §3 項目 3（更新前）。更新前の RFC 7523 は、認可サーバーを識別するために、aud の値として、トークンエンドポイントの URL を使ってもよいとしていました (MAY)。どの文字列を使うかは、認可サーバーと JWT の発行者が、あらかじめ取り決めることになっていました。RFC 10070 は、クライアント認証 JWT について、この選択肢をなくしました。更新後は、トークンエンドポイントの URL を使ってはなりません (MUST NOT)。認可グラントの JWT では、更新後も使えます。client_id は、クライアント認証 JWT では sub に入れる値です。認可エンドポイントの URL を aud に使う決まりは、ありません。"
     },
     "aud-array": {
       "answer": 1,
-      "explanation": "RFC 7519 §4.1.3。aud の値は、一般には文字列の配列です。受け手が 1 つだけのときは、1 つの文字列にしてもよいとされています (MAY)。つまり、JWT の一般的な決まりでは、1 つの JWT に、複数の受け手を並べられます。JWT を処理する側は、aud に自分を識別する値がなければ、その JWT を拒否しなければなりません (MUST)。RFC 10070 は、クライアント認証の JWT について、この一般的な決まりよりも厳しくしています。認可サーバーの発行者識別子を、唯一の値にするよう求めています (RFC 10070 §4)。"
+      "explanation": "RFC 7519 §4.1.3。aud の値は、一般には文字列の配列です。受け手が 1 つだけのときは、1 つの文字列にしてもよいとされています (MAY)。つまり、JWT の一般的な決まりでは、1 つの JWT に、複数の受け手を並べられます。JWT を処理する側は、aud に自分を識別する値がなければ、その JWT を拒否しなければなりません (MUST)。RFC 10070 は、クライアント認証 JWT について、この一般的な決まりよりも厳しくしています。認可サーバーの発行者識別子を、唯一の値にするよう求めています (RFC 10070 §4)。"
     }
   },
   "inconsistencies": []
