@@ -60,9 +60,23 @@ maronn-openid-connect から受け取った PR 情報は作問資料として保
 
 PDF は行で引用できないため、出典には `node scripts/pdf-extract.mjs --text pdfs/NIST.SP.800-207.pdf` で取り出したテキスト [specs/nist-sp-800-207.txt](specs/nist-sp-800-207.txt)（1 行が 1 つの段落・箇条書き・見出し）の行範囲を使います。仕様 ID は、リーダーがこの PDF の「問題を解く」で渡す `pdf-0290d6ece2487428`（PDF の SHA-256 の先頭 16 文字）です。16 ファイルの `status` は `published` で、main に反映してデプロイすると、取り込み操作なしで `/quiz?spec=pdf-0290d6ece2487428` に並び、ログインなしで回答できます。
 
+## 収録している RFC 10070 問題集
+
+RFC 10070（JWT クライアント認証とアサーションによる認可グラントの更新）の問題集（63 問）は、保存済みの `rfcs/rfc10070.txt` を使った 3 セットです。選択式 55 問・並べ替え 3 問・記述式 4 問・実装 1 問に、解説・採点基準・コミット固定の出典を付けています。この RFC がどんな文書か、元になった仕様が何を定めていたか、aud（オーディエンス）の曖昧さからどんな攻撃が成り立つか、なぜ認可サーバーの発行者識別子だけを唯一の値にしたのか、移行で何に気を付けるかを、順に扱います。最後の記述式では、修正が必要だった理由を自分の言葉で説明します。
+
+| セット | 出典の範囲 | 問題データ |
+| --- | --- | --- |
+| 1. 土台 — アサーション・aud・発行者識別子と更新前のルール | RFC 7521・7523・7519・8414・9126、OpenID Connect Core 1.0 §9 | [rfc-10070-01-foundations.json](questions/spec/rfc-10070-01-foundations.json) |
+| 2. 脆弱性 — aud の曖昧さで何が起きるか、なぜ発行者識別子なのか | RFC 10070 §1・§7、RFC 8414 §3.3 ほか | [rfc-10070-02-vulnerability.json](questions/spec/rfc-10070-02-vulnerability.json) |
+| 3. 更新内容 — 4 つの RFC の変更・型付け・移行 | RFC 10070 §2〜§8 | [rfc-10070-03-updates.json](questions/spec/rfc-10070-03-updates.json) |
+
+出典は、`rfcs/` に保存した RFC 10070 と関連 RFC の本文、および `specs/oidc-core-1_0-errata1.xml`（コミット `1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff`）に固定しています。攻撃の具体的な流れを扱う問題（主にセット 2）は、RFC 10070 が §1 と §7 で攻撃の説明として参照している、OpenID Foundation の開示文書 [private_key_jwt.Disclosure] の内容に沿っています。この文書はリポジトリに保存していないので、正解はシナリオと保存済みの RFC の本文から導けるようにし、開示文書に基づく説明には、その旨を解説に明記しています。出典には、RFC 10070 の該当箇所（§1 と、§9.2 の書誌情報）を付けています。
+
+仕様 ID は `rfc-10070` です。3 ファイルの `status` は `published` で、main に反映してデプロイすると、取り込み操作なしで `/quiz?spec=rfc-10070` に並び、ログインなしで回答できます。リーダーで RFC 10070 を開いて「問題を解く」を押しても、同じ一覧が開きます。実装問題は、PC ではコード実装、スマホではコード読解で回答します。
+
 ## サクッと解ける問題集
 
-疲れているときや集中できないときでも学習を途切れさせないための、短い選択式だけのセット（`effort: "quick"`）です。読んで考える上記の問題集の代わりではなく、同じ仕様に並べて収録しています。1 問で確かめる事実は 1 つだけで、「正しい」「誤り」の 2 択か 3 択を選ぶとすぐに採点します。記述式・並べ替え・シナリオの読解はありません。1 セット 20 問（各 1 点）です。問題は短い一方、解説は詳しめに書いてあります（正解の根拠、そう定められている理由、ほかの選択肢が何を指すか）。専門用語の説明は解説に挟まず、下の[用語集](#用語集)に置いています。固定版の出典も付いています。
+疲れているときや集中できないときでも学習を途切れさせないための、短い選択式だけのセット（`effort: "quick"`）です。読んで考える上記の問題集の代わりではなく、同じ仕様に並べて収録しています。1 問で確かめる事実は 1 つだけで、「正しい」「誤り」の 2 択か 3 択を選ぶとすぐに採点します。記述式・並べ替え・シナリオの読解はありません。1 セット 20 問前後（各 1 点）です。問題は短い一方、解説は詳しめに書いてあります（正解の根拠、そう定められている理由、ほかの選択肢が何を指すか）。専門用語の説明は解説に挟まず、下の[用語集](#用語集)に置いています。固定版の出典も付いています。
 
 | 仕様 | セット | 問題データ |
 | --- | --- | --- |
@@ -74,8 +88,11 @@ PDF は行で引用できないため、出典には `node scripts/pdf-extract.m
 | | 2. 7 つの基本原則と前提 | [nist-sp-800-207-quick-02-tenets.json](questions/spec/nist-sp-800-207-quick-02-tenets.json) |
 | | 3. コンポーネント・方式・展開モデル | [nist-sp-800-207-quick-03-components.json](questions/spec/nist-sp-800-207-quick-03-components.json) |
 | | 4. 信頼アルゴリズム・脅威・移行 | [nist-sp-800-207-quick-04-trust-threats-migration.json](questions/spec/nist-sp-800-207-quick-04-trust-threats-migration.json) |
+| RFC 10070 | 1. この RFC は何か・土台の用語 | [rfc-10070-quick-01-basics.json](questions/spec/rfc-10070-quick-01-basics.json) |
+| | 2. 何が問題で、どう直したか | [rfc-10070-quick-02-vulnerability-fix.json](questions/spec/rfc-10070-quick-02-vulnerability-fix.json) |
+| | 3. 各 RFC の更新・型付け・移行 | [rfc-10070-quick-03-updates.json](questions/spec/rfc-10070-quick-03-updates.json) |
 
-8 ファイル（計 160 問）の `status` は `published` です。main に反映してデプロイすると、`/quiz?spec=rfc-9449` と `/quiz?spec=pdf-0290d6ece2487428` の一覧の先頭に「サクッと」のラベル付きで並び、ログインなしで回答できます。形式の制約は[運用手順](docs/quiz-service.md#サクッと解くセット)、作り方の決まりは[作問 skill](../../skills/quiz-authoring/SKILL.md)にまとめています。
+11 ファイル（計 219 問）の `status` は `published` です。main に反映してデプロイすると、`/quiz?spec=rfc-9449`・`/quiz?spec=pdf-0290d6ece2487428`・`/quiz?spec=rfc-10070` の一覧の先頭に「サクッと」のラベル付きで並び、ログインなしで回答できます。形式の制約は[運用手順](docs/quiz-service.md#サクッと解くセット)、作り方の決まりは[作問 skill](../../skills/quiz-authoring/SKILL.md)にまとめています。
 
 ## 用語集
 
@@ -85,6 +102,7 @@ PDF は行で引用できないため、出典には `node scripts/pdf-extract.m
 | --- | --- | --- |
 | RFC 9449 DPoP | [rfc-9449.json](glossaries/rfc-9449.json) | 109 |
 | NIST SP 800-207 | [pdf-0290d6ece2487428.json](glossaries/pdf-0290d6ece2487428.json) | 87 |
+| RFC 10070 | [rfc-10070.json](glossaries/rfc-10070.json) | 99 |
 
 - 問題に回答すると、解説の下に「用語集（N語）」が現れ、その問題の解説・問題文・選択肢に出てくる語の説明だけを並べます。解説の中の語（点線の下線）を選ぶと、その語の説明が開きます。
 - 問題一覧の「用語集を見る」（`/quiz?glossary=<仕様ID>`）で、その仕様の用語をまとめて読めます。
