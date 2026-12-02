@@ -1,0 +1,1078 @@
+{
+  "format": "spec-understanding-quiz",
+  "version": 1,
+  "id": "rfc-10070-01-foundations",
+  "title": "RFC 10070 1/3: 土台 — アサーション・aud・発行者識別子と更新前のルール",
+  "status": "draft",
+  "spec": {
+    "id": "rfc-10070",
+    "status": "adopted",
+    "repository": "maronnjapan/readRFCInMobile",
+    "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+    "path": "rfcs/rfc10070.txt"
+  },
+  "references": [
+    {
+      "id": "header",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 5,
+      "endLine": 17,
+      "reason": "RFC 10070 の冒頭: 更新する RFC (Updates)、カテゴリー、公開年月、題名",
+      "excerpt": "Internet Engineering Task Force (IETF)                        M.B. Jones\nRequest for Comments: 10070                       Self-Issued Consulting\nUpdates: 7521, 7522, 7523, 9126                              B. Campbell\nCategory: Standards Track                                  Ping Identity\nISSN: 2070-1721                                             C. Mortimore\n                                                            Ticketmaster\n                                                               F. Skokan\n                                                                    Okta\n                                                           November 2026\n\n\n  Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and\n                  Assertion-Based Authorization Grants"
+    },
+    {
+      "id": "abstract",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 19,
+      "endLine": 25,
+      "reason": "RFC 10070 概要: 4 つの RFC のオーディエンスの扱いを更新し、脆弱性に対処する",
+      "excerpt": "Abstract\n\n   This document updates RFCs 7521, 7522, 7523, and 9126 with respect to\n   the treatment of audience values in OAuth 2.0 Client Assertion\n   Authentication and Assertion-based Authorization Grants to address a\n   security vulnerability identified in the previous requirements for\n   those audience values in multiple OAuth 2.0 specifications."
+    },
+    {
+      "id": "status",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 27,
+      "endLine": 39,
+      "reason": "RFC 10070 このメモの位置付け: Standards Track、IETF の合意、IESG の承認",
+      "excerpt": "Status of This Memo\n\n   This is an Internet Standards Track document.\n\n   This document is a product of the Internet Engineering Task Force\n   (IETF).  It represents the consensus of the IETF community.  It has\n   received public review and has been approved for publication by the\n   Internet Engineering Steering Group (IESG).  Further information on\n   Internet Standards is available in Section 2 of RFC 7841.\n\n   Information about the current status of this document, any errata,\n   and how to provide feedback on it may be obtained at\n   https://www.rfc-editor.org/info/rfc10070."
+    },
+    {
+      "id": "intro-tokens",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 82,
+      "endLine": 86,
+      "reason": "RFC 10070 §1: 認可サーバーに送るトークン（アサーション）とオーディエンス、JWT の aud クレーム",
+      "excerpt": "   Multiple OAuth 2.0 specifications use tokens (also known as\n   \"assertions\") that are sent to authorization servers.  These tokens\n   contain audience value(s) that identify the intended recipient(s).\n   When the token is a JSON Web Token (JWT) [RFC7519], the audience\n   value(s) are contained in the \"aud\" (audience) claim."
+    },
+    {
+      "id": "intro-discovery",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 88,
+      "endLine": 97,
+      "reason": "RFC 10070 §1: 脆弱性が見つかった経緯と、開示・論文",
+      "excerpt": "   When performing a security analysis of a pre-final version of the\n   OpenID Federation specification [OpenID.Federation], University of\n   Stuttgart security researchers Pedram Hosseyni, Dr. Ralf Küsters, and\n   Tim Würtele discovered a vulnerability affecting multiple OpenID and\n   OAuth specifications caused by ambiguities in the audience values of\n   tokens sent to authorization servers.  The vulnerability was\n   disclosed to the OAuth Working Group in an interim meeting in January\n   2025 called for that purpose and a description of the vulnerability\n   [private_key_jwt.Disclosure] was provided.  A paper they published\n   describing the attack is [Audience.Injection]."
+    },
+    {
+      "id": "intro-fix",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 99,
+      "endLine": 106,
+      "reason": "RFC 10070 §1: オーディエンスの選択肢をなくす。issuer だけが検証され、ほかのエンドポイントの値は検証できない",
+      "excerpt": "   This specification updates the affected OAuth specifications to\n   address the security vulnerability that was identified.\n   Specifically, it eliminates former choices in the audience values of\n   tokens sent to OAuth 2.0 authorization servers.  Section 3.3 of\n   [RFC8414] requires that the client having retrieved the metadata\n   validates the returned issuer value.  Other endpoint values of the\n   metadata cannot be directly validated and, if used as the audience\n   when sent to a different endpoint, can open an attack vector."
+    },
+    {
+      "id": "intro-summary",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 108,
+      "endLine": 118,
+      "reason": "RFC 10070 §1: 更新の概要（発行者識別子を唯一のオーディエンスにする、拒否、明示的な型）",
+      "excerpt": "   A general description of the updates made is to require that the\n   issuer identifier URL of the authorization server, as defined in\n   [RFC8414], be used as the sole value of the audience of the JWT\n   client authentication assertion.  Furthermore, the authorization\n   server rejects any JWT client authentication assertion that does not\n   contain its own issuer identifier as the sole audience value.  An\n   explicit type for the JWT client authentication assertion, as defined\n   in [RFC8725], is also defined to facilitate distinguishing between\n   tokens produced in accordance with specifications published prior to\n   these updates and those incorporating them.  Specific updates made to\n   each affected specification follow."
+    },
+    {
+      "id": "upd-7523-old",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 261,
+      "endLine": 284,
+      "reason": "RFC 10070 §4: RFC 7523 §3 項目 3 の旧テキスト（aud）",
+      "excerpt": "4.  Updates to RFC 7523\n\n   This section updates \"JSON Web Token (JWT) Profile for OAuth 2.0\n   Client Authentication and Authorization Grants\" [RFC7523] to tighten\n   its audience requirements.\n\n   In Section 3 of [RFC7523] (JWT Format and Processing Requirements),\n   Item 3, which describes the audience value, is replaced as follows.\n\n   OLD:\n\n   |  The JWT MUST contain an \"aud\" (audience) claim containing a value\n   |  that identifies the authorization server as an intended audience.\n   |  The token endpoint URL of the authorization server MAY be used as\n   |  a value for an \"aud\" element to identify the authorization server\n   |  as an intended audience of the JWT.  The authorization server MUST\n   |  reject any JWT that does not contain its own identity as the\n   |  intended audience.  In the absence of an application profile\n   |  specifying otherwise, compliant applications MUST compare the\n   |  audience values using the Simple String Comparison method defined\n   |  in Section 6.2.1 of RFC 3986 [RFC3986].  As noted in Section 5,\n   |  the precise strings to be used as the audience for a given\n   |  authorization server must be configured out of band by the\n   |  authorization server and the issuer of the JWT."
+    },
+    {
+      "id": "upd-7523-aud",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 286,
+      "endLine": 311,
+      "reason": "RFC 10070 §4: RFC 7523 §3 項目 3 の新テキスト（認可グラント A とクライアント認証 B の aud）",
+      "excerpt": "   NEW:\n\n   |  The JWT MUST contain an \"aud\" (audience) claim containing a value\n   |  that identifies the authorization server as the intended audience.\n   |  Two cases are differentiated:\n   |  \n   |  A.  For the authorization grant, the client is responsible for\n   |      ensuring that the audience of the JWT assertion is appropriate\n   |      for the authorization server to which it is sent.  An\n   |      authorization server MAY be identified by either its issuer\n   |      identifier or its token endpoint URL.\n   |  \n   |  B.  For client authentication, the \"aud\" (audience) claim value\n   |      MUST use the issuer identifier [RFC8414] of the authorization\n   |      server as its sole value.  The authorization server MUST have\n   |      an issuer identifier to be used with this specification.  The\n   |      \"aud\" claim value MUST indicate only the issuer identifier of\n   |      the intended authorization server as the audience of the JWT;\n   |      this includes that the token endpoint URL of the authorization\n   |      server MUST NOT be used as an audience value.  The\n   |      authorization server MUST reject any JWT that does not contain\n   |      its issuer identifier as its sole audience value.\n   |  \n   |  In the absence of an application profile specifying otherwise,\n   |  applications MUST compare the audience values using the Simple\n   |  String Comparison method defined in Section 6.2.1 of [RFC3986]."
+    },
+    {
+      "id": "upd-7523-interop",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 376,
+      "endLine": 382,
+      "reason": "RFC 10070 §4: RFC 7523 §5 の取り決めのうち、クライアント認証 JWT ではオーディエンスの識別子の取り決めが不要になる",
+      "excerpt": "   In the list of agreements required by participants in Section 5 of\n   [RFC7523] (Interoperability Considerations), an agreement on\n   \"audience identifiers\" is no longer needed for client authentication\n   JWTs.\n\n   The additional example in the following subsection is added after\n   Section 4 of [RFC7523]."
+    },
+    {
+      "id": "example-client-auth",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 384,
+      "endLine": 417,
+      "reason": "RFC 10070 §4.1: クライアント認証 JWT の例（クレームとヘッダーパラメーター）",
+      "excerpt": "4.1.  Client Authentication JWT Example\n\n   The following example illustrates what a client authentication JWT\n   and token request using it would look like.\n\n   The example shows a JWT issued and signed by the OAuth client\n   identified as \"https://client.example\".  The intended audience of the\n   JWT is \"https://authz.example.net\", which is the authorization\n   server's issuer identifier.  The JWT is sent as part of a token\n   request to the authorization server's token endpoint at\n   \"https://authz.example.net/token.oauth2\".\n\n   Below is an example JSON object that could be encoded to produce the\n   JWT Claims Set for a client authentication JWT:\n\n     {\n       \"iss\": \"https://client.example\",\n       \"sub\": \"https://client.example\",\n       \"aud\": \"https://authz.example.net\",\n       \"iat\": 1752702206,\n       \"exp\": 1752705806\n     }\n\n   The following example JSON object, used as the header parameters of a\n   JWT, declares that the JWT is a client authentication JWT, is signed\n   with the Elliptic Curve Digital Signature Algorithm (ECDSA) P-256\n   with SHA-256, and was signed with a key identified by the \"kid\" value\n   \"16\".\n\n     {\n       \"typ\": \"client-authentication+jwt\",\n       \"alg\": \"ES256\",\n       \"kid\": \"16\"\n     }"
+    },
+    {
+      "id": "upd-9126-old",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 438,
+      "endLine": 459,
+      "reason": "RFC 10070 §5: RFC 9126 §2 最終段落の旧テキスト",
+      "excerpt": "5.  Updates to RFC 9126\n\n   This section updates \"OAuth 2.0 Pushed Authorization Requests\"\n   [RFC9126] to tighten its audience requirements.\n\n   The last paragraph in Section 2 of [RFC9126] (Pushed Authorization\n   Request Endpoint), which describes the audience value, is replaced as\n   follows.\n\n   OLD:\n\n   |  Due to historical reasons, there is potential ambiguity regarding\n   |  the appropriate audience value to use when employing JWT client\n   |  assertion-based authentication (defined in Section 2.2 of\n   |  [RFC7523] with private_key_jwt or client_secret_jwt authentication\n   |  method names per Section 9 of [OpenID.Core]).  To address that\n   |  ambiguity, the issuer identifier URL of the authorization server\n   |  according to [RFC8414] SHOULD be used as the value of the\n   |  audience.  In order to facilitate interoperability, the\n   |  authorization server MUST accept its issuer identifier, token\n   |  endpoint URL, or pushed authorization request endpoint URL as\n   |  values that identify it as an intended audience."
+    },
+    {
+      "id": "upd-9126",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 461,
+      "endLine": 477,
+      "reason": "RFC 10070 §5: RFC 9126 §2 最終段落の新テキスト（発行者識別子を唯一の値にする、拒否、typ）",
+      "excerpt": "   NEW:\n\n   |  Due to historical reasons, there is potential ambiguity regarding\n   |  the appropriate audience value to use when employing JWT client\n   |  assertion-based authentication (as defined in Section 2.2 of\n   |  [RFC7523] and as updated by Section 4 with the \"private_key_jwt\"\n   |  or \"client_secret_jwt\" authentication method names per Section 9\n   |  of [OpenID.Core]).  To address that ambiguity, the issuer\n   |  identifier URL of the authorization server according to [RFC8414]\n   |  MUST be used as the sole value of the audience.  The authorization\n   |  server MUST reject any such JWT that does not contain its own\n   |  issuer identifier as the sole audience value.\n   |  \n   |  Client authentication JWTs SHOULD be explicitly typed by using the\n   |  \"typ\" header parameter value \"client-authentication+jwt\" or\n   |  another more specific explicit type value defined by a\n   |  specification profiling this specification."
+    },
+    {
+      "id": "iana-methods",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc10070.txt",
+      "startLine": 586,
+      "endLine": 599,
+      "reason": "RFC 10070 §8.2: private_key_jwt と client_secret_jwt の登録の更新",
+      "excerpt": "8.2.  OAuth Token Endpoint Authentication Methods\n\n   IANA has updated the following entries in the \"OAuth Token Endpoint\n   Authentication Methods\" registry of [IANA.OAuthParameters].\n\n8.2.1.  Registry Contents\n\n   Token Endpoint Authentication Method Name:  private_key_jwt\n   Change Controller:  IESG\n   Reference:  Section 9 of [OpenID.Core], RFC 10070\n\n   Token Endpoint Authentication Method Name:  client_secret_jwt\n   Change Controller:  IESG\n   Reference:  Section 9 of [OpenID.Core], RFC 10070"
+    },
+    {
+      "id": "rfc7521-purpose",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 140,
+      "endLine": 159,
+      "reason": "RFC 7521 §1: アサーションを認可グラントとクライアント認証に使うための枠組み。具体化は RFC 7522 と RFC 7523",
+      "excerpt": "   This specification provides a general framework for the use of\n   assertions as authorization grants with OAuth 2.0.  It also provides\n   a framework for assertions to be used for client authentication.  It\n   provides generic mechanisms for transporting assertions during\n   interactions with an authorization server's token endpoint as well as\n   general rules for the content and processing of those assertions.\n   The intent is to provide an alternative client authentication\n   mechanism (one that doesn't send client secrets) and to facilitate\n   the use of OAuth 2.0 in client-server integration scenarios, where\n   the end user may not be present.\n\n   This specification only defines abstract message flows and processing\n   rules.  In order to be implementable, companion specifications are\n   necessary to provide the corresponding concrete instantiations.  For\n   instance, \"Security Assertion Markup Language (SAML) 2.0 Profile for\n   OAuth 2.0 Client Authentication and Authorization Grants\" [RFC7522]\n   defines a concrete instantiation for Security Assertion Markup\n   Language (SAML) 2.0 Assertions and \"JSON Web Token (JWT) Profile for\n   OAuth 2.0 Client Authentication and Authorization Grants\" [RFC7523]\n   defines a concrete instantiation for JWTs."
+    },
+    {
+      "id": "rfc7521-assertion",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 194,
+      "endLine": 215,
+      "reason": "RFC 7521 §3: アサーションの定義、発行者とリライングパーティー、完全性の保護",
+      "excerpt": "   An assertion is a package of information that allows identity and\n   security information to be shared across security domains.  An\n   assertion typically contains information about a subject or\n   principal, information about the party that issued the assertion and\n   when was it issued, and the conditions under which the assertion is\n   to be considered valid, such as when and where it can be used.\n\n   The entity that creates and signs or integrity-protects the assertion\n   is typically known as the \"Issuer\", and the entity that consumes the\n   assertion and relies on its information is typically known as the\n   \"Relying Party\".  In the context of this document, the authorization\n   server acts as a relying party.\n\n   Assertions used in the protocol exchanges defined by this\n   specification MUST always be integrity protected using a digital\n   signature or Message Authentication Code (MAC) applied by the issuer,\n   which authenticates the issuer and ensures integrity of the assertion\n   content.  In many cases, the assertion is issued by a third party,\n   and it must be protected against tampering by the client that\n   presents it.  An assertion MAY additionally be encrypted, preventing\n   unauthorized parties (such as the client) from inspecting the\n   content."
+    },
+    {
+      "id": "rfc7521-bearer",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 310,
+      "endLine": 326,
+      "reason": "RFC 7521 §3: Bearer アサーションと Holder-of-Key アサーション",
+      "excerpt": "   From the perspective of what must be done by the entity presenting\n   the assertion, there are two general types of assertions:\n\n   1.  Bearer Assertions: Any entity in possession of a bearer assertion\n       (the bearer) can use it to get access to the associated resources\n       (without demonstrating possession of a cryptographic key).  To\n       prevent misuse, bearer assertions need to be protected from\n       disclosure in storage and in transport.  Secure communication\n       channels are required between all entities to avoid leaking the\n       assertion to unauthorized parties.\n\n   2.  Holder-of-Key Assertions: To access the associated resources, the\n       entity presenting the assertion must demonstrate possession of\n       additional cryptographic material.  The token service thereby\n       binds a key identifier to the assertion, and the client has to\n       demonstrate to the relying party that it knows the key\n       corresponding to that identifier when presenting the assertion."
+    },
+    {
+      "id": "rfc7521-client-auth",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 455,
+      "endLine": 478,
+      "reason": "RFC 7521 §4.2: クライアント認証にアサーションを使うときのパラメーター",
+      "excerpt": "4.2.  Using Assertions for Client Authentication\n\n   The following section defines the use of assertions as client\n   credentials as an extension of Section 2.3 of OAuth 2.0 [RFC6749].\n   When using assertions as client credentials, the client includes the\n   assertion and related information using the following HTTP request\n   parameters:\n\n   client_assertion_type\n      REQUIRED.  The format of the assertion as defined by the\n      authorization server.  The value will be an absolute URI.\n\n   client_assertion\n      REQUIRED.  The assertion being used to authenticate the client.\n      Specific serialization of the assertion is defined by profile\n      documents.\n\n   client_id\n      OPTIONAL.  The client identifier as described in Section 2.2 of\n      OAuth 2.0 [RFC6749].  The \"client_id\" is unnecessary for client\n      assertion authentication because the client is identified by the\n      subject of the assertion.  If present, the value of the\n      \"client_id\" parameter MUST identify the same client as is\n      identified by the client assertion."
+    },
+    {
+      "id": "rfc7521-issuer",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 545,
+      "endLine": 557,
+      "reason": "RFC 7521 §5.1: Issuer（発行者）の定義",
+      "excerpt": "   Issuer\n      A unique identifier for the entity that issued the assertion.\n      Generally, this is the entity that holds the key material used to\n      sign or integrity-protect the assertion.  Examples of issuers are\n      OAuth clients (when assertions are self-issued) and third-party\n      security token services.  If the assertion is self-issued, the\n      Issuer value is the client identifier.  If the assertion was\n      issued by a security token service (STS), the Issuer should\n      identify the STS in a manner recognized by the authorization\n      server.  In the absence of an application profile specifying\n      otherwise, compliant applications MUST compare Issuer values using\n      the Simple String Comparison method defined in Section 6.2.1 of\n      RFC 3986 [RFC3986]."
+    },
+    {
+      "id": "rfc7521-subject",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 567,
+      "endLine": 578,
+      "reason": "RFC 7521 §5.1: Subject（サブジェクト）の定義",
+      "excerpt": "   Subject\n      A unique identifier for the principal that is the subject of the\n      assertion.\n\n      *  When using assertions for client authentication, the Subject\n         identifies the client to the authorization server using the\n         value of the \"client_id\" of the OAuth client.\n\n      *  When using assertions as an authorization grant, the Subject\n         identifies an authorized accessor for which the access token is\n         being requested (typically, the resource owner or an authorized\n         delegate)."
+    },
+    {
+      "id": "rfc7521-audience",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 580,
+      "endLine": 588,
+      "reason": "RFC 7521 §5.1: Audience（オーディエンス）の更新前の定義",
+      "excerpt": "   Audience\n      A value that identifies the party or parties intended to process\n      the assertion.  The URL of the token endpoint, as defined in\n      Section 3.2 of OAuth 2.0 [RFC6749], can be used to indicate that\n      the authorization server is a valid intended audience of the\n      assertion.  In the absence of an application profile specifying\n      otherwise, compliant applications MUST compare the Audience values\n      using the Simple String Comparison method defined in Section 6.2.1\n      of RFC 3986 [RFC3986]."
+    },
+    {
+      "id": "rfc7521-assertion-id",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 600,
+      "endLine": 606,
+      "reason": "RFC 7521 §5.1: Assertion ID の定義",
+      "excerpt": "   Assertion ID\n      A nonce or unique identifier for the assertion.  The Assertion ID\n      may be used by implementations requiring message de-duplication\n      for one-time use assertions.  Any entity that assigns an\n      identifier MUST ensure that there is negligible probability for\n      that entity or any other entity to accidentally assign the same\n      identifier to a different data object."
+    },
+    {
+      "id": "rfc7521-rules",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7521.txt",
+      "startLine": 628,
+      "endLine": 644,
+      "reason": "RFC 7521 §5.2: アサーションの Issuer・Subject・Audience の一般的な規則",
+      "excerpt": "   o  The assertion MUST contain an Issuer.  The Issuer identifies the\n      entity that issued the assertion as recognized by the\n      authorization server.  If an assertion is self-issued, the Issuer\n      MUST be the value of the client's \"client_id\".\n\n   o  The assertion MUST contain a Subject.  The Subject typically\n      identifies an authorized accessor for which the access token is\n      being requested (i.e., the resource owner or an authorized\n      delegate) but, in some cases, may be a pseudonymous identifier or\n      other value denoting an anonymous user.  When the client is acting\n      on behalf of itself, the Subject MUST be the value of the client's\n      \"client_id\".\n\n   o  The assertion MUST contain an Audience that identifies the\n      authorization server as the intended audience.  The authorization\n      server MUST reject any assertion that does not contain its own\n      identity as the intended audience."
+    },
+    {
+      "id": "rfc7523-profile",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 122,
+      "endLine": 129,
+      "reason": "RFC 7523 §1: RFC 7521 のプロファイルとして、JWT を認可グラントとクライアントクレデンシャルに使う",
+      "excerpt": "   \"Assertion Framework for OAuth 2.0 Client Authentication and\n   Authorization Grants\" [RFC7521] is an abstract extension to OAuth 2.0\n   that provides a general framework for the use of assertions (a.k.a.\n   security tokens) as client credentials and/or authorization grants\n   with OAuth 2.0.  This specification profiles the OAuth Assertion\n   Framework [RFC7521] to define an extension grant type that uses a JWT\n   Bearer Token to request an OAuth 2.0 access token as well as for use\n   as client credentials.  The format and processing rules for the JWT"
+    },
+    {
+      "id": "rfc7523-orthogonal",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 139,
+      "endLine": 155,
+      "reason": "RFC 7523 §1: クライアント認証と認可グラントは独立していて、組み合わせても別々にも使える",
+      "excerpt": "   This document defines how a JWT Bearer Token can be used to request\n   an access token when a client wishes to utilize an existing trust\n   relationship, expressed through the semantics of the JWT, without a\n   direct user-approval step at the authorization server.  It also\n   defines how a JWT can be used as a client authentication mechanism.\n   The use of a security token for client authentication is orthogonal\n   to and separable from using a security token as an authorization\n   grant.  They can be used either in combination or separately.  Client\n   authentication using a JWT is nothing more than an alternative way\n   for a client to authenticate to the token endpoint and must be used\n   in conjunction with some grant type to form a complete and meaningful\n   protocol request.  JWT authorization grants may be used with or\n   without client authentication or identification.  Whether or not\n   client authentication is needed in conjunction with a JWT\n   authorization grant, as well as the supported types of client\n   authentication, are policy decisions at the discretion of the\n   authorization server."
+    },
+    {
+      "id": "rfc7523-grant",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 198,
+      "endLine": 216,
+      "reason": "RFC 7523 §2.1: JWT を認可グラントとして使うときのパラメーター",
+      "excerpt": "2.1.  Using JWTs as Authorization Grants\n\n   To use a Bearer JWT as an authorization grant, the client uses an\n   access token request as defined in Section 4 of the OAuth Assertion\n   Framework [RFC7521] with the following specific parameter values and\n   encodings.\n\n   The value of the \"grant_type\" is \"urn:ietf:params:oauth:grant-\n   type:jwt-bearer\".\n\n   The value of the \"assertion\" parameter MUST contain a single JWT.\n\n   The \"scope\" parameter may be used, as defined in the OAuth Assertion\n   Framework [RFC7521], to indicate the requested scope.\n\n   Authentication of the client is optional, as described in\n   Section 3.2.1 of OAuth 2.0 [RFC6749] and consequently, the\n   \"client_id\" is only needed when a form of client authentication that\n   relies on the parameter is used."
+    },
+    {
+      "id": "rfc7523-client-auth",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 244,
+      "endLine": 269,
+      "reason": "RFC 7523 §2.2: JWT をクライアント認証に使うときのパラメーターと例",
+      "excerpt": "2.2.  Using JWTs for Client Authentication\n\n   To use a JWT Bearer Token for client authentication, the client uses\n   the following parameter values and encodings.\n\n   The value of the \"client_assertion_type\" is\n   \"urn:ietf:params:oauth:client-assertion-type:jwt-bearer\".\n\n   The value of the \"client_assertion\" parameter contains a single JWT.\n   It MUST NOT contain more than one JWT.\n\n   The following example demonstrates client authentication using a JWT\n   during the presentation of an authorization code grant in an access\n   token request (with extra line breaks for display purposes only):\n\n     POST /token.oauth2 HTTP/1.1\n     Host: as.example.com\n     Content-Type: application/x-www-form-urlencoded\n\n     grant_type=authorization_code&\n     code=n0esc3NRze7LTCu7iYzS6a5acc3f0ogp4&\n     client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3A\n     client-assertion-type%3Ajwt-bearer&\n     client_assertion=eyJhbGciOiJSUzI1NiIsImtpZCI6IjIyIn0.\n     eyJpc3Mi[...omitted for brevity...].\n     cC4hiUPo[...omitted for brevity...]"
+    },
+    {
+      "id": "rfc7523-iss-sub",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 287,
+      "endLine": 306,
+      "reason": "RFC 7523 §3 項目 1・2: iss と sub の要件",
+      "excerpt": "   1.   The JWT MUST contain an \"iss\" (issuer) claim that contains a\n        unique identifier for the entity that issued the JWT.  In the\n        absence of an application profile specifying otherwise,\n        compliant applications MUST compare issuer values using the\n        Simple String Comparison method defined in Section 6.2.1 of RFC\n        3986 [RFC3986].\n\n   2.   The JWT MUST contain a \"sub\" (subject) claim identifying the\n        principal that is the subject of the JWT.  Two cases need to be\n        differentiated:\n\n        A.  For the authorization grant, the subject typically\n            identifies an authorized accessor for which the access token\n            is being requested (i.e., the resource owner or an\n            authorized delegate), but in some cases, may be a\n            pseudonymous identifier or other value denoting an anonymous\n            user.\n\n        B.  For client authentication, the subject MUST be the\n            \"client_id\" of the OAuth client."
+    },
+    {
+      "id": "rfc7523-aud-old",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 308,
+      "endLine": 321,
+      "reason": "RFC 7523 §3 項目 3: 更新前の aud の要件",
+      "excerpt": "   3.   The JWT MUST contain an \"aud\" (audience) claim containing a\n        value that identifies the authorization server as an intended\n        audience.  The token endpoint URL of the authorization server\n        MAY be used as a value for an \"aud\" element to identify the\n        authorization server as an intended audience of the JWT.  The\n        authorization server MUST reject any JWT that does not contain\n        its own identity as the intended audience.  In the absence of an\n        application profile specifying otherwise, compliant applications\n        MUST compare the audience values using the Simple String\n        Comparison method defined in Section 6.2.1 of RFC 3986\n        [RFC3986].  As noted in Section 5, the precise strings to be\n        used as the audience for a given authorization server must be\n        configured out of band by the authorization server and the\n        issuer of the JWT."
+    },
+    {
+      "id": "rfc7523-exp",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 323,
+      "endLine": 329,
+      "reason": "RFC 7523 §3 項目 4: exp の要件",
+      "excerpt": "   4.   The JWT MUST contain an \"exp\" (expiration time) claim that\n        limits the time window during which the JWT can be used.  The\n        authorization server MUST reject any JWT with an expiration time\n        that has passed, subject to allowable clock skew between\n        systems.  Note that the authorization server may reject JWTs\n        with an \"exp\" claim value that is unreasonably far in the\n        future."
+    },
+    {
+      "id": "rfc7523-jti-sig",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 348,
+      "endLine": 362,
+      "reason": "RFC 7523 §3 項目 7〜10: jti（任意）、署名または MAC（必須）",
+      "excerpt": "   7.   The JWT MAY contain a \"jti\" (JWT ID) claim that provides a\n        unique identifier for the token.  The authorization server MAY\n        ensure that JWTs are not replayed by maintaining the set of used\n        \"jti\" values for the length of time for which the JWT would be\n        considered valid based on the applicable \"exp\" instant.\n\n   8.   The JWT MAY contain other claims.\n\n   9.   The JWT MUST be digitally signed or have a Message\n        Authentication Code (MAC) applied by the issuer.  The\n        authorization server MUST reject JWTs with an invalid signature\n        or MAC.\n\n   10.  The authorization server MUST reject a JWT that is not valid in\n        all other respects per \"JSON Web Token (JWT)\" [JWT]."
+    },
+    {
+      "id": "rfc7523-interop",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 473,
+      "endLine": 487,
+      "reason": "RFC 7523 §5: 相互運用のために取り決めが必要な項目",
+      "excerpt": "   Agreement between system entities regarding identifiers, keys, and\n   endpoints is required in order to achieve interoperable deployments\n   of this profile.  Specific items that require agreement are as\n   follows: values for the issuer and audience identifiers, the location\n   of the token endpoint, the key used to apply and verify the digital\n   signature or MAC over the JWT, one-time use restrictions on the JWT,\n   maximum JWT lifetime allowed, and the specific subject and claim\n   requirements of the JWT.  The exchange of such information is\n   explicitly out of scope for this specification.  In some cases,\n   additional profiles may be created that constrain or prescribe these\n   values or specify how they are to be exchanged.  Examples of such\n   profiles include the OAuth 2.0 Dynamic Client Registration Core\n   Protocol [OAUTH-DYN-REG], OpenID Connect Dynamic Client Registration\n   1.0 [OpenID.Registration], and OpenID Connect Discovery 1.0\n   [OpenID.Discovery]."
+    },
+    {
+      "id": "rfc7523-replay",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7523.txt",
+      "startLine": 511,
+      "endLine": 514,
+      "reason": "RFC 7523 §6: リプレイ防止は必須ではない",
+      "excerpt": "   The specification does not mandate replay protection for the JWT\n   usage for either the authorization grant or for client\n   authentication.  It is an optional feature, which implementations may\n   employ at their own discretion."
+    },
+    {
+      "id": "rfc7519-aud",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc7519.txt",
+      "startLine": 485,
+      "endLine": 495,
+      "reason": "RFC 7519 §4.1.3: aud クレームの定義（配列または 1 つの文字列、自分を識別する値がなければ拒否）",
+      "excerpt": "   The \"aud\" (audience) claim identifies the recipients that the JWT is\n   intended for.  Each principal intended to process the JWT MUST\n   identify itself with a value in the audience claim.  If the principal\n   processing the claim does not identify itself with a value in the\n   \"aud\" claim when this claim is present, then the JWT MUST be\n   rejected.  In the general case, the \"aud\" value is an array of case-\n   sensitive strings, each containing a StringOrURI value.  In the\n   special case when the JWT has one audience, the \"aud\" value MAY be a\n   single case-sensitive string containing a StringOrURI value.  The\n   interpretation of audience values is generally application specific.\n   Use of this claim is OPTIONAL."
+    },
+    {
+      "id": "rfc8414-choose",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8414.txt",
+      "startLine": 127,
+      "endLine": 132,
+      "reason": "RFC 8414 §1: クライアントが認可サーバーを選ぶ方法は範囲外（発行者識別子を設定または発見する）",
+      "excerpt": "   The means by which the client chooses an authorization server is out\n   of scope.  In some cases, its issuer identifier may be manually\n   configured into the client.  In other cases, it may be dynamically\n   discovered, for instance, through the use of WebFinger [RFC7033], as\n   described in Section 2 of \"OpenID Connect Discovery 1.0\"\n   [OpenID.Discovery]."
+    },
+    {
+      "id": "rfc8414-issuer",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8414.txt",
+      "startLine": 182,
+      "endLine": 204,
+      "reason": "RFC 8414 §2: issuer・authorization_endpoint・token_endpoint・jwks_uri の定義",
+      "excerpt": "   issuer\n      REQUIRED.  The authorization server's issuer identifier, which is\n      a URL that uses the \"https\" scheme and has no query or fragment\n      components.  Authorization server metadata is published at a\n      location that is \".well-known\" according to RFC 5785 [RFC5785]\n      derived from this issuer identifier, as described in Section 3.\n      The issuer identifier is used to prevent authorization server mix-\n      up attacks, as described in \"OAuth 2.0 Mix-Up Mitigation\"\n      [MIX-UP].\n\n   authorization_endpoint\n      URL of the authorization server's authorization endpoint\n      [RFC6749].  This is REQUIRED unless no grant types are supported\n      that use the authorization endpoint.\n\n   token_endpoint\n      URL of the authorization server's token endpoint [RFC6749].  This\n      is REQUIRED unless only the implicit grant type is supported.\n\n   jwks_uri\n      OPTIONAL.  URL of the authorization server's JWK Set [JWK]\n      document.  The referenced document contains the signing key(s) the\n      client uses to validate signatures from the authorization server."
+    },
+    {
+      "id": "rfc8414-obtaining",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8414.txt",
+      "startLine": 425,
+      "endLine": 434,
+      "reason": "RFC 8414 §3: メタデータは発行者識別子に well-known の文字列を挟んだパスで公開する",
+      "excerpt": "   Authorization servers supporting metadata MUST make a JSON document\n   containing metadata as specified in Section 2 available at a path\n   formed by inserting a well-known URI string into the authorization\n   server's issuer identifier between the host component and the path\n   component, if any.  By default, the well-known URI string used is\n   \"/.well-known/oauth-authorization-server\".  This path MUST use the\n   \"https\" scheme.  The syntax and semantics of \".well-known\" are\n   defined in RFC 5785 [RFC5785].  The well-known URI suffix used MUST\n   be registered in the IANA \"Well-Known URIs\" registry\n   [IANA.well-known]."
+    },
+    {
+      "id": "rfc8414-request",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8414.txt",
+      "startLine": 475,
+      "endLine": 484,
+      "reason": "RFC 8414 §3.1: メタデータは HTTP GET で取得する",
+      "excerpt": "   An authorization server metadata document MUST be queried using an\n   HTTP \"GET\" request at the previously specified path.\n\n   The client would make the following request when the issuer\n   identifier is \"https://example.com\" and the well-known URI suffix is\n   \"oauth-authorization-server\" to obtain the metadata, since the issuer\n   identifier contains no path component:\n\n     GET /.well-known/oauth-authorization-server HTTP/1.1\n     Host: example.com"
+    },
+    {
+      "id": "rfc8414-validation",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8414.txt",
+      "startLine": 569,
+      "endLine": 573,
+      "reason": "RFC 8414 §3.3: 返ってきた issuer が取得に使った発行者識別子と同一でなければ、内容を使ってはならない",
+      "excerpt": "   The \"issuer\" value returned MUST be identical to the authorization\n   server's issuer identifier value into which the well-known URI string\n   was inserted to create the URL used to retrieve the metadata.  If\n   these values are not identical, the data contained in the response\n   MUST NOT be used."
+    },
+    {
+      "id": "rfc9126-par",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc9126.txt",
+      "startLine": 91,
+      "endLine": 96,
+      "reason": "RFC 9126 §1: PAR エンドポイントの役割",
+      "excerpt": "   This document defines the pushed authorization request (PAR)\n   endpoint, which enables an OAuth [RFC6749] client to push the payload\n   of an authorization request directly to the authorization server.  A\n   request URI value is received in exchange; it is used as reference to\n   the authorization request payload data in a subsequent call to the\n   authorization endpoint via the user agent."
+    },
+    {
+      "id": "rfc9126-early-auth",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc9126.txt",
+      "startLine": 142,
+      "endLine": 147,
+      "reason": "RFC 9126 §1: PAR では利用者とのやり取りの前にクライアントを認証できる",
+      "excerpt": "   PAR allows the authorization server to authenticate the client before\n   any user interaction happens.  The increased confidence in the\n   identity of the client during the authorization process allows the\n   authorization server to refuse illegitimate requests much earlier in\n   the process, which can prevent attempts to spoof clients or otherwise\n   tamper with or misuse an authorization request."
+    },
+    {
+      "id": "rfc9126-client-auth",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc9126.txt",
+      "startLine": 260,
+      "endLine": 270,
+      "reason": "RFC 9126 §2: トークンエンドポイント向けのクライアント認証の規則が PAR エンドポイントにも当てはまる",
+      "excerpt": "   The rules for client authentication as defined in [RFC6749] for token\n   endpoint requests, including the applicable authentication methods,\n   apply for the PAR endpoint as well.  If applicable, the\n   \"token_endpoint_auth_method\" client metadata parameter [RFC7591]\n   indicates the registered authentication method for the client to use\n   when making direct requests to the authorization server, including\n   requests to the PAR endpoint.  Similarly, the\n   \"token_endpoint_auth_methods_supported\" authorization server metadata\n   [RFC8414] parameter lists client authentication methods supported by\n   the authorization server when accepting direct requests from clients,\n   including requests to the PAR endpoint."
+    },
+    {
+      "id": "rfc9126-aud-old",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc9126.txt",
+      "startLine": 272,
+      "endLine": 282,
+      "reason": "RFC 9126 §2: 更新前のオーディエンスの段落（3 種類の値を受け入れる）",
+      "excerpt": "   Due to historical reasons, there is potential ambiguity regarding the\n   appropriate audience value to use when employing JWT client\n   assertion-based authentication (defined in Section 2.2 of [RFC7523]\n   with \"private_key_jwt\" or \"client_secret_jwt\" authentication method\n   names per Section 9 of [OIDC]).  To address that ambiguity, the\n   issuer identifier URL of the authorization server according to\n   [RFC8414] SHOULD be used as the value of the audience.  In order to\n   facilitate interoperability, the authorization server MUST accept its\n   issuer identifier, token endpoint URL, or pushed authorization\n   request endpoint URL as values that identify it as an intended\n   audience."
+    },
+    {
+      "id": "rfc8725-substitution",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8725.txt",
+      "startLine": 244,
+      "endLine": 255,
+      "reason": "RFC 8725 §2.7: 置き換え攻撃（ある受け手向けの JWT を別の受け手に使う）",
+      "excerpt": "   There are attacks in which one recipient will be given a JWT that was\n   intended for it and will attempt to use it at a different recipient\n   for which that JWT was not intended.  For instance, if an OAuth 2.0\n   [RFC6749] access token is legitimately presented to an OAuth 2.0\n   protected resource for which it is intended, that protected resource\n   might then present that same access token to a different protected\n   resource for which the access token is not intended, in an attempt to\n   gain access.  If such situations are not caught, this can result in\n   the attacker gaining access to resources that it is not entitled to\n   access.\n\n   For mitigations, see Sections 3.8 and 3.9."
+    },
+    {
+      "id": "rfc8725-audience",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "rfcs/rfc8725.txt",
+      "startLine": 416,
+      "endLine": 424,
+      "reason": "RFC 8725 §3.9: オーディエンスを使い、検証する",
+      "excerpt": "   If the same issuer can issue JWTs that are intended for use by more\n   than one relying party or application, the JWT MUST contain an \"aud\"\n   (audience) claim that can be used to determine whether the JWT is\n   being used by an intended party or was substituted by an attacker at\n   an unintended party.\n\n   In such cases, the relying party or application MUST validate the\n   audience value, and if the audience value is not present or not\n   associated with the recipient, it MUST reject the JWT."
+    },
+    {
+      "id": "oidc-client-auth-intro",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "apps/quiz/specs/oidc-core-1_0-errata1.xml",
+      "startLine": 5469,
+      "endLine": 5475,
+      "reason": "OpenID Connect Core 1.0 §9（保存している Errata 1 の版）: トークンエンドポイントを使うときのクライアント認証方式を定める",
+      "excerpt": "      <t>\n\tThis section defines a set of Client Authentication methods\n\tthat are used by Clients to authenticate to the Authorization Server\n\twhen using the Token Endpoint.\n\tDuring Client Registration, the RP (Client) MAY register a Client Authentication method.\n\tIf no method is registered, the default method is <spanx style=\"verb\">client_secret_basic</spanx>.\n      </t>"
+    },
+    {
+      "id": "oidc-client-secret-basic",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "apps/quiz/specs/oidc-core-1_0-errata1.xml",
+      "startLine": 5481,
+      "endLine": 5495,
+      "reason": "OpenID Connect Core 1.0 §9: client_secret_basic と client_secret_post",
+      "excerpt": "\t  <t hangText=\"client_secret_basic\">\n\t    <vspace/> \n\t    Clients that have received a <spanx style='verb'>client_secret</spanx> value\n\t    from the Authorization Server authenticate with the Authorization Server\n\t    in accordance with Section 2.3.1 of <xref\n\t    target=\"RFC6749\">OAuth 2.0</xref> using the HTTP Basic authentication scheme.\n\t  </t>\n\n\t  <t hangText=\"client_secret_post\">\n\t    <vspace/>\n\t    Clients that have received a <spanx style='verb'>client_secret</spanx> value \n\t    from the Authorization Server, authenticate with the Authorization Server\n\t    in accordance with Section 2.3.1 of <xref\n\t    target=\"RFC6749\">OAuth 2.0</xref> by including the Client Credentials in the request body.\n\t  </t>"
+    },
+    {
+      "id": "oidc-client-secret-jwt",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "apps/quiz/specs/oidc-core-1_0-errata1.xml",
+      "startLine": 5497,
+      "endLine": 5540,
+      "reason": "OpenID Connect Core 1.0 §9: client_secret_jwt（client_secret を共有鍵にした HMAC）と、その iss・sub・aud",
+      "excerpt": "\t  <t hangText=\"client_secret_jwt\">\n\t    <vspace/> \n\t    Clients that have received a <spanx style='verb'>client_secret</spanx> value \n\t    from the Authorization Server create a JWT using an\n\t    HMAC SHA algorithm, such as HMAC SHA-256. \n\t    The HMAC (Hash-based Message Authentication Code) is calculated using\n\t    the octets of the UTF-8 representation of\n\t    the <spanx style='verb'>client_secret</spanx> as the shared key.\n\t  </t>\n\t  <t>\n\t    The Client authenticates in accordance with <!-- Section 2.2 of --> <xref\n\t    target=\"OAuth.JWT\">JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants</xref> and \n\t    <xref target=\"OAuth.Assertions\">Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants</xref>.\n\t    The JWT MUST contain the following REQUIRED Claim Values and\n\t    MAY contain the following OPTIONAL Claim Values:\n\t  </t>\n\n\t  <t>\n\t    <list style=\"hanging\">\n\t      <t hangText=\"iss\">\n\t\t<vspace/>\n\t\tREQUIRED.\n\t\tIssuer.\n\t\tThis MUST contain the <spanx style=\"verb\">client_id</spanx> of the OAuth Client.\n\t      </t>\n\n\t      <t hangText=\"sub\">\n\t\t<vspace/>\n\t\tREQUIRED.\n\t\tSubject.\n\t\tThis MUST contain the <spanx style=\"verb\">client_id</spanx> of the OAuth Client.\n\t      </t>\n\n\t      <t hangText=\"aud\">\n\t\t<vspace/>\n\t\tREQUIRED.\n\t\tAudience.\n\t\tThe <spanx style=\"verb\">aud</spanx> (audience) Claim.\n\t\tValue that identifies the Authorization Server as an intended audience.\n\t\tThe Authorization Server MUST verify that it is an intended audience\n\t\tfor the token.\n\t\tThe Audience SHOULD be the URL of the\n\t\tAuthorization Server's Token Endpoint.\n\t      </t>"
+    },
+    {
+      "id": "oidc-private-key-jwt",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "apps/quiz/specs/oidc-core-1_0-errata1.xml",
+      "startLine": 5583,
+      "endLine": 5619,
+      "reason": "OpenID Connect Core 1.0 §9（保存している Errata 1 の版）: private_key_jwt と、その iss・sub・aud",
+      "excerpt": "\t  <t hangText=\"private_key_jwt\">\n\t    <vspace/>\n\t    Clients that have registered a public key sign a JWT using \n\t    that key.\n\t    The Client authenticates in accordance with <!-- Section 2.2 of --> <xref\n\t    target=\"OAuth.JWT\">JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants</xref> and \n\t    <xref target=\"OAuth.Assertions\">Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants</xref>.\n\t    The JWT MUST contain the following REQUIRED Claim Values and\n\t  MAY contain the following OPTIONAL Claim Values:</t>\n\n\t  <t>\n\t    <list style=\"hanging\">\n\t      <t hangText=\"iss\">\n\t\t<vspace/>\n\t\tREQUIRED.\n\t\tIssuer.\n\t\tThis MUST contain the <spanx style=\"verb\">client_id</spanx> of the OAuth Client.\n\t      </t>\n\n\t      <t hangText=\"sub\">\n\t\t<vspace/>\n\t\tREQUIRED.\n\t\tSubject.\n\t\tThis MUST contain the <spanx style=\"verb\">client_id</spanx> of the OAuth Client.\n\t      </t>\n\n\t      <t hangText=\"aud\">\n\t\t<vspace/>\n\t\tREQUIRED.\n\t\tAudience.\n\t\tThe <spanx style=\"verb\">aud</spanx> (audience) Claim.\n\t\tValue that identifies the Authorization Server as an intended audience.\n\t\tThe Authorization Server MUST verify that it is an intended audience\n\t\tfor the token.\n\t\tThe Audience SHOULD be the URL of the\n\t\tAuthorization Server's Token Endpoint.\n\t      </t>"
+    },
+    {
+      "id": "oidc-assertion-params",
+      "kind": "spec",
+      "repository": "maronnjapan/readRFCInMobile",
+      "commit": "1f1df2da5f1a92bd7f185ca84bb50c556a5ad7ff",
+      "path": "apps/quiz/specs/oidc-core-1_0-errata1.xml",
+      "startLine": 5652,
+      "endLine": 5660,
+      "reason": "OpenID Connect Core 1.0 §9: 認証用の JWT は client_assertion で送り、client_assertion_type は jwt-bearer の URN にする",
+      "excerpt": "\t  <t>The authentication token MUST be sent as the value of the\n\t  <xref target=\"OAuth.Assertions\"/>\n\t  <spanx style='verb'>client_assertion</spanx> parameter.</t>\n\n\t  <t>The value of the\n\t  <xref target=\"OAuth.Assertions\"/>\n\t  <spanx style='verb'>client_assertion_type</spanx> parameter\n\t  MUST be \"urn:ietf:params:oauth:client-assertion-type:jwt-bearer\",\n\t  per <xref target=\"OAuth.JWT\"/>.</t>"
+    }
+  ],
+  "questions": [
+    {
+      "id": "what-is-rfc10070",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "RFC 10070 は、どのような文書ですか？",
+      "options": [
+        "攻撃手法の分析結果だけを報告する、要件を含まない文書",
+        "RFC 7523 を廃止して全体を置き換える、JWT クライアント認証の新しい完全版の文書",
+        "RFC 7521・7522・7523・9126 を更新し、認可サーバーに送るアサーションのオーディエンスの扱いを厳しくする、Standards Track の文書",
+        "アクセストークンのオーディエンスをリソースサーバーごとに制限する、新しい仕組みを定義する文書"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "header",
+        "abstract",
+        "status"
+      ]
+    },
+    {
+      "id": "assertion-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語が表すものはどれですか？",
+      "options": [
+        "セキュリティドメインをまたいで、身元やセキュリティに関する情報を共有できるようにする、ひとまとまりの情報",
+        "認可サーバーが、自分のエンドポイントや対応機能を知らせるために公開する JSON 文書",
+        "認可サーバーがクライアントに発行する、API を呼び出すための許可証",
+        "ログインと同意のあとで、利用者のブラウザーを戻す先として登録しておく URL"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7521-assertion",
+        "intro-tokens"
+      ],
+      "term": "assertion（アサーション）"
+    },
+    {
+      "id": "two-uses",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "アサーションの 2 つの使い方（クライアント認証と認可グラント）の関係として、正しいものはどれですか？",
+      "options": [
+        "互いに独立していて、組み合わせても別々にも使える。クライアント認証は、何らかのグラントタイプと一緒に使う",
+        "認可グラントとして使うときは、必ずクライアント認証のアサーションも一緒に送る",
+        "1 つのアサーションが必ず両方を兼ねるので、別々には使えない",
+        "クライアント認証のアサーションを送れば、グラントを示さなくてもアクセストークンを受け取れる"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7523-orthogonal",
+        "rfc7521-purpose",
+        "upd-7523-aud"
+      ]
+    },
+    {
+      "id": "wrong-parameter",
+      "type": "choice",
+      "category": "debugging",
+      "prompt": "原因はどれですか？",
+      "options": [
+        "クライアント認証の JWT は、Authorization ヘッダーに入れて送らなければならない",
+        "クライアント認証の JWT は client_assertion に入れ、client_assertion_type も付ける。assertion パラメーターは、JWT を認可グラントとして送るときのものである",
+        "grant_type を urn:ietf:params:oauth:grant-type:jwt-bearer に変えれば、assertion パラメーターのままでクライアント認証になる",
+        "client_id パラメーターが必須なのに、付けていない"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7523-client-auth",
+        "rfc7523-grant",
+        "rfc7521-client-auth"
+      ],
+      "scenario": "クライアントが、認可コードをトークンに換えるリクエストで、クライアント認証のために作った JWT を assertion パラメーターに入れて送りました。grant_type は authorization_code です。認可サーバーは、クライアントを認証できませんでした。"
+    },
+    {
+      "id": "iss-sub-client",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "クライアントが自分で作って署名するクライアント認証 JWT では、iss と sub に何が入りますか？",
+      "options": [
+        "iss は認可サーバーの発行者識別子、sub はクライアントの client_id",
+        "iss はクライアントの client_id、sub は利用者（リソースオーナー）の識別子",
+        "iss も sub も、クライアントの client_id",
+        "iss も sub も、認可サーバーのトークンエンドポイントの URL"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7523-iss-sub",
+        "rfc7521-rules",
+        "example-client-auth"
+      ]
+    },
+    {
+      "id": "audience-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "アサーションの中で、この用語が識別するのはどれですか？",
+      "options": [
+        "そのアサーションを発行した者",
+        "そのアサーションが述べている対象",
+        "そのアサーションを処理することが意図されている受け手",
+        "そのアサーションそのもの（1 つ 1 つを区別するための、ほかと重ならない ID）"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "intro-tokens",
+        "rfc7521-audience",
+        "rfc7521-issuer",
+        "rfc7521-subject",
+        "rfc7521-assertion-id",
+        "rfc7523-jti-sig"
+      ],
+      "term": "audience（オーディエンス）"
+    },
+    {
+      "id": "aud-shape",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "RFC 7519 は、aud クレームの値の形を、どう定めていますか？",
+      "options": [
+        "必ず配列で、要素が 2 つ以上なければならない",
+        "複数の値を空白で区切って並べた、1 つの文字列",
+        "必ず 1 つの文字列で、配列は使えない",
+        "一般には文字列の配列で、オーディエンスが 1 つのときは 1 つの文字列でもよい"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7519-aud",
+        "upd-7523-aud"
+      ]
+    },
+    {
+      "id": "why-validate-aud",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "JWT を受け取った側が aud を検証するのは、どんな攻撃を防ぐためですか？",
+      "options": [
+        "JWT の有効期限を書き換えて、長く使い続ける攻撃",
+        "署名に使う秘密鍵を、総当たりで割り出す攻撃",
+        "通信を盗み見て、JWT の中の個人情報を読み取る攻撃",
+        "ある受け手に向けて作られた JWT を、受け取った者が別の受け手に持ち込んで使う攻撃"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc8725-substitution",
+        "rfc8725-audience",
+        "intro-discovery"
+      ]
+    },
+    {
+      "id": "issuer-identifier-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "RFC 8414 でのこの用語は、何を表しますか？",
+      "options": [
+        "認可サーバーが、トークンの発行を受け付ける窓口の URL",
+        "認可サーバーを識別する https の URL。メタデータの公開場所も、この値から決まる",
+        "JWT を発行したクライアントを識別する client_id",
+        "認可サーバーの、署名検証用の公開鍵を置いた場所の URL"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc8414-issuer",
+        "rfc8414-obtaining",
+        "intro-summary"
+      ],
+      "term": "issuer identifier（発行者識別子）"
+    },
+    {
+      "id": "metadata-flow",
+      "type": "ordering",
+      "category": "flow",
+      "prompt": "クライアントが認可サーバーメタデータを取得して使い始めるまでの流れを、順に並べてください。",
+      "items": [
+        {
+          "id": "compare-issuer",
+          "text": "メタデータの issuer が、URL を作るのに使った発行者識別子と同一かを確かめる"
+        },
+        {
+          "id": "get",
+          "text": "その URL に HTTP GET を送り、JSON のメタデータを受け取る"
+        },
+        {
+          "id": "know-issuer",
+          "text": "使う認可サーバーの発行者識別子を、設定や発見によって知る"
+        },
+        {
+          "id": "build-url",
+          "text": "発行者識別子のホストとパスの間に well-known の文字列を挟んで、メタデータの URL を作る"
+        },
+        {
+          "id": "use",
+          "text": "同一であれば、token_endpoint などの値を使い始める"
+        }
+      ],
+      "points": 2,
+      "referenceIds": [
+        "rfc8414-choose",
+        "rfc8414-obtaining",
+        "rfc8414-request",
+        "rfc8414-validation",
+        "intro-fix"
+      ]
+    },
+    {
+      "id": "as-must-reject",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "RFC 7521 §5.2 は、自分を意図されたオーディエンスとして含まないアサーションを受け取った認可サーバーに、何を求めていますか？",
+      "options": [
+        "署名が正しければ、受け入れてもよい (MAY)",
+        "受け入れたうえで、記録を残すべきである (SHOULD)",
+        "クライアント認証では拒否し、認可グラントでは受け入れなければならない (MUST)",
+        "そのアサーションを拒否しなければならない (MUST)"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7521-rules",
+        "rfc7521-assertion"
+      ]
+    },
+    {
+      "id": "old-7523-aud",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "更新前の RFC 7523 §3 の項目 3 は、aud について、どう定めていましたか？",
+      "options": [
+        "認可サーバーを意図されたオーディエンスの 1 つとして識別する値を含める。その値に、トークンエンドポイントの URL を使ってもよい (MAY)",
+        "トークンエンドポイントの URL だけを、唯一の値として入れなければならない (MUST)",
+        "認可サーバーの発行者識別子だけを、唯一の値として入れなければならない (MUST)",
+        "aud は任意 (OPTIONAL) で、省略されたときは、認可サーバーはオーディエンスの検証を省く"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7523-aud-old",
+        "upd-7523-old",
+        "upd-7523-aud"
+      ]
+    },
+    {
+      "id": "out-of-band",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "更新前の RFC 7523 では、ある認可サーバーに対して aud に使う正確な文字列を、どうやって決めることになっていましたか？",
+      "options": [
+        "認可サーバーメタデータの issuer の値を、必ず使う",
+        "IANA のレジストリに登録された値の中から選ぶ",
+        "リクエストを送る先の URL を、そのまま使う",
+        "認可サーバーと JWT の発行者が、アウトオブバンドで取り決める"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7523-aud-old",
+        "rfc7523-interop",
+        "upd-7523-interop"
+      ]
+    },
+    {
+      "id": "pkj-vs-csj",
+      "type": "choice",
+      "category": "comparison",
+      "prompt": "クライアント認証の方式 private_key_jwt と client_secret_jwt の違いとして、正しいものはどれですか？",
+      "options": [
+        "private_key_jwt は aud が必須である。client_secret_jwt は aud を省略できる",
+        "private_key_jwt はクライアント認証に使う。client_secret_jwt は認可グラントに使う",
+        "private_key_jwt は、登録した公開鍵と対になる秘密鍵で JWT に署名する。client_secret_jwt は、client_secret を共有鍵にして JWT の HMAC を計算する",
+        "private_key_jwt は JWT を送る。client_secret_jwt は JWT を使わず、client_secret をそのまま送る"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "oidc-client-secret-basic",
+        "oidc-client-secret-jwt",
+        "oidc-private-key-jwt",
+        "oidc-assertion-params",
+        "iana-methods",
+        "upd-9126"
+      ]
+    },
+    {
+      "id": "oidc-aud-token-endpoint",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "このリポジトリに保存している OpenID Connect Core 1.0（Errata 1）の §9 は、private_key_jwt の aud に、どの値を使うべきだとしていますか？",
+      "options": [
+        "認可サーバーの認可エンドポイントの URL (SHOULD)",
+        "認可サーバーのトークンエンドポイントの URL (SHOULD)",
+        "認可サーバーの発行者識別子 (MUST)",
+        "クライアントの client_id (MUST)"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "oidc-client-auth-intro",
+        "oidc-private-key-jwt",
+        "rfc9126-client-auth",
+        "rfc9126-aud-old"
+      ]
+    },
+    {
+      "id": "par-client-auth",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "RFC 9126 §2 は、PAR エンドポイントでのクライアント認証について、どう定めていますか？",
+      "options": [
+        "PAR エンドポイント専用の認証方式を、トークンエンドポイント用とは別に登録しなければならない",
+        "トークンエンドポイントへのリクエスト向けに定められたクライアント認証の規則が、認証方式も含めて、PAR エンドポイントにも当てはまる",
+        "PAR エンドポイントでは、client_secret を使う認証方式だけを使える",
+        "PAR エンドポイントは利用者のブラウザー経由で呼ばれるので、クライアント認証は行わない"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc9126-par",
+        "rfc9126-early-auth",
+        "rfc9126-client-auth",
+        "rfc9126-aud-old"
+      ]
+    },
+    {
+      "id": "old-9126-aud",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "更新前の RFC 9126 §2 は、クライアント認証 JWT の aud について、認可サーバーに何を求めていましたか？",
+      "options": [
+        "PAR エンドポイントの URL だけを受け入れなければならない (MUST)",
+        "自分の発行者識別子だけを受け入れ、それ以外は拒否しなければならない (MUST)",
+        "自分の発行者識別子、トークンエンドポイントの URL、PAR エンドポイントの URL のどれも、受け入れなければならない (MUST)",
+        "どの値を受け入れるかは、認可サーバーが自由に決めてよい (MAY)"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc9126-aud-old",
+        "upd-9126-old",
+        "upd-9126",
+        "intro-fix"
+      ]
+    },
+    {
+      "id": "bearer-assertion-term",
+      "type": "choice",
+      "category": "vocabulary",
+      "prompt": "この用語が表すアサーションはどれですか？",
+      "options": [
+        "提示するときに、追加の暗号鍵を持っていることも示さなければならないアサーション",
+        "持っている者なら誰でも、暗号鍵を持っていることを示さずに使えるアサーション",
+        "認可サーバーだけが中身を読めるように、暗号化されたアサーション",
+        "一度使われると、二度と受け入れられないアサーション"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7521-bearer",
+        "rfc7523-profile"
+      ],
+      "term": "bearer assertion（Bearer アサーション）"
+    },
+    {
+      "id": "replay-optional",
+      "type": "choice",
+      "category": "knowledge",
+      "prompt": "RFC 7523 は、同じ JWT の使い回し（リプレイ）を防ぐことを、どの強さで求めていますか？",
+      "options": [
+        "必須にはしていない。jti を入れることも、使用済みの jti を記録して使い回しを防ぐことも、任意である (MAY)",
+        "必須である。jti を必ず入れ、認可サーバーは同じ jti の JWT を必ず拒否する (MUST)",
+        "必須である。クライアントが、同じ JWT を二度送らないことを保証する (MUST)",
+        "jti は任意だが、認可サーバーは exp を確かめることで、使い回しを必ず防げる"
+      ],
+      "points": 1,
+      "referenceIds": [
+        "rfc7523-jti-sig",
+        "rfc7523-replay",
+        "rfc7523-exp"
+      ]
+    },
+    {
+      "id": "explain-claims",
+      "type": "written",
+      "category": "design",
+      "prompt": "クライアントが自分で作って署名する JWT を前提に、iss・sub・aud がそれぞれ誰を指すかと、認可サーバーが aud を確かめる理由を説明してください。",
+      "points": 4,
+      "referenceIds": [
+        "rfc7523-iss-sub",
+        "rfc7521-rules",
+        "rfc7521-assertion",
+        "rfc7521-bearer",
+        "rfc7519-aud",
+        "rfc8725-substitution",
+        "rfc8725-audience"
+      ],
+      "scenario": "OAuth を学び始めたメンバーから、次の質問を受けました。「private_key_jwt のクライアント認証 JWT には iss・sub・aud が入っていますが、それぞれ誰のことですか。署名を検証すれば十分に見えるのに、認可サーバーが aud まで確かめるのはなぜですか。」",
+      "answerHint": "短い箇条書きで構いません。3 つのクレームがそれぞれ誰を指すかと、aud を確かめる理由の、合わせて 4 点を書いてください。"
+    }
+  ],
+  "solutions": {
+    "what-is-rfc10070": {
+      "answer": 2,
+      "explanation": "RFC 10070 の冒頭と概要。RFC 10070 は、RFC 7521・7522・7523・9126 の 4 つを更新する Standards Track の文書です。冒頭の Updates の欄に、この 4 つの番号が並んでいます。目的は、認可サーバーに送るアサーションのオーディエンスの決まりにあった脆弱性への対処です。元の RFC を廃止して丸ごと置き換えるのではなく、§2〜§5 で、決まった箇所の文章を新しい文章に差し替えます。MUST などの要件を含むので、分析の報告だけの文書ではありません。対象は、クライアント認証と認可グラントに使うアサーションです。アクセストークンのオーディエンスは扱いません。"
+    },
+    "assertion-term": {
+      "answer": 0,
+      "explanation": "RFC 7521 §3。アサーションは、セキュリティドメインをまたいで、身元やセキュリティに関する情報を共有するための、ひとまとまりの情報です。誰について述べているか、誰が発行したか、いつどこで使えるか、といった内容を含みます。RFC 10070 §1 は、認可サーバーに送るトークンの別名として、この語を使っています。API を呼び出すための許可証はアクセストークン、認可サーバーが公開する JSON 文書は認可サーバーメタデータ、ブラウザーを戻す先の URL はリダイレクト URI です。どれもアサーションとは別のものです。"
+    },
+    "two-uses": {
+      "answer": 0,
+      "explanation": "RFC 7523 §1。JWT をクライアント認証に使うことと、認可グラントとして使うことは、互いに独立していて、組み合わせても別々にも使えます。クライアント認証は、クライアントがトークンエンドポイントに対して自分を証明する方法の 1 つにすぎません。意味のあるリクエストにするには、何らかのグラントタイプと一緒に使う必要があります。一方、認可グラントの JWT は、クライアント認証があってもなくても使えます。クライアント認証を求めるかどうかは、認可サーバーの方針で決まります。RFC 10070 §4 は、この 2 つの使い方で aud の決まりを分けているので、区別が大切です。"
+    },
+    "wrong-parameter": {
+      "answer": 1,
+      "explanation": "RFC 7523 §2.2。クライアント認証に JWT を使うときは、client_assertion に JWT を 1 つだけ入れ、client_assertion_type を urn:ietf:params:oauth:client-assertion-type:jwt-bearer にします。assertion パラメーターは、JWT を認可グラントとして送るときに使うもので、そのときの grant_type は urn:ietf:params:oauth:grant-type:jwt-bearer です (§2.1)。grant_type をその値に変えると、JWT は認可グラントとして扱われ、クライアント認証にはなりません。Authorization ヘッダーで送る決まりはありません。client_id パラメーターは任意です。クライアントは、アサーションの Subject で識別されるからです (RFC 7521 §4.2)。"
+    },
+    "iss-sub-client": {
+      "answer": 2,
+      "explanation": "RFC 7523 §3 と RFC 7521 §5.2。iss も sub も、クライアントの client_id です。iss は JWT を発行した者を表し、アサーションを自分で発行する場合は client_id でなければなりません (MUST)。sub は JWT が誰について述べているかを表し、クライアント認証では client_id でなければなりません (MUST)。RFC 10070 §4.1 の例でも、iss と sub はどちらも https://client.example です。認可サーバーの発行者識別子が入るのは、iss ではなく aud です。JWT の iss と、認可サーバーの発行者識別子は、名前が似ていますが別のものです。sub が利用者を表すのは、認可グラントとして使う JWT の場合です。"
+    },
+    "audience-term": {
+      "answer": 2,
+      "explanation": "RFC 10070 §1 と RFC 7521 §5.1。オーディエンスは、アサーションを処理することが意図されている受け手を識別する値です。JWT では aud クレームに入ります。受け取った側は、ここに自分を指す値があるかを確かめることで、ほかの受け手に向けて作られたアサーションを受け入れないようにできます。発行した者を識別するのは Issuer で、JWT では iss です。述べている対象を識別するのは Subject で、JWT では sub です。アサーション 1 つ 1 つを区別する ID は Assertion ID で、JWT では jti がこれにあたります。"
+    },
+    "aud-shape": {
+      "answer": 3,
+      "explanation": "RFC 7519 §4.1.3。aud の値は、一般には文字列の配列です。オーディエンスが 1 つだけのときは、1 つの文字列にしてもよいとされています (MAY)。JWT を処理する側は、aud の中に自分を識別する値がなければ、その JWT を拒否しなければなりません (MUST)。つまり JWT の一般的な決まりでは、aud に複数の受け手を並べられます。RFC 10070 §4 は、クライアント認証の JWT について、この一般的な決まりよりも厳しく、認可サーバーの発行者識別子を唯一の値にすることを求めます。空白で区切って並べる書き方は、aud の決まりにはありません。"
+    },
+    "why-validate-aud": {
+      "answer": 3,
+      "explanation": "RFC 8725 §2.7・§3.9。aud の検証は、ある受け手に向けて作られた JWT を、それを受け取った者が別の受け手に持ち込んで使う攻撃を防ぐためのものです。RFC 8725 は、これを置き換え攻撃と呼びます。同じ発行者の JWT が複数の受け手で使われる場合、JWT には aud を入れなければなりません (MUST)。受け手は、aud が自分に結び付いていなければ、拒否しなければなりません (MUST)。RFC 10070 が扱う脆弱性は、aud に入れる値に曖昧さがあったために、この検証が役目を果たせない場合があった、というものです (RFC 10070 §1)。秘密鍵の割り出し、有効期限の書き換え、通信の盗み見は、aud の検証が防ぐ対象ではありません。"
+    },
+    "issuer-identifier-term": {
+      "answer": 1,
+      "explanation": "RFC 8414 §2。発行者識別子は、認可サーバーを識別する URL です。https で始まり、? より後ろの部分や # より後ろの部分を含みません。認可サーバーメタデータは、この値のホストとパスの間に well-known の文字列を挟んだ場所で公開されます (§3)。メタデータの中では、issuer という名前で載ります。クライアントを識別する client_id とは別のものです。トークンの発行を受け付ける窓口の URL は token_endpoint、公開鍵を置いた場所の URL は jwks_uri で、どちらもメタデータに載る別の値です。RFC 10070 は、クライアント認証 JWT の aud に、この発行者識別子を使うよう求めます。"
+    },
+    "metadata-flow": {
+      "answer": [
+        "know-issuer",
+        "build-url",
+        "get",
+        "compare-issuer",
+        "use"
+      ],
+      "explanation": "RFC 8414 §3〜§3.3。クライアントは、まず、使う認可サーバーの発行者識別子を知ります。次に、その値に well-known の文字列を挟んでメタデータの URL を作り、HTTP GET で JSON の文書を受け取ります。受け取ったら、中の issuer が、URL を作るのに使った発行者識別子と同一であることを確かめます (MUST)。同一でなければ、その内容を使ってはなりません (MUST NOT)。この流れで突き合わせて確かめるのは、issuer だけです。token_endpoint などのほかの値は、同じ方法では確かめられません (RFC 10070 §1)。これが、RFC 10070 が aud に発行者識別子を選んだ理由につながります。"
+    },
+    "as-must-reject": {
+      "answer": 3,
+      "explanation": "RFC 7521 §5.2。認可サーバーは、自分を意図されたオーディエンスとして含まないアサーションを、拒否しなければなりません (MUST)。アサーションに、認可サーバーを意図されたオーディエンスとして識別する値を入れることも必須です (MUST)。署名が正しいことから分かるのは、発行者が本物で、中身が書き換えられていないことです (§3)。そのアサーションが自分あてに作られたかどうかは、署名からは分かりません。そのため、署名とは別にオーディエンスを確かめます。この決まりは、クライアント認証と認可グラントのどちらにも当てはまります。RFC 10070 は、この決まりはそのままに、オーディエンスに使える値を絞り込みます。"
+    },
+    "old-7523-aud": {
+      "answer": 0,
+      "explanation": "RFC 7523 §3 項目 3（更新前）。JWT には、認可サーバーを意図されたオーディエンスの 1 つとして識別する値を持つ aud が必須でした (MUST)。その値として、トークンエンドポイントの URL を使ってもよいとされていました (MAY)。認可サーバーは、自分を意図されたオーディエンスとして含まない JWT を、拒否しなければなりませんでした (MUST)。どの値を使うかは 1 つに決まっておらず、発行者識別子を唯一の値にする決まりもありませんでした。発行者識別子だけを唯一の値にするのは、RFC 10070 がクライアント認証について定めた、更新後の決まりです。トークンエンドポイントの URL だけに限る決まりや、aud を省略できる決まりは、更新前にも更新後にもありません。"
+    },
+    "out-of-band": {
+      "answer": 3,
+      "explanation": "RFC 7523 §3 項目 3・§5（更新前）。aud に使う正確な文字列は、認可サーバーと JWT の発行者が、アウトオブバンドで取り決める必要がありました。§5 は、相互運用性のために取り決めが要る項目として、発行者とオーディエンスの識別子の値、トークンエンドポイントの場所、鍵などを挙げています。その情報の交換は、仕様の範囲外です。つまり、どの値を使うかは導入ごとに違ってよく、仕様としては 1 つに決まっていませんでした。RFC 10070 §4 は、クライアント認証の JWT については、オーディエンスの識別子の取り決めはもう要らないとしています。aud が発行者識別子に決まったからです。issuer を必ず使う決まりも、送り先の URL を使う決まりも、IANA に登録する決まりも、更新前にはありませんでした。"
+    },
+    "pkj-vs-csj": {
+      "answer": 2,
+      "explanation": "OpenID Connect Core 1.0 §9。private_key_jwt では、クライアントが、登録した公開鍵と対になる秘密鍵で JWT に署名します。client_secret_jwt では、認可サーバーから受け取った client_secret を共有鍵にして、JWT の HMAC を計算します。どちらも、JWT を client_assertion で送るクライアント認証の方式で、RFC 7523 に従います。iss・sub・aud が必須である点も同じです。そのため、RFC 10070 の aud の決まりは、両方の方式に当てはまります。RFC 10070 §8.2 は、IANA のレジストリにあるこの 2 つの方式の登録に、参照先として RFC 10070 を加えています。client_secret をそのまま送るのは、client_secret_basic や client_secret_post という別の方式です。"
+    },
+    "oidc-aud-token-endpoint": {
+      "answer": 1,
+      "explanation": "OpenID Connect Core 1.0 §9（Errata 1 の版）。private_key_jwt の aud は、認可サーバーを意図されたオーディエンスとして識別する値で、トークンエンドポイントの URL であるべきだとされています (SHOULD)。認可サーバーは、自分が意図されたオーディエンスであることを検証しなければなりません (MUST)。§9 は、これらの方式を、トークンエンドポイントを使うときのクライアント認証として定めています。一方、RFC 9126 §2 は、同じ認証を PAR エンドポイントでも使うと定めました。そのうえで、aud にどの値を使うかには、歴史的な経緯による曖昧さがありうると述べていました。client_id は、aud ではなく iss と sub に入れる値です。"
+    },
+    "par-client-auth": {
+      "answer": 1,
+      "explanation": "RFC 9126 §2。トークンエンドポイントへのリクエスト向けに定められたクライアント認証の規則は、使える認証方式も含めて、PAR エンドポイントにも当てはまります。PAR は、認可リクエストの中身を、クライアントから認可サーバーへ直接送っておく仕組みです。ブラウザーを通さないので、利用者とのやり取りが始まる前に、クライアントを認証できます (§1)。この結果、同じクライアント認証 JWT が、トークンエンドポイントと PAR エンドポイントという 2 つの窓口に送られます。RFC 9126 は、このときの aud の値に曖昧さがありうると認め、更新前は 3 種類の値を受け入れるよう求めていました。専用の認証方式を別に登録する決まりや、client_secret に限る決まりはありません。"
+    },
+    "old-9126-aud": {
+      "answer": 2,
+      "explanation": "RFC 9126 §2（更新前）。認可サーバーは、自分の発行者識別子、トークンエンドポイントの URL、PAR エンドポイントの URL のどれも、自分を指すオーディエンスとして受け入れなければなりませんでした (MUST)。相互運用性を高めるための決まりです。クライアントには、発行者識別子を使うべきだとしていましたが (SHOULD)、必須ではありませんでした。つまり、クライアントは 3 種類の値のどれを入れても通りました。RFC 10070 §1 が「オーディエンスの値にあった、これまでの選択肢をなくす」と書いているのは、こうした選択肢のことです。更新後は、発行者識別子だけを唯一の値として使い (MUST)、認可サーバーはそれ以外を拒否します (MUST)。"
+    },
+    "bearer-assertion-term": {
+      "answer": 1,
+      "explanation": "RFC 7521 §3。Bearer アサーションは、持っている者なら誰でも、暗号鍵を持っていることを示さずに使えるアサーションです。そのため、保存中も通信中も、他人の手に渡らないように守る必要があります。RFC 7521 のパラメーターと処理の決まりは、この Bearer アサーションを認可サーバーに提示する場合を想定しています。RFC 7523 が定めるクライアント認証 JWT も、この種類です。作ったクライアント以外の者の手に渡れば、その者が提示できてしまいます。だからこそ、どの受け手あてかを示す aud の値が重要になります。提示のときに追加の鍵を持っていることも示す必要があるのは、Holder-of-Key アサーションという別の種類です。"
+    },
+    "replay-optional": {
+      "answer": 0,
+      "explanation": "RFC 7523 §3 項目 7・§6。リプレイを防ぐことは、必須ではありません。JWT に jti を入れてもよく (MAY)、認可サーバーは、使用済みの jti を覚えておいて使い回しを防いでもよい (MAY)、という任意の機能です。§6 も、認可グラントとクライアント認証のどちらについても、リプレイの防止を義務付けていないと明記しています。必須なのは exp で、期限を過ぎた JWT は拒否されます (MUST)。ただし exp は使える時間を区切るだけで、期限内の使い回しは防ぎません。つまり、有効な JWT を手に入れた者は、期限内なら、それを提示できる場合があります。どの受け手あてかを示す aud が、それだけ重要になります。"
+    },
+    "explain-claims": {
+      "explanation": "RFC 7523 §3 と RFC 7521 §5.2。iss は JWT を発行した者で、クライアントが自分で発行する場合は、クライアントの client_id です。sub は JWT が誰について述べているかで、クライアント認証では、クライアントの client_id です。aud は JWT を処理することが意図されている受け手で、ここでは認可サーバーを指します。署名の検証で分かるのは、発行者が本物で、中身が書き換えられていないことだけです。その JWT が自分あてに作られたかどうかは分かりません。Bearer アサーションは、持っている者が誰でも提示できます。aud を確かめないと、別の受け手のために作られた JWT を受け取った者が、それを持ち込んで使えてしまいます (RFC 8725 §2.7)。そのため認可サーバーは、自分を意図されたオーディエンスとして含まない JWT を、拒否しなければなりません (MUST)。",
+      "rubric": [
+        {
+          "criterion": "iss は JWT を発行した者を指し、クライアントが自分で発行する場合はクライアントの client_id である、と説明する。",
+          "points": 1,
+          "referenceIds": [
+            "rfc7523-iss-sub",
+            "rfc7521-rules"
+          ]
+        },
+        {
+          "criterion": "sub は、クライアント認証ではクライアントの client_id である、と説明する。",
+          "points": 1,
+          "referenceIds": [
+            "rfc7523-iss-sub"
+          ]
+        },
+        {
+          "criterion": "aud は JWT を処理することが意図されている受け手で、ここでは認可サーバーを指す、と説明する。",
+          "points": 1,
+          "referenceIds": [
+            "rfc7519-aud",
+            "rfc7521-rules"
+          ]
+        },
+        {
+          "criterion": "署名だけでは自分あての JWT かどうかが分からず、別の受け手向けの JWT を持ち込まれるのを防ぐために aud を確かめる、と説明する。",
+          "points": 1,
+          "referenceIds": [
+            "rfc8725-substitution",
+            "rfc8725-audience",
+            "rfc7521-assertion"
+          ]
+        }
+      ]
+    }
+  },
+  "inconsistencies": []
+}
