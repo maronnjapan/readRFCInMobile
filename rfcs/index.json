@@ -174,6 +174,9 @@
     "number": 10070,
     "title": "Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and Assertion-Based Authorization Grants",
     "date": "November 2026",
-    "category": "Standards Track"
+    "category": "Standards Track",
+    "translations": {
+      "ja": "OAuth 2.0 の JSON Web Token (JWT) クライアント認証およびアサーションに基づく認可グラントの更新"
+    }
   }
 ]
