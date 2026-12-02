@@ -3,7 +3,7 @@
   "version": 1,
   "id": "rfc-10070-quick-03-updates",
   "title": "RFC 10070 サクッと 3/3: 各 RFC の更新・型付け・移行",
-  "status": "draft",
+  "status": "published",
   "effort": "quick",
   "spec": {
     "id": "rfc-10070",
@@ -296,7 +296,7 @@
       "path": "rfcs/rfc7523.txt",
       "startLine": 412,
       "endLine": 417,
-      "reason": "RFC 7523 §3.2: クライアント認証の JWT が無効なときのエラー（invalid_client）",
+      "reason": "RFC 7523 §3.2: クライアント認証 JWT が無効なときのエラー（invalid_client）",
       "excerpt": "   If the client JWT is not valid, the authorization server constructs\n   an error response as defined in OAuth 2.0 [RFC6749].  The value of\n   the \"error\" parameter MUST be the \"invalid_client\" error code.  The\n   authorization server MAY include additional information regarding the\n   reasons the JWT was considered invalid using the \"error_description\"\n   or \"error_uri\" parameters."
     },
     {

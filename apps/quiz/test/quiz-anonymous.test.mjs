@@ -209,3 +209,58 @@ test('all twenty NIST SP 800-207 files are listed for the PDF and answerable wit
     assert.equal(app.executions.size, 0);
   } finally { await app.mf.dispose(); }
 });
+
+test('all six RFC 10070 files cite the stored texts and are answerable without Access or importing', async () => {
+  const app = await startQuizWorker({ access: false });
+  try {
+    const call = app.anonymousClient();
+    // リーダーの「問題を解く」は、RFC 番号から仕様 ID（rfc-10070）を作って一覧を開く。
+    const list = await (await call('/api/question-sets?spec=rfc-10070')).json();
+    assert.equal(list.sets.length, 6);
+    assert.equal(list.sets.filter((set) => set.effort === 'quick').length, 3);
+    const sources = new Map();
+    const lines = async (path) => {
+      if (!sources.has(path)) sources.set(path, (await readFile(new URL(`../../../${path}`, import.meta.url), 'utf8')).split('\n'));
+      return sources.get(path);
+    };
+    let count = 0;
+    for (const set of list.sets) {
+      const file = set.revision.path.split('/').at(-1);
+      const artifact = JSON.parse(await readFile(new URL(`../questions/spec/${file}`, import.meta.url), 'utf8'));
+      assert.equal(artifact.spec.path, 'rfcs/rfc10070.txt', file);
+      // 更新される側の RFC など、関連する仕様の本文も出典にしている。どの出典も、保存している本文の行と一致する。
+      for (const ref of artifact.references) {
+        assert.equal(ref.excerpt, (await lines(ref.path)).slice(ref.startLine - 1, ref.endLine).join('\n'), `${file}: ${ref.id} cites the stored text`);
+      }
+      // 実装問題はコード読解で開始し、すべての正解を保存済みの解答で即時採点する。
+      const start = await call(`/api/question-sets/${set.id}/attempts`, { method: 'POST', body: { implementationMode: 'reading' } });
+      assert.equal(start.status, 201);
+      const attempt = await start.json();
+      assert.deepEqual(attempt.set.questions.map((q) => q.id), artifact.questions.map((q) => q.id));
+      for (const question of attempt.set.questions.filter(isImmediate)) {
+        const solution = artifact.solutions[question.id];
+        const result = await call(`/api/attempts/${attempt.id}/instant-answers`, { method: 'POST', body: {
+          questionId: question.id, answer: question.implementationMode === 'reading' ? solution.mobileAnswer : solution.answer,
+        } });
+        assert.equal(result.status, 200, `${file}: ${question.id}`);
+        assert.equal((await result.json()).results.at(-1).score, question.points, `${file}: ${question.id}`);
+      }
+      const written = attempt.set.questions.filter((q) => !isImmediate(q));
+      if (written.length) {
+        const saved = await call(`/api/attempts/${attempt.id}/answers`, { method: 'POST', body: {
+          answers: Object.fromEntries(written.map((q) => [q.id, 'aud を認可サーバーの発行者識別子だけにし、それ以外を拒否する。'])),
+        } });
+        assert.equal(saved.status, 200, file);
+        assert.equal((await saved.json()).status, 'saved');
+      } else if (artifact.effort === 'quick') {
+        // サクッと解くセットは選択式だけなので、最後の 1 問で採点まで終わる。
+        const done = await (await call(`/api/attempts/${attempt.id}`)).json();
+        assert.equal(done.status, 'graded', file);
+        assert.equal(done.results.reduce((sum, result) => sum + result.score, 0), artifact.questions.length, file);
+      }
+      count += artifact.questions.length;
+    }
+    assert.equal(count, 122);
+    assert.equal(app.executions.size, 0);
+  } finally { await app.mf.dispose(); }
+});

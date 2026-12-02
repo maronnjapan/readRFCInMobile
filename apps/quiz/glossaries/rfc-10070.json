@@ -58,7 +58,7 @@
     {"term":"TLS","description":"通信を暗号化して、途中で盗み見られたり、書き換えられたりしないようにする仕組みです。https で始まる URL の通信で使われています。"},
     {"term":"private_key_jwt","description":"クライアント認証の方式の 1 つです。クライアントが、自分の秘密鍵で署名した JWT を認可サーバーに送って、登録済みのクライアントであることを証明します。OpenID Connect が名前を定め、JWT の作り方は RFC 7523 に従います。"},
     {"term":"client_secret_jwt","description":"クライアント認証の方式の 1 つです。クライアントが、client_secret を鍵にして MAC を付けた JWT を、認可サーバーに送ります。秘密鍵で署名する private_key_jwt と同じく、JWT の作り方は RFC 7523 に従います。"},
-    {"term":"client_secret_basic","aliases":["client_secret_post"],"description":"client_secret をそのまま認可サーバーに送る、クライアント認証の方式です。client_secret_basic は HTTP の Basic 認証で、client_secret_post はリクエストの本文に入れて送ります。JWT を使わない点が、private_key_jwt や client_secret_jwt と違います。"},
+    {"term":"client_secret_basic","aliases":["client_secret_post"],"description":"client_secret をそのまま認可サーバーに送る、クライアント認証の方式です。client_secret_basic は HTTP の Authorization ヘッダーに入れて、client_secret_post はリクエストの本文に入れて送ります。JWT を使わない点が、private_key_jwt や client_secret_jwt と違います。"},
     {"term":"client_assertion","description":"クライアント認証のためのアサーションを入れる、リクエストのパラメーターです。JWT を使う場合は、ここに JWT を 1 つ入れます。"},
     {"term":"client_assertion_type","description":"client_assertion に入れたアサーションの形式を伝える、リクエストのパラメーターです。JWT の場合は、urn:ietf:params:oauth:client-assertion-type:jwt-bearer という決まった値を入れます。"},
     {"term":"assertion パラメーター","description":"アサーションを認可グラントとして送るときに使う、リクエストのパラメーターです。クライアント認証に使う client_assertion とは、別のものです。"},
@@ -100,6 +100,7 @@
     {"term":"RFC 3986","description":"URL などの書き方の決まりを定めた RFC です。2 つの値が同じかどうかを比べる方法も決めていて、単純文字列比較は、その 1 つです。"},
     {"term":"OpenID Connect","aliases":["OpenID Connect Core 1.0"],"description":"OAuth の上に、「利用者が誰か」を伝える仕組みを足した仕様です。ログインに使われます。private_key_jwt や client_secret_jwt という、クライアント認証の方式の名前も、この仕様が定めました。"},
     {"term":"OpenID","description":"OpenID Foundation という団体と、その団体が作る仕様の名前に使われている語です。OpenID Connect や OpenID Federation が、その仕様です。RFC 10070 が対処した脆弱性は、OpenID と OAuth の複数の仕様に影響するものでした。"},
+    {"term":"Errata","description":"公開した仕様の誤りを直した、訂正のまとまりです。OpenID Connect Core 1.0 は、訂正を取り込むたびに、Errata 1、Errata 2 と番号を付けた版を出しています。RFC 10070 が参照しているのは、Errata 2 を取り込んだ版です。"},
     {"term":"OpenID Federation","description":"多くの組織のサーバーやアプリが、互いを信頼できる相手かどうかを確かめるための仕様です。OpenID Connect と同じ団体が作っています。この仕様のセキュリティ分析の途中で、RFC 10070 が対処した脆弱性が見つかりました。"}
   ]
 }
