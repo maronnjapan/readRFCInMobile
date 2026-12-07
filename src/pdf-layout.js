@@ -60,10 +60,7 @@ export function layoutPdf(data, options = {}) {
   decideGutters(prepared, ctx);
   const pages = prepared.map((pp) => buildPageLines(pp, ctx));
   removeRunningLines(pages, ctx);
-  ctx.textBox = pages.map((pg) => ({
-    top: pg.lines.length ? Math.min(...pg.lines.map((l) => l.top)) : 0,
-    bottom: pg.lines.length ? Math.max(...pg.lines.map((l) => l.bottom)) : pg.h,
-  }));
+  ctx.bodyBox = bodyBoxes(pages);
   computeGeometry(pages, ctx);
   matchOutline(pages, ctx);
   let blocks = [];
@@ -508,11 +505,25 @@ function removeRunningLines(pages, ctx) {
   }
 }
 
+// ページごとの、本文 (文字と図) を置く範囲の上端と下端。前後に段落のない図の範囲を決めるのに使う。
+// 図は画像なので文字として取り出せず、ページの先頭 (末尾) にある図は、そのページの文字の範囲に入らない。
+// そのため、ほかのページで本文が始まる (終わる) 位置まで広げる
+function bodyBoxes(pages) {
+  const extent = (pg) => (pg.lines.length ? { top: Math.min(...pg.lines.map((l) => l.top)), bottom: Math.max(...pg.lines.map((l) => l.bottom)) } : null);
+  const boxes = pages.map(extent);
+  const filled = boxes.filter(Boolean);
+  // 表紙や、章の終わりで余白の多いページに引きずられないよう、端から 1 割のところを取る
+  const top = percentile(filled.map((b) => b.top), 0.1);
+  const bottom = percentile(filled.map((b) => b.bottom), 0.9);
+  return boxes.map((b, i) => (b ? { top: Math.min(b.top, top), bottom: Math.max(b.bottom, bottom) } : { top: 0, bottom: pages[i].h }));
+}
+
 // ---------- 段組の幾何 (左端・右端・行間) ----------
 
 function computeGeometry(pages, ctx) {
   const gaps = [];
   const justified = [0, 0];
+  const edges = { F: [], L: [], R: [] };
   for (const pg of pages) {
     pg.cols = {};
     for (const col of ['F', 'L', 'R']) {
@@ -522,6 +533,7 @@ function computeGeometry(pages, ctx) {
       const left = body.length ? mode(body.map((l) => [round(l.x0, 1), 1])) : Math.min(...ls.map((l) => l.x0));
       const right = body.length ? percentile(body.map((l) => l.x1), 0.9) : Math.max(...ls.map((l) => l.x1));
       pg.cols[col] = { left, right, width: Math.max(1, right - left) };
+      if (body.length >= 5) edges[col].push({ left, right });
       for (let i = 1; i < ls.length; i++) {
         const a = ls[i - 1];
         const b = ls[i];
@@ -535,6 +547,11 @@ function computeGeometry(pages, ctx) {
   }
   ctx.lineGap = mode(gaps) || ctx.bodySize * 1.2;
   ctx.justified = justified[0] > (justified[0] + justified[1]) * 0.6;
+  // 文書全体での段の左端・右端 (本文の行が十分にあるページから)。行の少ないページの図の幅に使う
+  ctx.colGeo = {};
+  for (const [col, list] of Object.entries(edges)) {
+    if (list.length) ctx.colGeo[col] = { left: mode(list.map((e) => [round(e.left, 1), 1])), right: percentile(list.map((e) => e.right), 0.5) };
+  }
 }
 
 // ---------- しおり (アウトライン) と見出しの対応付け ----------
@@ -997,9 +1014,13 @@ function attachFloats(blocks, ctx) {
   const regionFor = (zoneTop, zoneBottom, b) => {
     const pg = pageOf(b);
     const geo = b.geo || { left: 0, right: pg.w };
+    // ページに本文の行が少ないと段の幅を狭く見積もるので、文書全体の段の幅まで広げる
+    const doc = ctx.colGeo[b.col] || geo;
+    const left = Math.min(geo.left, doc.left);
+    const right = Math.max(geo.right, doc.right);
     const full = b.col === 'F';
-    const x0 = full ? Math.min(geo.left, b.x0) : geo.left;
-    const x1 = full ? Math.max(geo.right, b.x1) : geo.right;
+    const x0 = full ? Math.min(left, b.x0) : left;
+    const x1 = full ? Math.max(right, b.x1) : right;
     return { page: b.page, x0: Math.max(0, x0 - 4), x1: Math.min(pg.w, x1 + 4), y0: Math.max(0, zoneTop), y1: Math.min(pg.h, zoneBottom) };
   };
   const sameCol = (a, b) => a && b && a.page === b.page && a.col === b.col;
@@ -1019,7 +1040,7 @@ function attachFloats(blocks, ctx) {
         k--;
       }
       const prev = k >= 0 && sameCol(out[k], c) ? out[k] : null;
-      const limit = prev ? prev.bottom : ctx.textBox[c.page].top - 2;
+      const limit = prev ? prev.bottom : ctx.bodyBox[c.page].top - 2;
       if (top === null && c.top - limit > L * 2.5) top = limit + 2;
       if (top === null) return null;
       // 図の線は文字より外に広がっていることが多いので、前の段落との間の余白まで広げる
@@ -1035,7 +1056,7 @@ function attachFloats(blocks, ctx) {
         k++;
       }
       const next = k < out.length && sameCol(out[k], c) ? out[k] : null;
-      const limit = next ? next.top : ctx.textBox[c.page].bottom + 2;
+      const limit = next ? next.top : ctx.bodyBox[c.page].bottom + 2;
       if (bottom === null && limit - c.bottom > L * 2.5) bottom = limit - 2;
       if (bottom === null) return null;
       return { region: regionFor(c.bottom + 2, Math.max(Math.min(limit - 1, bottom + L * 0.5), bottom + 1), c), taken };
@@ -1063,8 +1084,8 @@ function attachFloats(blocks, ctx) {
   const kept = out.filter((b) => b && !b.attached);
   return kept.map((b, i) => {
     if (b.type !== 'zone') return b;
-    const prev = sameCol(kept[i - 1], b) ? kept[i - 1].bottom : ctx.textBox[b.page].top - 2;
-    const next = sameCol(kept[i + 1], b) ? kept[i + 1].top : ctx.textBox[b.page].bottom + 2;
+    const prev = sameCol(kept[i - 1], b) ? kept[i - 1].bottom : ctx.bodyBox[b.page].top - 2;
+    const next = sameCol(kept[i + 1], b) ? kept[i + 1].top : ctx.bodyBox[b.page].bottom + 2;
     const y0 = Math.min(Math.max(prev + 1, b.top - L * 0.4), b.top - 1);
     const y1 = Math.max(Math.min(next - 1, b.bottom + L * 0.4), b.bottom + 1);
     return { ...b, type: 'figure', region: regionFor(y0, y1, b), zoneText: b.lines.map((l) => l.text) };

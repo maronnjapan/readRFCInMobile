@@ -144,6 +144,52 @@ test('NIST-like tagged PDF: headings from tags and bookmarks, tables, lists, cod
   assert.match(tocHtml, /href="#section-2\.1"/);
 });
 
+// 図が画像 (文字を取り出せない) で、ページの先頭にあるとき。ランニングヘッダーを除くと、キャプションがページの最初の文字になる
+test('image figures at the top of a page, and a page that holds only a caption above its figure', () => {
+  const body = 'This is an ordinary line of body text that runs across the whole width of the page';
+  const lines = (from, n) => Array.from({ length: n }, (_, k) => ({ s: `${body} ${k}.`, x: 72, y: from + k * 14, w: 468, h: 10, f: 0 }));
+  const page = (i, items) => ({
+    w: 612,
+    h: 792,
+    items: [{ s: 'Example Report on Figures', x: 72, y: 50, w: 150, h: 9, f: 0 }, ...items, { s: String(i + 1), x: 300, y: 750, w: 6, h: 10, f: 0 }],
+  });
+  const data = {
+    numPages: 5,
+    info: { title: '', author: '' },
+    fonts: [{ id: 'f1', family: 'serif' }],
+    elems: [],
+    pages: [
+      page(0, lines(100, 40)),
+      page(1, lines(100, 40)),
+      // 図 (画像) がページの上から 300pt まであり、その下にキャプションと本文
+      page(2, [{ s: 'Figure 1: Overview of the system', x: 230, y: 300, w: 152, h: 10, f: 0 }, ...lines(330, 20)]),
+      // キャプションだけのページ (その下の図は画像)
+      page(3, [{ s: 'Exhibit A: Decision diagram for readers', x: 72, y: 100, w: 190, h: 10, f: 0 }]),
+      page(4, lines(100, 40)),
+    ],
+  };
+  const doc = layoutPdf(data);
+  const figures = collect(doc, 'figure');
+
+  const fig1 = figures.find((f) => f.caption && f.caption.label === 'Figure 1');
+  assert.ok(fig1, 'Figure 1 is a figure, not a centered paragraph');
+  assert.equal(fig1.caption.text, 'Overview of the system');
+  assert.equal(fig1.region.page, 2);
+  assert.ok(fig1.region.y0 < 92, `the figure starts where the body starts on other pages (y0 = ${fig1.region.y0})`);
+  assert.ok(fig1.region.y0 > 55, 'but below the running header');
+  assert.ok(fig1.region.y1 > 280 && fig1.region.y1 < 293, `and ends above the caption (y1 = ${fig1.region.y1})`);
+
+  const exA = figures.find((f) => f.caption && f.caption.label === 'Exhibit A');
+  assert.ok(exA, 'Exhibit A is a figure');
+  assert.equal(exA.region.page, 3);
+  assert.ok(exA.region.y0 > 100, 'the figure is below the caption');
+  assert.ok(exA.region.y1 > 640 && exA.region.y1 < 740, `down to where the body ends on other pages, above the page number (y1 = ${exA.region.y1})`);
+  assert.ok(exA.region.x0 <= 72 && exA.region.x1 >= 540, `as wide as the text on other pages, not just the caption (x = ${exA.region.x0}-${exA.region.x1})`);
+
+  // 本文の段落はそのまま
+  assert.ok(collect(doc, 'para').every((p) => !/^(Figure|Exhibit)/.test(p.text)));
+});
+
 test('rendering PDF documents: header, figure placeholders, notes and numeric citations', () => {
   const doc = layoutPdf(load('two-column.json'));
   const { html } = renderDocument(doc);

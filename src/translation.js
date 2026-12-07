@@ -30,7 +30,7 @@ const LABELS = {
   ja: [
     [/^(?:Figure|Fig\.|FIGURE)\s+/, '図 '],
     [/^(?:Table|TABLE)\s+/, '表 '],
-    [/^(?:Appendix|APPENDIX|Annex|ANNEX)\s+/, '付録 '],
+    [/^(?:Appendix|APPENDIX|Annex|ANNEX|Exhibit)\s+/, '付録 '],
   ],
 };
 const localize = (s, lang) => (LABELS[lang] || []).reduce((acc, [re, to]) => acc.replace(re, to), s);

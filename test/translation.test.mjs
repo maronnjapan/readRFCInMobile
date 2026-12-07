@@ -131,6 +131,17 @@ test('PDF documents keep their figures (page regions) and only the text changes'
   assert.equal(ja.meta.title, '訳:Reading Order Reconstruction for Mobile Document Readers');
 });
 
+test('"Exhibit" caption labels become 付録 like appendices', () => {
+  const doc = {
+    meta: { kind: 'pdf', title: '' },
+    blocks: [{ type: 'figure', region: { page: 0, x0: 0, x1: 10, y0: 0, y1: 10 }, caption: { label: 'Exhibit A', text: 'Decision diagram', id: 'exhibit-a' }, alt: '' }],
+  };
+  const { doc: ja } = applyTranslation(doc, parseTranslation({ segments: [{ src: 'Decision diagram', dst: '判断フロー図' }] }));
+  assert.equal(ja.blocks[0].caption.label, '付録 A');
+  assert.equal(ja.blocks[0].caption.text, '判断フロー図');
+  assert.equal(doc.blocks[0].caption.label, 'Exhibit A', 'the original stays as it is');
+});
+
 test('a PDF filename can supply a translatable title even when it contains an underscore', () => {
   const doc = completePdfMeta({ meta: { kind: 'pdf' }, blocks: [{ type: 'para', text: 'client_id' }] }, { name: 'Client-Authentication_Guide.pdf' });
   const template = makeTemplate(doc);

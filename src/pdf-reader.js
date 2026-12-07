@@ -72,7 +72,26 @@ export async function sha256Hex(bytes) {
   }
 }
 
-// ページの一部 (図・表・数式) を切り出して画像にし、その object URL を返す
+// ページの [x0, x1] × [y0, y1] (pt) を scale 倍でキャンバスに描く
+async function renderArea(page, scale, x0, y0, x1, y1) {
+  const vp = page.getViewport({ scale, offsetX: -x0 * scale, offsetY: -y0 * scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil((x1 - x0) * scale);
+  canvas.height = Math.ceil((y1 - y0) * scale);
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
+  return canvas;
+}
+
+// 画素の並び (RGBA、幅 width) の x 列に、白でない画素 (線や文字) があるか
+function hasInk(data, width, height, x) {
+  for (let y = 0; y < height; y++) {
+    const i = (y * width + x) * 4;
+    if (data[i] < 235 || data[i + 1] < 235 || data[i + 2] < 235) return true;
+  }
+  return false;
+}
+
+// ページの一部 (図・表・数式) を切り出して画像にし、object URL と描いた範囲の大きさ (pt) を返す
 async function drawRegion(pdf, el) {
   const page = await pdf.getPage(Number(el.dataset.page) + 1);
   const [x0, y0, x1, y1] = el.dataset.region.split(',').map(Number);
@@ -80,19 +99,39 @@ async function drawRegion(pdf, el) {
   const dpr = window.devicePixelRatio || 1;
   // 拡大表示 (タップ) しても読めるよう、表示幅の 2 倍程度の解像度で描く
   const scale = Math.min(5, Math.max(1.5, ((cssW * 2) / (x1 - x0)) * Math.min(dpr, 2)));
-  const vp = page.getViewport({ scale, offsetX: -x0 * scale, offsetY: -y0 * scale });
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil((x1 - x0) * scale);
-  canvas.height = Math.ceil((y1 - y0) * scale);
-  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
+  let canvas = await renderArea(page, scale, x0, y0, x1, y1);
+  let width = x1 - x0;
+  // 図が本文の幅からはみ出していて (横に広い流れ図など)、左右の端に線や文字がかかっているときは、
+  // ページの幅で描き直し、白い列が現れるところまで広げて切り出す
+  const edge = (x) => hasInk(canvas.getContext('2d').getImageData(x, 0, 1, canvas.height).data, 1, canvas.height, 0);
+  if (edge(0) || edge(canvas.width - 1)) {
+    const band = await renderArea(page, scale, 0, y0, page.getViewport({ scale: 1 }).width, y1);
+    const { data } = band.getContext('2d').getImageData(0, 0, band.width, band.height);
+    const ink = (x) => hasInk(data, band.width, band.height, x);
+    const cx0 = Math.max(0, Math.floor(x0 * scale));
+    const cx1 = Math.min(band.width, Math.ceil(x1 * scale));
+    let left = cx0;
+    let right = cx1;
+    while (left > 0 && ink(left - 1)) left--;
+    while (right < band.width && ink(right)) right++;
+    // 広げた側には少し余白を付ける
+    const pad = Math.round(2 * scale);
+    if (left < cx0) left = Math.max(0, left - pad);
+    if (right > cx1) right = Math.min(band.width, right + pad);
+    canvas = document.createElement('canvas');
+    canvas.width = right - left;
+    canvas.height = band.height;
+    canvas.getContext('2d').drawImage(band, left, 0, canvas.width, band.height, 0, 0, canvas.width, band.height);
+    width = canvas.width / scale;
+  }
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  return blob ? URL.createObjectURL(blob) : null;
+  return blob ? { url: URL.createObjectURL(blob), width, height: y1 - y0 } : null;
 }
 
 // 図・表・数式の領域を、画面に近づいたときにページから切り出して描く。
 // 原文と日本語訳を切り替えて描き直しても、同じ領域の画像は使い回す
 export function createRegionRenderer(pdf) {
-  const images = new Map(); // "ページ|領域" → Promise<object URL | null>
+  const images = new Map(); // "ページ|領域" → Promise<{ url, width, height } | null>
   let detach = null;
   const image = (el) => {
     const key = `${el.dataset.page}|${el.dataset.region}`;
@@ -114,17 +153,23 @@ export function createRegionRenderer(pdf) {
     const show = async (el) => {
       if (el.dataset.drawn) return;
       el.dataset.drawn = '1';
-      const url = await image(el);
+      const pic = await image(el);
       if (!alive) return;
-      if (!url) {
+      if (!pic) {
         el.classList.add('failed');
         el.textContent = '図を描画できませんでした';
         return;
       }
+      const [x0, , x1] = el.dataset.region.split(',').map(Number);
+      if (Math.abs(pic.width - (x1 - x0)) > 0.5) {
+        // 本文の幅からはみ出した図は横に広げて描いたので、枠の縦横比を合わせる
+        el.style.aspectRatio = `${pic.width.toFixed(1)} / ${pic.height.toFixed(1)}`;
+        el.style.maxWidth = `${Math.round(pic.width * 1.6)}px`;
+      }
       const img = new Image();
       img.alt = el.getAttribute('aria-label') || '';
       img.decoding = 'async';
-      img.src = url;
+      img.src = pic.url;
       el.replaceChildren(img);
       el.classList.add('drawn');
     };
@@ -156,7 +201,7 @@ export function createRegionRenderer(pdf) {
   const destroy = () => {
     detach?.();
     detach = null;
-    for (const p of images.values()) p.then((url) => url && URL.revokeObjectURL(url));
+    for (const p of images.values()) p.then((pic) => pic && URL.revokeObjectURL(pic.url));
     images.clear();
   };
   return { attach, destroy };
