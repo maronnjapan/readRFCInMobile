@@ -10,7 +10,7 @@
     "title": "OIDF-Responsible-Disclosure-Notice-on-Security-Vulnerability-for-private_key_jwt",
     "pages": 10
   },
-  "note": "AI による日本語訳 (2026-12-07)。公式の訳ではありません。原文と食い違う場合は原文を優先してください。概要・影響・対策を中心とした抄訳です。付録 A の判断フロー図は原文 PDF にあります。付録 B の本文は英語で表示します。勧告と更新予定は通知当時の内容です。",
+  "note": "AI による日本語訳 (2026-12-07)。公式の訳ではありません。原文と食い違う場合は原文を優先してください。勧告と仕様の記述は通知当時の内容です。付録 B の具体的な再現手順は原文で表示します。付録 A の判断フローと付録 B の補足訳はこちらです。 https://github.com/maronnjapan/readRFCInMobile/blob/main/pdfs/ja/c77f88fa2928dc42-appendices.md",
   "segments": [
     {"src": "OIDF-Responsible-Disclosure-Notice-on-Security-Vulnerability-for-private_key_jwt", "dst": "private_key_jwt のセキュリティ脆弱性に関する OIDF の責任ある開示通知"},
     {"src": "OpenID Foundation\n5000 Executive Parkway Suite 302\nSan Ramon, CA 94583\nUnited States", "dst": "OpenID Foundation\n5000 Executive Parkway Suite 302\nSan Ramon, CA 94583\n米国"},
@@ -62,6 +62,31 @@
     {"src": "Acknowledgements", "dst": "謝辞"},
     {"src": "Sincere thanks to Pedram Hosseyni, Ralf Küsters, and Tim Würtele of the University of Stuttgart for their due diligence as part of a formal security analysis project that led to identification of this security vulnerability. We are also grateful to the FAPI WG and A/B Connect WG co-chairs, editors, and a few key individuals from the FAPI and A/B Connect WG who have helped identify the risks and a responsible remediation plan that will support the community responsibly and effectively. This discovery is an example of the value of security analysis, academic and SDO partnership, cross SDO partnership, and community collaboration.", "dst": "形式手法を用いたセキュリティ分析に取り組み、この脆弱性を発見したシュトゥットガルト大学の Pedram Hosseyni、Ralf Küsters、Tim Würtele に心から感謝する。リスクを特定し、コミュニティで責任ある効果的な対応を進めるための計画づくりに協力した FAPI と A/B Connect の両ワーキンググループの共同議長、編集者、関係者にも感謝する。この発見は、セキュリティ分析、学術機関と標準化団体との連携、標準化団体同士の連携、コミュニティの協力の価値を示す一例である。"},
     {"src": "Exhibit A: Decision Diagram for Implementers", "dst": "付録 A 実装者向けの判断フロー図"},
-    {"src": "Exhibit B: Full Description of the Security Vulnerability Issue", "dst": "付録 B セキュリティ脆弱性の詳細"}
+    {"src": "Exhibit B: Full Description of the Security Vulnerability Issue", "dst": "付録 B セキュリティ脆弱性の詳細"},
+    {"src": "We start with the necessary preconditions for the attack, followed by a general description, and conclude with some concrete examples.", "dst": "まず攻撃に必要な前提条件を示し、次に全体像を説明し、最後に具体例を挙げる。"},
+    {"src": "Preconditions", "dst": "前提条件"},
+    {"src": "The attack requires the following preconditions:", "dst": "この攻撃には次の前提条件がある:"},
+    {"src": "C uses multiple Authorization Servers and one of them is corrupted/controlled by the attacker. In the following, we denote this attacker-controlled Authorization Server by ASatt.", "dst": "C は複数の認可サーバーを利用しており、そのうち 1 つは攻撃者に侵害されているか、攻撃者の制御下にある。以下では、この攻撃者の制御下にある認可サーバーを ASatt と呼ぶ。"},
+    {"src": "AShon and C accept/use the private_key_jwt client authentication mechanism.", "dst": "AShon は private_key_jwt によるクライアント認証を受け入れ、C はその方式を利用する。"},
+    {"src": "C uses the same key pair to authenticate at multiple Authorization Servers (at least at AShon and ASatt).", "dst": "C は複数の認可サーバーでの認証に同じ鍵ペアを使用する。少なくとも AShon と ASatt がこれに含まれる。"},
+    {"src": "When creating the private key JWT for an Authorization Server, C adds some endpoint of that Authorization Server to the audience of the JWT, e.g., the token endpoint.", "dst": "C は認可サーバー向けの private_key_jwt アサーションを作成する際、その認可サーバーのエンドポイントを JWT のオーディエンスに含める。たとえば、トークンエンドポイントを指定する。"},
+    {"src": "Attacker Obtaining Private Key JWTs", "dst": "攻撃者による private_key_jwt アサーションの取得"},
+    {"src": "For the following description, we assume that C uses the token endpoint of the Authorization Server as part of the audience value of private key JWTs. We also assume that AShon accepts its own token endpoint as an audience value. However, we emphasize that the attack is not limited to these exact values.", "dst": "以下の説明では、C が認可サーバーのトークンエンドポイントを private_key_jwt アサーションのオーディエンス値に含め、AShon が自身のトークンエンドポイントをオーディエンス値として受け入れると仮定する。影響はこれらの特定の値に限られない。"},
+    {"src": "Examples", "dst": "例"},
+    {"src": "For illustrating the attack, we now give some concrete examples showing how the attacker can obtain such private key JWTs. Note that these are just examples, not an exhaustive list of possibilities.", "dst": "この攻撃を説明するため、攻撃者がこのような private_key_jwt アサーションを取得する場合の具体例をいくつか示す。これらは起こり得る事例の一部である。"},
+    {"src": "Example 1: OpenID Connect and Pushed Authorization Requests.", "dst": "例 1　OpenID Connect とプッシュ型認可リクエスト"},
+    {"src": "In line with the requirements stated previously, we assume that C and AShon use and accept private key JWTs at the PAR and token endpoints. The PAR RFC explicitly permits Clients to use the token endpoint as the audience value of a private key JWT, and Authorization Servers are required to accept their token endpoint as audience value at the PAR endpoint.", "dst": "前述の条件に沿って、C は PAR エンドポイントとトークンエンドポイントで private_key_jwt アサーションを使い、AShon はそれを受け入れると仮定する。当時の PAR の RFC では、クライアントが private_key_jwt アサーションのオーディエンス値にトークンエンドポイントを使うことを明示的に認めており、認可サーバーは PAR エンドポイントで自身のトークンエンドポイントをオーディエンス値として受け入れる必要があった。"},
+    {"src": "Example 1 - Part 1: C registers at AShon", "dst": "例 1 のパート 1　C が AShon に登録する"},
+    {"src": "Honest Client registers at honest Authorization Server.", "dst": "正規のクライアントが正規の認可サーバーに登録する。"},
+    {"src": "Example 1 - Part 2: C registers at ASatt", "dst": "例 1 のパート 2　C が ASatt に登録する"},
+    {"src": "Figure 2: Honest Client registers at malicious Authorization Server.", "dst": "図 2　正規のクライアントが悪意ある認可サーバーに登録する。"},
+    {"src": "Example 1 - Part 3: Attacker obtains private key JWT", "dst": "例 1 のパート 3　攻撃者が private_key_jwt アサーションを取得する"},
+    {"src": "Example 2: Client-Initiated Backchannel Authentication Flow (CIBA).", "dst": "例 2　Client-Initiated Backchannel Authentication Flow (CIBA)"},
+    {"src": "Example 3: Token Revocation.", "dst": "例 3　トークン失効"},
+    {"src": "Examples of Client Impersonation", "dst": "クライアントへのなりすましの例"},
+    {"src": "In the previous section, we described how the attacker can obtain valid private key JWTs that it can use to impersonate honest Clients, a situation which must be prevented. For illustration, we now show some examples for such an impersonation.", "dst": "前の節では、攻撃者が正規のクライアントになりすますために使用できる有効な private_key_jwt アサーションを取得する場合を説明した。これは防ぐ必要がある。ここからは、なりすましの具体例をいくつか示す。"},
+    {"src": "Figure 4: The attacker uses the private key JWTs obtained before to impersonate C towards AShon.", "dst": "図 4　攻撃者が先に取得した private_key_jwt アサーションを使い、AShon に対して C になりすます。"},
+    {"src": "Example 2: Client Credentials Grant.", "dst": "例 2　クライアントクレデンシャルグラント"},
+    {"src": "Example 3: Client-Initiated Backchannel Authentication Flow (CIBA).", "dst": "例 3　Client-Initiated Backchannel Authentication Flow (CIBA)"}
   ]
 }

@@ -137,7 +137,7 @@ GitHub に翻訳ファイルを置くと、その文書を原文と日本語訳�
   "version": 1,
   "lang": "ja",
   "source": { "type": "rfc", "number": 7591, "title": "OAuth 2.0 Dynamic Client Registration Protocol" },
-  "note": "（任意）題名の下に表示する注記。翻訳者や翻訳した日など",
+  "note": "（任意）題名の下に表示する注記。翻訳者や翻訳した日など。URL はリンクになります",
   "segments": [
     {"src": "OAuth 2.0 Dynamic Client Registration Protocol", "dst": "OAuth 2.0 動的クライアント登録プロトコル"},
     {"src": "Abstract", "dst": "概要"},
@@ -166,7 +166,7 @@ node scripts/translation.mjs template rfc 7591   # 既存のファイルの訳�
 
 ### 収録済みの日本語訳
 
-このリポジトリには、次の 10 件の日本語訳を収録しています。OIDF の通知は概要・影響・対策を中心とした抄訳です。
+このリポジトリには、次の 10 件の日本語訳を収録しています。OIDF の通知は、本文、付録 A の判断フロー、付録 B の前提条件や影響などを日本語で読めます。
 
 | 文書 | 翻訳ファイル | 原文の利用条件 |
 | --- | --- | --- |
@@ -179,9 +179,9 @@ node scripts/translation.mjs template rfc 7591   # 既存のファイルの訳�
 | [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) OAuth 2.0 Demonstrating Proof of Possession (DPoP) | `rfcs/ja/rfc9449.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and Assertion-Based Authorization Grants | `rfcs/ja/rfc10070.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [NIST SP 800-207](https://doi.org/10.6028/NIST.SP.800-207) Zero Trust Architecture（`pdfs/NIST.SP.800-207.pdf`） | `pdfs/ja/0290d6ece2487428.json` | 米国政府 (NIST) の刊行物で、米国内では著作権による保護を受けません |
-| [OpenID Foundation の `private_key_jwt` 脆弱性に関する開示通知](https://openid.net/notice-of-a-security-vulnerability/)（2025 年 1 月 24 日付） | [`pdfs/ja/c77f88fa2928dc42.json`](pdfs/ja/c77f88fa2928dc42.json)（抄訳） | 原文の権利は OpenID Foundation に帰属します |
+| [OpenID Foundation の `private_key_jwt` 脆弱性に関する開示通知](https://openid.net/notice-of-a-security-vulnerability/)（2025 年 1 月 24 日付） | [リーダー用の翻訳ファイル](pdfs/ja/c77f88fa2928dc42.json)・[付録の補足訳](pdfs/ja/c77f88fa2928dc42-appendices.md) | 原文の権利は OpenID Foundation に帰属します |
 
-OIDF の通知は 2025 年 2 月 25 日に一般公開されました。抄訳の勧告と更新予定は通知当時の内容です。付録 A の図は複数の認可サーバーでの鍵の共用や mTLS によるクライアントの識別などを確認するための資料です。現在の `aud` の要件は [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) を参照してください。通知の本文では JAR を「RFC 9191」と記載していますが、正しい番号は [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101) です。
+OIDF の通知は 2025 年 2 月 25 日に一般公開されました。付録 B の具体的な再現手順は、リーダーで原文を表示します。通知で述べられている勧告と更新予定は当時の内容です。現在の `aud` の要件は RFC 10070 を参照してください。通知に「RFC 9191」とある JAR の仕様は RFC 9101 です。 [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) · [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)
 
 AI が作成した翻訳で、公式の訳ではありません。正確さが必要な場面では原文を参照してください。誤訳や不自然な箇所は、JSON の `dst` を直接直せます。
 
