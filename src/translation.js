@@ -49,9 +49,12 @@ function walkTexts(doc, visit, { labels } = {}) {
     });
     if (labels && cap.label) cap.label = localize(cap.label, labels);
   };
-  text(meta.title, (t) => {
-    meta.title = t;
-  });
+  // PDF の題名はファイル名から補われることがあるため、識別子の見た目でも訳す。
+  if (typeof meta.title === 'string' && /\p{L}/u.test(meta.title)) {
+    visit(meta.title, (t) => {
+      meta.title = t;
+    });
+  }
   let inAddresses = false;
   const blocks = (list, depth) => {
     for (const b of list || []) {

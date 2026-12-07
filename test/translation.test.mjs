@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseRfc } from '../src/rfc-parser.js';
 import { layoutPdf } from '../src/pdf-layout.js';
+import { completePdfMeta } from '../src/pdf-reader.js';
 import { renderDocument, renderInline } from '../src/render.js';
 import {
   FORMAT,
@@ -128,6 +129,16 @@ test('PDF documents keep their figures (page regions) and only the text changes'
   assert.match(b.html, /<span class="caplabel">図 1<\/span>: 訳:The three stages of the reconstruction pipeline\./);
   assert.match(b.html, /<span class="caplabel">表 1<\/span>/);
   assert.equal(ja.meta.title, '訳:Reading Order Reconstruction for Mobile Document Readers');
+});
+
+test('a PDF filename can supply a translatable title even when it contains an underscore', () => {
+  const doc = completePdfMeta({ meta: { kind: 'pdf' }, blocks: [{ type: 'para', text: 'client_id' }] }, { name: 'Client-Authentication_Guide.pdf' });
+  const template = makeTemplate(doc);
+  assert.deepEqual(template.segments, [{ src: 'Client-Authentication_Guide', dst: '' }]);
+  template.segments[0].dst = 'クライアント認証ガイド';
+  const { doc: ja } = applyTranslation(doc, template);
+  assert.equal(ja.meta.title, 'クライアント認証ガイド');
+  assert.equal(ja.blocks[0].text, 'client_id');
 });
 
 test('Japanese references in translated text become links', () => {
