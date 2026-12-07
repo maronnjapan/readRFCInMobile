@@ -9,6 +9,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # 公開の前に、上げた成果物が一覧に出たかを確かめるため
+  actions: read
 
 concurrency:
   group: pages
@@ -25,12 +27,15 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  deploy:
-    needs: test
+  # 公開するファイルを作り、成果物として上げる。公開は deploy ジョブで行う。
+  # 上げた直後に同じジョブで公開すると、成果物がまだ一覧に出ておらず
+  # 「No artifacts named "github-pages" were found」で失敗することがあるため、ジョブを分けている。
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      # 成果物の名前は試行ごとに変える。同じ実行の中に同じ名前の成果物が 2 つあると公開が失敗するため
+      # (「Re-run all jobs」では作り直した成果物を、「Re-run failed jobs」では前の試行の成果物を公開する)
+      artifact: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,6 +53,31 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
+
+  deploy:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # 成果物が一覧に出るまで待つ (最大 2 分)
+      - name: Wait for the Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.build.outputs.artifact }}
+        run: |
+          for i in $(seq 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT" --jq .total_count || echo 0)
+            echo "成果物 $ARTIFACT: $n 件"
+            if [ "$n" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::成果物 $ARTIFACT が一覧に 1 件だけ出る状態にならなかった (最後の件数: $n)"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
