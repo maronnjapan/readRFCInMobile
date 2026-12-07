@@ -5,7 +5,10 @@
     "pages": 10,
     "size": 877996,
     "sha256": "c77f88fa2928dc42cc1ae7435b1253ab6181cebc46c99ed5bfab8b704df8ce9d",
-    "url": ""
+    "url": "",
+    "translations": {
+      "ja": "private_key_jwt のセキュリティ脆弱性に関する OIDF の責任ある開示通知"
+    }
   },
   {
     "file": "NIST.SP.800-207.pdf",
