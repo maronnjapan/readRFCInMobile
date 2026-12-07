@@ -166,7 +166,7 @@ node scripts/translation.mjs template rfc 7591   # 既存のファイルの訳�
 
 ### 収録済みの日本語訳
 
-このリポジトリには、次の 10 件の日本語訳を収録しています。OIDF の通知は、本文、付録 A の判断フロー、付録 B の前提条件や影響などを日本語で読めます。
+このリポジトリには、次の 10 件の日本語訳を収録しています。OIDF の通知は、本文と付録をすべて日本語で読めます。画像になっている図（付録 A の判断フロー図と付録 B の図 1 ～ 4）はリーダーでは原文のまま表示し、図の中の文字の訳は別のページにまとめています。
 
 | 文書 | 翻訳ファイル | 原文の利用条件 |
 | --- | --- | --- |
@@ -179,9 +179,9 @@ node scripts/translation.mjs template rfc 7591   # 既存のファイルの訳�
 | [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) OAuth 2.0 Demonstrating Proof of Possession (DPoP) | `rfcs/ja/rfc9449.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and Assertion-Based Authorization Grants | `rfcs/ja/rfc10070.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [NIST SP 800-207](https://doi.org/10.6028/NIST.SP.800-207) Zero Trust Architecture（`pdfs/NIST.SP.800-207.pdf`） | `pdfs/ja/0290d6ece2487428.json` | 米国政府 (NIST) の刊行物で、米国内では著作権による保護を受けません |
-| [OpenID Foundation の `private_key_jwt` 脆弱性に関する開示通知](https://openid.net/notice-of-a-security-vulnerability/)（2025 年 1 月 24 日付） | [リーダー用の翻訳ファイル](pdfs/ja/c77f88fa2928dc42.json)・[付録の補足訳](pdfs/ja/c77f88fa2928dc42-appendices.md) | 原文の権利は OpenID Foundation に帰属します |
+| [OpenID Foundation の `private_key_jwt` 脆弱性に関する開示通知](https://openid.net/notice-of-a-security-vulnerability/)（2025 年 1 月 24 日付） | [リーダー用の翻訳ファイル](pdfs/ja/c77f88fa2928dc42.json)・[図の訳](pdfs/ja/c77f88fa2928dc42-appendices.md) | 原文の権利は OpenID Foundation に帰属します |
 
-OIDF の通知は 2025 年 2 月 25 日に一般公開されました。付録 B の具体的な再現手順は、リーダーで原文を表示します。通知で述べられている勧告と更新予定は当時の内容です。現在の `aud` の要件は RFC 10070 を参照してください。通知に「RFC 9191」とある JAR の仕様は RFC 9101 です。 [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) · [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)
+OIDF の通知は 2025 年 2 月 25 日に一般公開されました。通知で述べられている勧告と更新予定は当時の内容です。現在の `aud` の要件は RFC 10070 を参照してください。通知に「RFC 9191」とある JAR の仕様は RFC 9101 です。 [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) · [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)
 
 AI が作成した翻訳で、公式の訳ではありません。正確さが必要な場面では原文を参照してください。誤訳や不自然な箇所は、JSON の `dst` を直接直せます。
 
@@ -337,4 +337,4 @@ test/                 パーサー・レンダラー・保存処理・PDF 解析
 
 ## ライセンス
 
-このリポジトリのコードは MIT ライセンスです。`rfcs/` と `test/fixtures/` 以下の RFC 本文は IETF Trust の著作物で、RFC の再配布条件に従って無改変で収録しています。`pdfs/` に保存した PDF の権利はそれぞれの著作者にあります。`rfcs/ja/`・`pdfs/ja/` の翻訳ファイルは利用者が用意するもので、原文の著作権はそれぞれの権利者にあります（収録している RFC 7521・RFC 7523・RFC 7591・RFC 7638・RFC 9101・RFC 9126・RFC 9449・RFC 10070 と NIST SP 800-207 の日本語訳は、上の「収録済みの日本語訳」のとおり、原文の利用条件の範囲で作成したものです）。OIDF の `private_key_jwt` 脆弱性に関する開示通知の抄訳では、原典として OpenID Foundation の公開通知を参照しています。`test/fixtures/pdf/` の PDF はテスト用に作った架空の文書です。`vendor/pdfjs/` は Mozilla の PDF.js で、Apache License 2.0 です（`vendor/pdfjs/LICENSE`）。
+このリポジトリのコードは MIT ライセンスです。`rfcs/` と `test/fixtures/` 以下の RFC 本文は IETF Trust の著作物で、RFC の再配布条件に従って無改変で収録しています。`pdfs/` に保存した PDF の権利はそれぞれの著作者にあります。`rfcs/ja/`・`pdfs/ja/` の翻訳ファイルは利用者が用意するもので、原文の著作権はそれぞれの権利者にあります（収録している RFC 7521・RFC 7523・RFC 7591・RFC 7638・RFC 9101・RFC 9126・RFC 9449・RFC 10070 と NIST SP 800-207 の日本語訳は、上の「収録済みの日本語訳」のとおり、原文の利用条件の範囲で作成したものです）。OIDF の `private_key_jwt` 脆弱性に関する開示通知の日本語訳では、原典として OpenID Foundation の公開通知を参照しています。`test/fixtures/pdf/` の PDF はテスト用に作った架空の文書です。`vendor/pdfjs/` は Mozilla の PDF.js で、Apache License 2.0 です（`vendor/pdfjs/LICENSE`）。
