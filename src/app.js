@@ -1,5 +1,5 @@
 import { parseRfc } from './rfc-parser.js';
-import { renderDocument } from './render.js';
+import { renderDocument, renderInline } from './render.js';
 import { sourceTargetIndex } from './source-location.js';
 import { normalizePdfInput, openPdf, createRegionRenderer, completePdfMeta, sha256Hex, pdfStore, fileKey, findStoredPdf, storedPdfKey, storedPdfPath } from './pdf-reader.js';
 import { parseTranslation, applyTranslation, makeTemplate, stringifyTranslation, rfcTranslationPath, pdfTranslationPath } from './translation.js';
@@ -566,7 +566,7 @@ function headActionsHtml(cur) {
     const { total, translated } = cur.tr.ja;
     const hints = [];
     if (translated < total) hints.push(`翻訳済み ${Math.floor((translated / total) * 100)}%。訳文のない部分は原文のまま表示します。`);
-    if (cur.tr.data.note) hints.push(escapeHtml(cur.tr.data.note));
+    if (cur.tr.data.note) hints.push(renderInline(String(cur.tr.data.note), {}));
     const buttons = [
       ['orig', '原文'],
       ['ja', '日本語訳'],

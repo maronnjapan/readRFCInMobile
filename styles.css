@@ -226,7 +226,7 @@ h1.rfc-title { font-size: 1.65rem; line-height: 1.3; margin: 0 0 0.6rem; letter-
 /* 原文 / 日本語訳の切り替え */
 .lang-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin: 0.5rem 0 0.75rem; }
 .lang-switch .seg button { font-size: 0.9rem; padding: 0.4rem 0.9rem; }
-.lang-switch .hint { font-size: 0.8rem; color: var(--muted); margin: 0; flex-basis: 100%; }
+.lang-switch .hint { font-size: 0.8rem; color: var(--muted); margin: 0; flex-basis: 100%; overflow-wrap: anywhere; }
 .linkbtn { border: 0; padding: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; text-align: left; }
 .linkbtn:hover { text-decoration: underline; }
 .docfoot .tr-foot { margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1em; }
