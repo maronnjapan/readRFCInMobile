@@ -2,13 +2,14 @@ import { parseRfc } from './rfc-parser.js';
 import { renderDocument, renderInline } from './render.js';
 import { sourceTargetIndex } from './source-location.js';
 import { normalizePdfInput, openPdf, createRegionRenderer, completePdfMeta, sha256Hex, pdfStore, fileKey, findStoredPdf, storedPdfKey, storedPdfPath } from './pdf-reader.js';
-import { parseTranslation, applyTranslation, makeTemplate, stringifyTranslation, rfcTranslationPath, pdfTranslationPath } from './translation.js';
-import { alternateImportedSource, decodeImportedText, ietfDraftTextUrls, importedDocumentType, IMPORTED_TEXT_MAX_BYTES, normalizeImportedUrl, parseImportedDocument, resolveIetfDraftUrl, storedTextKey } from './imported-document.js';
+import { parseTranslation, applyTranslation, makeTemplate, stringifyTranslation, rfcTranslationPath, pdfTranslationPath, textTranslationPath } from './translation.js';
+import { alternateImportedSource, decodeImportedText, ietfDraftTextUrls, importedDocumentType, IMPORTED_TEXT_MAX_BYTES, normalizeImportedUrl, parseImportedDocument, parseStructuredText, resolveIetfDraftUrl, storedTextKey } from './imported-document.js';
 import { deleteTextDocument, getTextDocument, listTextDocuments, saveTextDocument } from './text-storage.js';
 
 const SETTINGS_KEY = 'rfcreader:settings';
 const RECENT_KEY = 'rfcreader:recent';
 const POS_PREFIX = 'rfcreader:pos:';
+const STRUCTURED_POS_SUFFIX = ':structured';
 const MAX_RECENT = 20;
 
 // ---------- GitHub への保存 (Issue 経由) ----------
@@ -278,13 +279,14 @@ async function fetchRfcInfo(n) {
   }
 }
 
-// GitHub に置いた翻訳ファイル (rfcs/ja/rfcNNNN.json、pdfs/ja/<ID>.json)。
+// GitHub に置いた翻訳ファイル (rfcs/ja/rfcNNNN.json、pdfs/ja/<ID>.json、texts/ja/<ファイル名>.json)。
 // 無ければ null、あるのに読めなければ { path, error } (画面にエラーを出して原文を表示する)
 async function fetchTranslation(path) {
   let text;
   try {
-    // 置き換えたらすぐ反映されるよう、HTTP キャッシュに頼らずサーバーに確認する
-    const res = await fetch(path, { cache: 'no-cache' });
+    // 置き換えたらすぐ反映されるよう、HTTP キャッシュに頼らずサーバーに確認する。
+    // ファイル名に # や ? を含むテキストでも読めるよう、パスの各部分を URL エンコードする
+    const res = await fetch(encodePath(path), { cache: 'no-cache' });
     if (!res.ok) return null;
     text = await res.text();
   } catch {
@@ -304,6 +306,8 @@ async function fetchTranslation(path) {
     return { path, error: e.message };
   }
 }
+
+const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
 
 // ---------- 状態表示 ----------
 let statusTimer = null;
@@ -529,6 +533,7 @@ function prepareTranslation(cur, tr, lang) {
 
 function translationPathOf(cur) {
   if (cur.kind === 'rfc') return rfcTranslationPath(cur.n);
+  if (cur.kind === 'imported') return cur.structured && cur.github ? textTranslationPath(cur.github.file) : '';
   return cur.pdfId ? pdfTranslationPath(cur.pdfId) : '';
 }
 
@@ -577,7 +582,9 @@ function exportTranslation() {
   const source =
     cur.kind === 'rfc'
       ? { type: 'rfc', number: cur.n, title: meta.title || '' }
-      : { type: 'pdf', id: cur.pdfId, sha256: cur.sha256, name: cur.name, ...(cur.url ? { url: cur.url } : {}), title: meta.title || '', pages: meta.pages };
+      : cur.kind === 'imported'
+        ? { type: 'text', file: cur.github.file, sha256: cur.github.sha256, ...(cur.github.url ? { url: cur.github.url } : {}), title: meta.title || '' }
+        : { type: 'pdf', id: cur.pdfId, sha256: cur.sha256, name: cur.name, ...(cur.url ? { url: cur.url } : {}), title: meta.title || '', pages: meta.pages };
   const text = stringifyTranslation(makeTemplate(cur.doc, { source, previous: cur.tr?.data || null }));
   downloadFile(text, 'application/json', path.split('/').pop());
 }
@@ -623,7 +630,7 @@ function headActionsHtml(cur) {
     else if (REPO && cur.localText) {
       actions.push(`<button type="button" class="btn secondary small" id="download-text">添付用ファイルをダウンロード</button>${importedSaveLink(saveTextIssueUrl(), 'GitHub に保存', 'ダウンロードしたファイルを Issue に添付して送信してください。')}`);
     }
-    return actions.length ? `<p class="doc-actions">${actions.join('')}</p>` : '';
+    return (actions.length ? `<p class="doc-actions">${actions.join('')}</p>` : '') + langSwitchHtml(cur);
   }
   let html = '<p class="doc-actions"><button type="button" class="btn secondary small" id="open-quiz">問題を解く</button></p>';
   if (cur.kind === 'rfc') {
@@ -633,18 +640,21 @@ function headActionsHtml(cur) {
     const actions = pdfActions(cur.pdfKey, cur.stored, cur.name);
     if (actions) html += `<p class="doc-actions">${actions}</p>`;
   }
-  if (cur.tr?.ja) {
-    const { total, translated } = cur.tr.ja;
-    const hints = [];
-    if (translated < total) hints.push(`翻訳済み ${Math.floor((translated / total) * 100)}%。訳文のない部分は原文のまま表示します。`);
-    if (cur.tr.data.note) hints.push(renderInline(String(cur.tr.data.note), {}));
-    const buttons = [
-      ['orig', '原文'],
-      ['ja', '日本語訳'],
-    ].map(([l, label]) => `<button type="button" data-lang="${l}" aria-pressed="${cur.lang === l}">${label}</button>`);
-    html += `<div class="lang-switch"><div class="seg" role="group" aria-label="表示する言語">${buttons.join('')}</div>${hints.length ? `<p class="hint">${hints.join(' ')}</p>` : ''}</div>`;
-  }
-  return html;
+  return html + langSwitchHtml(cur);
+}
+
+// 日本語訳のある文書の、原文と日本語訳の切り替えと翻訳の進み具合
+function langSwitchHtml(cur) {
+  if (!cur.tr?.ja) return '';
+  const { total, translated } = cur.tr.ja;
+  const hints = [];
+  if (translated < total) hints.push(`翻訳済み ${Math.floor((translated / total) * 100)}%。訳文のない部分は原文のまま表示します。`);
+  if (cur.tr.data.note) hints.push(renderInline(String(cur.tr.data.note), {}));
+  const buttons = [
+    ['orig', '原文'],
+    ['ja', '日本語訳'],
+  ].map(([l, label]) => `<button type="button" data-lang="${l}" aria-pressed="${cur.lang === l}">${label}</button>`);
+  return `<div class="lang-switch"><div class="seg" role="group" aria-label="表示する言語">${buttons.join('')}</div>${hints.length ? `<p class="hint">${hints.join(' ')}</p>` : ''}</div>`;
 }
 
 function translationFootHtml(cur) {
@@ -652,7 +662,7 @@ function translationFootHtml(cur) {
   if (!path) return '';
   const code = `<code>${escapeHtml(path)}</code>`;
   // GitHub 上にあるファイルは、編集できるよう GitHub の画面へのリンクにする
-  const file = cur.tr && REPO ? `<a href="https://github.com/${REPO}/blob/main/${escapeHtml(path)}" target="_blank" rel="noopener">${code}</a>` : code;
+  const file = cur.tr && REPO ? `<a href="https://github.com/${REPO}/blob/main/${escapeHtml(encodePath(path))}" target="_blank" rel="noopener">${code}</a>` : code;
   const label = cur.tr?.data ? '日本語訳' : cur.tr ? '日本語訳のファイル (読み込めません)' : '日本語訳のファイル (未作成)';
   return `<p class="tr-foot">${label}: ${file}<button type="button" class="linkbtn" id="export-translation">翻訳用ファイル (JSON) を書き出す</button></p><p class="hint">書き出したファイルの "dst" に "src" (原文) の訳文を書き込み、GitHub の ${code} に置くと、原文と日本語訳を切り替えて読めます。</p>`;
 }
@@ -663,7 +673,7 @@ function footerHtml(cur) {
     if (cur.github) links.push(`<a href="${escapeHtml(storedTextPath(cur.github))}" target="_blank" rel="noopener">保存したファイルを開く</a>`);
     if (cur.originalUrl) links.push(`<a href="${escapeHtml(cur.originalUrl)}" target="_blank" rel="noopener">元の URL を開く</a>`);
     if (cur.url) links.push(`<a href="${escapeHtml(cur.url)}" target="_blank" rel="noopener">${cur.originalUrl ? '表示中の原稿を開く' : '元の文書を開く'}</a>`);
-    return links.join('');
+    return links.join('') + translationFootHtml(cur);
   }
   let html;
   if (cur.kind === 'rfc') {
@@ -708,7 +718,7 @@ function present({ hash = '', restore = true, anchor } = {}) {
   }
   hideStatus();
   if (ja) els.doc.lang = cur.tr.data.lang;
-  else if (cur.kind === 'rfc') els.doc.lang = 'en';
+  else if (cur.kind === 'rfc' || cur.structured) els.doc.lang = 'en';
   else els.doc.removeAttribute('lang');
   const footer = footerHtml(cur);
   els.doc.innerHTML = rendered.html + (footer ? `<footer class="docfoot">${footer}</footer>` : '');
@@ -905,9 +915,12 @@ async function fetchStoredText(entry) {
   if (!res.ok) throw new Error(`GitHub に保存した文書を取得できませんでした (HTTP ${res.status})。`);
   const url = entry.sourceUrl || entry.url;
   const bytes = await readImportedTextBytes(res);
+  const format = entry.format === 'markdown' ? 'markdown' : 'text';
+  const tr = await fetchStoredTextTranslation(entry);
   return {
     text: decodeImportedText(bytes, entry.contentType || 'application/octet-stream'),
-    format: entry.format === 'markdown' ? 'markdown' : 'text',
+    format,
+    tr,
     title: entry.title,
     url: url ? documentUrl(url)?.href : undefined,
     originalUrl: entry.sourceUrl && entry.url !== entry.sourceUrl ? normalizeImportedUrl(entry.url) : undefined,
@@ -915,6 +928,9 @@ async function fetchStoredText(entry) {
     github: entry,
   };
 }
+
+// 日本語訳 (texts/ja/<ファイル名>.json) があれば、RFC と同じ構造で表示して原文と切り替えられるようにする (Markdown は対象外)
+const fetchStoredTextTranslation = (entry) => (entry.format === 'markdown' ? null : fetchTranslation(textTranslationPath(entry.file)));
 
 async function readImportedTextBytes(res) {
   if (Number(res.headers.get('Content-Length')) > IMPORTED_TEXT_MAX_BYTES) throw new Error('テキストは 10 MiB まで読み込めます。');
@@ -1030,7 +1046,7 @@ async function showLinkedDocument(key, { hash = '', restore = true, lang = null,
     src = await loadLinkedDocument(key, storedP, storedT, detectFormat);
     if (stale()) return;
     if (src.format) {
-      showImported(src, { urlKey: key, hash, restore });
+      showImported(src, { urlKey: key, hash, restore, lang });
       return;
     }
     if (detectFormat) {
@@ -1175,13 +1191,21 @@ function downloadTextAttachment({ text, title, format }) {
   downloadFile(text, 'text/plain;charset=utf-8', `${name}.${extension}`);
 }
 
-function showImported({ text, format, title, url, originalUrl, sourceNotice, github, rfcNumber, rfcSource }, { textKey, urlKey, localText, hash, restore }) {
-  const doc = parseImportedDocument(text, { format, title, url });
+function showImported({ text, format, title, url, originalUrl, sourceNotice, github, rfcNumber, rfcSource, tr }, { textKey, urlKey, localText, hash, restore, lang = null }) {
+  // 日本語訳のあるテキストは RFC と同じ構造 (見出し・段落・目次) に組み直し、図とコードは原文の配置のまま表示する。
+  // 見出しを読み取れない文書は、配置を保った表示のままにする
+  // 題名は翻訳ファイルのひな形と同じく、保存したときの題名 (texts/index.json) を使う
+  const structured = tr?.data ? parseStructuredText(text, { title: github?.title || title }) : null;
+  const doc = structured || parseImportedDocument(text, { format, title, url });
   current = {
     kind: 'imported', doc, format, url, originalUrl, textKey, urlKey, localText, github, rfcNumber, rfcSource,
-    posKey: `${POS_PREFIX}${textKey ? `text:${textKey}` : `url:${urlKey}`}`,
+    structured: !!structured,
+    // 組み直した表示と配置を保った表示では要素の並びが違うので、読んでいた位置の保存先を分ける
+    posKey: `${POS_PREFIX}${textKey ? `text:${textKey}` : `url:${urlKey}`}${structured ? STRUCTURED_POS_SUFFIX : ''}`,
     notices: sourceNotice ? `<div class="notice">${escapeHtml(sourceNotice)}</div>` : '',
   };
+  if (structured || tr?.error) prepareTranslation(current, tr, lang);
+  else if (tr?.data) current.notices += '<div class="notice">見出しを読み取れないため、日本語訳は使わず原文の配置のまま表示しています。</div>';
   if (!present({ hash, restore })) {
     leaveDocument();
     return;
@@ -1189,7 +1213,7 @@ function showImported({ text, format, title, url, originalUrl, sourceNotice, git
   pushRecent(recentEntry());
 }
 
-async function showSavedText(key, { hash, restore }) {
+async function showSavedText(key, { hash, restore, lang = null }) {
   const token = startLoading('保存した文章', '保存した文章を読み込んでいます…');
   try {
     const siteFile = /^local:([a-f0-9]{16}):(text|markdown)$/.exec(key);
@@ -1205,11 +1229,12 @@ async function showSavedText(key, { hash, restore }) {
     } else if (local) {
       const sha256 = await sha256Hex(new TextEncoder().encode(local.text));
       const saved = sha256 && list.find((entry) => entry?.sha256 === sha256 && entry.format === local.format);
-      if (saved) record = { ...local, github: saved };
+      // 保存済みの文書と同じ本文なら、そちらの日本語訳も使えるようにする
+      if (saved) record = { ...local, github: saved, tr: await fetchStoredTextTranslation(saved) };
     }
     if (loadToken !== token) return;
     if (!record) throw new Error('このブラウザには保存されていません。');
-    showImported(record, { textKey: key, localText: local, hash, restore });
+    showImported(record, { textKey: key, localText: local, hash, restore, lang });
   } catch (e) {
     if (loadToken !== token) return;
     showStatus(`<strong>文章を開けませんでした。</strong> ${escapeHtml(e.message)}`, { error: true });
@@ -1272,6 +1297,7 @@ async function removeSavedText(cur, button) {
   }
   try {
     localStorage.removeItem(cur.posKey);
+    localStorage.removeItem(cur.posKey.endsWith(STRUCTURED_POS_SUFFIX) ? cur.posKey.slice(0, -STRUCTURED_POS_SUFFIX.length) : cur.posKey + STRUCTURED_POS_SUFFIX);
     localStorage.setItem(RECENT_KEY, JSON.stringify(loadRecent().filter((entry) => entry.text !== cur.textKey)));
   } catch {
     /* 履歴を保存できなくても本文の削除は完了している */
@@ -1373,7 +1399,7 @@ function route({ restore = true } = {}) {
     return;
   }
   if (pdf || url) showLinkedDocument(pdf || url, { hash, restore, lang, detectFormat: !pdf });
-  else if (text) showSavedText(text, { hash, restore });
+  else if (text) showSavedText(text, { hash, restore, lang });
   else if (n) showRfc(n, { hash, restore, lang });
   else showHome();
 }

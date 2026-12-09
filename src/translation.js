@@ -9,6 +9,8 @@ export const VERSION = 1;
 
 export const rfcTranslationPath = (n, lang = 'ja') => `rfcs/${lang}/rfc${n}.json`;
 export const pdfTranslationPath = (id, lang = 'ja') => `pdfs/${lang}/${id}.json`;
+// texts/ に保存したテキスト (RFC 形式の .txt) の翻訳。ファイル名から拡張子を除いたものが名前になる (draft-x-01.txt → texts/ja/draft-x-01.json)
+export const textTranslationPath = (file, lang = 'ja') => `texts/${lang}/${String(file).split('/').pop().replace(/\.(?:txt|text|md|markdown|mdown|mkd)$/i, '')}.json`;
 
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 // 空白・記号・大文字小文字の違いを無視したキー。解析の細かな変更で原文の表記が少し変わっても訳文を見つけられるようにする

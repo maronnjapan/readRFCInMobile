@@ -195,6 +195,20 @@ function renderMarkdown(text, sourceUrl) {
   return { html, toc, ids: [...ids] };
 }
 
+// 日本語訳のあるテキスト (Internet-Draft など) を、RFC と同じ構造 (見出し・段落・図・目次) に解析する。
+// 図・コード・表は原文の配置のまま (pre) 残る。RFC の体裁として読み取れる見出しがなければ null (配置を保った表示に任せる)
+// title は保存したときの題名 (texts/index.json)。本文から題名を読み取れなかったときに使う。
+// 翻訳ファイルのひな形 (scripts/lib/translation-store.mjs) も同じ関数で作るので、題名の原文はアプリと一致する。
+// requireHeading を false にすると、見出しがなくても解析結果を返す (ひな形の作成用)
+export function parseStructuredText(text, { title = '', requireHeading = true } = {}) {
+  if (!text.trim()) throw new Error('本文が空です。');
+  const doc = parseRfc(text, {});
+  if (requireHeading && !doc.blocks.some((block) => block.type === 'heading')) return null;
+  // parseRfc は題名を読み取れないと、仮の題名 "RFC" にする
+  if (!doc.meta.number && doc.meta.title === 'RFC') doc.meta.title = title.trim() || doc.meta.draftName || 'テキスト';
+  return doc;
+}
+
 export function parseImportedDocument(text, { format = 'text', title = '', url } = {}) {
   if (!text.trim()) throw new Error('本文が空です。');
   const markdown = format === 'markdown' ? renderMarkdown(text, url) : null;

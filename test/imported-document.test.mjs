@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alternateImportedSource, decodeImportedText, ietfDraftTextUrls, importedDocumentType, normalizeImportedUrl, parseImportedDocument, resolveIetfDraftUrl } from '../src/imported-document.js';
+import { readFileSync } from 'node:fs';
+import { alternateImportedSource, decodeImportedText, ietfDraftTextUrls, importedDocumentType, normalizeImportedUrl, parseImportedDocument, parseStructuredText, resolveIetfDraftUrl } from '../src/imported-document.js';
 import { renderDocument } from '../src/render.js';
+import { applyTranslation, makeTemplate } from '../src/translation.js';
 
 test('the archived workload draft falls back to the matching author revision', () => {
   const source = 'https://www.ietf.org/archive/id/draft-carleton-workload-authz-grant-02.txt';
@@ -113,4 +115,34 @@ test('Markdown treats raw tags and unsupported links as text', () => {
   assert.match(html, /<p>ラベル<\/p>/);
   assert.match(html, /<p>代替テキスト<\/p>/);
   assert.doesNotMatch(html, /<script|<iframe|<img|href="javascript:/);
+});
+
+test('a saved text with a translation is parsed into the RFC structure and keeps its figures', () => {
+  const source = readFileSync(new URL('./fixtures/v3-sample.txt', import.meta.url), 'utf8');
+  const doc = parseStructuredText(source, { title: '代替の題名' });
+  assert.ok(doc.blocks.some((block) => block.type === 'heading'));
+  assert.ok(doc.toc.length > 0);
+  assert.equal(doc.meta.title, 'A Sample Protocol in RFCXML v3 Text');
+  // 原文の図・コードは pre のまま、翻訳の対象にならない
+  const template = makeTemplate(doc, { source: { type: 'text', file: 'v3-sample.txt' } });
+  assert.ok(template.segments.length > 0);
+  const ja = applyTranslation(doc, { ...template, lang: 'ja', segments: template.segments.map((seg) => ({ ...seg, dst: `訳:${seg.src}` })) });
+  const figures = (value) => renderDocument(value).html.match(/<pre class="art[^"]*"[^>]*>[\s\S]*?<\/pre>/g) || [];
+  assert.deepEqual(figures(ja.doc), figures(doc));
+});
+
+test('a text without any heading is left to the layout-preserving view', () => {
+  assert.equal(parseStructuredText('ただのメモです。\n二行目。'), null);
+  assert.throws(() => parseStructuredText(' \n\t'), /本文が空/);
+});
+
+test('a text without a title block gets the saved title instead of the parser placeholder', () => {
+  const source = '1.  Introduction\n\n   A paragraph.\n\n2.  Details\n\n   More text.\n';
+  assert.equal(parseStructuredText(source, { title: '保存した題名' }).meta.title, '保存した題名');
+  assert.equal(parseStructuredText(source).meta.title, 'テキスト');
+  // 見出しがなくても、ひな形の作成用には解析結果を返せる
+  assert.equal(parseStructuredText('ただのメモ', { title: 'メモ', requireHeading: false }).meta.title, 'メモ');
+  // 題名を読み取れた文書は、保存した題名で上書きしない
+  const draft = readFileSync(new URL('./fixtures/v3-sample.txt', import.meta.url), 'utf8');
+  assert.equal(parseStructuredText(draft, { title: '別の題名' }).meta.title, 'A Sample Protocol in RFCXML v3 Text');
 });

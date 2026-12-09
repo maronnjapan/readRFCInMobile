@@ -19,10 +19,11 @@ import {
   translatedTitle,
   rfcTranslationPath,
   pdfTranslationPath,
+  textTranslationPath,
 } from '../src/translation.js';
 import { reindex } from '../scripts/lib/rfc-store.mjs';
 import { reindexPdfs, loadPdfIndex } from '../scripts/lib/pdf-store.mjs';
-import { rfcTemplate, pdfTemplate, textTemplate, textTranslationPath, checkTranslations } from '../scripts/lib/translation-store.mjs';
+import { rfcTemplate, pdfTemplate, textTemplate, checkTranslations } from '../scripts/lib/translation-store.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), 'utf8');
@@ -360,4 +361,18 @@ test('textTemplate and checkTranslations work on a text saved in texts/', async 
   // 翻訳できるのは .txt の原文だけ (Markdown と、ないファイルは分かりやすく断る)
   await assert.rejects(textTemplate('notes.md', { root }), /\.txt/);
   await assert.rejects(textTemplate('missing.txt', { root }), /見つかりません/);
+});
+
+test('textTemplate uses the saved title when the text has no title block, like the app does', async () => {
+  const dir = join(root, 'texts');
+  mkdirSync(dir, { recursive: true });
+  const text = '1.  Introduction\n\n   This is a paragraph.\n\n2.  Details\n\n   More text.\n';
+  writeFileSync(join(dir, 'notes-01.txt'), text);
+  writeFileSync(join(dir, 'index.json'), JSON.stringify([{ file: 'notes-01.txt', title: '保存した題名', url: '', sha256: '0', format: 'text' }]));
+  const r = await textTemplate('notes-01.txt', { root });
+  const tr = JSON.parse(readFileSync(r.file, 'utf8'));
+  assert.equal(tr.source.title, '保存した題名');
+  assert.equal(tr.segments[0].src, '保存した題名', 'the first segment is the title the app shows');
+  const check = checkTranslations(root).find((c) => c.kind === 'text' && c.name === 'notes-01.json');
+  assert.equal(check.total, r.segments);
 });
