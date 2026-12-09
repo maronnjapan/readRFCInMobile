@@ -124,6 +124,9 @@ GitHub に翻訳ファイルを置くと、その文書を原文と日本語訳�
 | --- | --- |
 | RFC | `rfcs/ja/rfcNNNN.json`（例: `rfcs/ja/rfc7591.json`） |
 | PDF | `pdfs/ja/<ID>.json`。ID は PDF ファイルの SHA-256 の先頭 16 文字（小文字の 16 進）で、同じファイルなら URL から開いても、端末のファイルとして開いても、`pdfs/` に保存したものを開いても同じです |
+| 保存したテキスト | `texts/ja/<保存したファイル名から拡張子を除いたもの>.json`（例: `texts/ja/draft-carleton-workload-authz-grant-02.json`）。RFC と同じ体裁の `.txt`（Internet-Draft など）が対象です |
+
+`texts/` のテキストの翻訳ファイルは、ひな形の作成（`node scripts/translation.mjs template text draft-carleton-workload-authz-grant-02.txt`）と検査（`check`）に対応しています。ただし、リーダーの画面ではまだ原文と日本語訳を切り替えられません（保存したテキストは原文の配置のまま表示するため）。
 
 翻訳ファイルがある文書を開くと、上部のバーに「日本語」（日本語訳を表示中は「原文」）、題名の下に「原文 / 日本語訳」の切り替えが出ます。切り替えても読んでいた箇所はそのままです。次に翻訳のある文書を開くときは最後に選んだほうで表示します（表示設定の「日本語訳がある文書」でも選べます）。`?rfc=7591&lang=ja` のように URL で指定することもできます。
 
@@ -140,7 +143,7 @@ GitHub に翻訳ファイルを置くと、その文書を原文と日本語訳�
 
 1. ひな形を作ります（どちらも同じものができます）。
    - アプリ: 文書の末尾の「翻訳用ファイル (JSON) を書き出す」。PDF はこの方法が手軽です。
-   - コマンド: `node scripts/translation.mjs template rfc 7591`、`node scripts/translation.mjs template pdf paper.pdf`（URL や `pdfs/` に保存したファイルも可）
+   - コマンド: `node scripts/translation.mjs template rfc 7591`、`node scripts/translation.mjs template pdf paper.pdf`（URL や `pdfs/` に保存したファイルも可）、`node scripts/translation.mjs template text draft-carleton-workload-authz-grant-02.txt`（`texts/` に保存したテキスト）
 2. 各項目の `dst` に、`src` の訳文を書き込みます。`src` は変更しないでください。
 3. GitHub の `rfcs/ja/rfc7591.json`、`pdfs/ja/<ID>.json` に置きます（GitHub の画面の「Add file → Upload files」でも構いません）。サイトの再デプロイが終わると切り替えられるようになります。
 
@@ -179,7 +182,7 @@ node scripts/translation.mjs template rfc 7591   # 既存のファイルの訳�
 
 ### 収録済みの日本語訳
 
-このリポジトリには、次の 10 件の日本語訳を収録しています。OIDF の通知は、本文と付録をすべて日本語で読めます。画像になっている図（付録 A の判断フロー図と付録 B の図 1 ～ 4）はリーダーでは原文のまま表示し、図の中の文字の訳は別のページにまとめています。
+このリポジトリには、次の 11 件の日本語訳を収録しています。OIDF の通知は、本文と付録をすべて日本語で読めます。画像になっている図（付録 A の判断フロー図と付録 B の図 1 ～ 4）はリーダーでは原文のまま表示し、図の中の文字の訳は別のページにまとめています。
 
 | 文書 | 翻訳ファイル | 原文の利用条件 |
 | --- | --- | --- |
@@ -193,12 +196,14 @@ node scripts/translation.mjs template rfc 7591   # 既存のファイルの訳�
 | [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and Assertion-Based Authorization Grants | `rfcs/ja/rfc10070.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [NIST SP 800-207](https://doi.org/10.6028/NIST.SP.800-207) Zero Trust Architecture（`pdfs/NIST.SP.800-207.pdf`） | `pdfs/ja/0290d6ece2487428.json` | 米国政府 (NIST) の刊行物で、米国内では著作権による保護を受けません |
 | [OpenID Foundation の `private_key_jwt` 脆弱性に関する開示通知](https://openid.net/notice-of-a-security-vulnerability/)（2025 年 1 月 24 日付） | [リーダー用の翻訳ファイル](pdfs/ja/c77f88fa2928dc42.json)・[図の訳](pdfs/ja/c77f88fa2928dc42-appendices.md) | 原文の権利は OpenID Foundation に帰属します |
+| [draft-carleton-workload-authz-grant-02](https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/) Workload Authorization Grant（Internet-Draft。`texts/draft-carleton-workload-authz-grant-02.txt`） | `texts/ja/draft-carleton-workload-authz-grant-02.json` | BCP 78 と IETF Trust の Legal Provisions Relating to IETF Documents の適用を受ける Internet-Draft です（原文の「Copyright Notice」を参照）。作業中の文書で、内容は変更・撤回されることがあります |
 
 OIDF の通知は 2025 年 2 月 25 日に一般公開されました。通知で述べられている勧告と更新予定は当時の内容です。現在の `aud` の要件は RFC 10070 を参照してください。通知に「RFC 9191」とある JAR の仕様は RFC 9101 です。 [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070) · [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101)
 
 AI が作成した翻訳で、公式の訳ではありません。正確さが必要な場面では原文を参照してください。誤訳や不自然な箇所は、JSON の `dst` を直接直せます。
 
 - RFC の要件キーワードは「しなければならない (MUST)」のように原語を残してあり、原文と同じく太字で表示されます。
+- Internet-Draft の訳は、2026 年 11 月 2 日付の第 02 版に対するものです。保存した原文が更新されると、`node scripts/translation.mjs check` が `source.sha256` の違いで知らせます。
 - 参考文献の書誌情報（著者・題名・URL）と、略語・人名だけの項目は、原文のまま表示します。
 
 ## 本文の取得元
@@ -322,13 +327,15 @@ rfcs/                 格納済みの RFC テキストと index.json
 rfcs/ja/              RFC の日本語訳 (rfcNNNN.json)
 pdfs/                 格納済みの PDF と index.json
 pdfs/ja/              PDF の日本語訳 (<SHA-256 の先頭 16 文字>.json)
+texts/                格納済みのテキスト・Markdown と index.json
+texts/ja/             テキストの日本語訳 (<ファイル名から拡張子を除いたもの>.json)
 scripts/fetch-rfc.mjs RFC テキストの取得・削除スクリプト
 scripts/fetch-pdf.mjs PDF の取得・保存・削除スクリプト
 scripts/issue-command.mjs  Issue のタイトル (と本文の添付ファイル) をコマンドとして実行 (Actions から使用)
 scripts/lib/rfc-store.mjs  rfcs/ の保存・削除・index.json 更新
 scripts/lib/pdf-store.mjs  pdfs/ の保存・削除・index.json 更新
 scripts/translation.mjs    翻訳ファイルのひな形の作成・検査
-scripts/lib/translation-store.mjs  rfcs/ja/・pdfs/ja/ のひな形の作成・検査 (translation.mjs とテストから使用)
+scripts/lib/translation-store.mjs  rfcs/ja/・pdfs/ja/・texts/ja/ のひな形の作成・検査 (translation.mjs とテストから使用)
 scripts/lib/translation-index.mjs  index.json に載せる日本語訳の題名の読み込み
 scripts/pdf-extract.mjs    PDF の解析結果の確認、テスト用データの作成
 scripts/build-assets.mjs  配信する静的ファイルを dist/ にコピー
@@ -350,4 +357,4 @@ test/                 パーサー・レンダラー・保存処理・PDF 解析
 
 ## ライセンス
 
-このリポジトリのコードは MIT ライセンスです。`rfcs/` と `test/fixtures/` 以下の RFC 本文は IETF Trust の著作物で、RFC の再配布条件に従って無改変で収録しています。`pdfs/` に保存した PDF の権利はそれぞれの著作者にあります。`rfcs/ja/`・`pdfs/ja/` の翻訳ファイルは利用者が用意するもので、原文の著作権はそれぞれの権利者にあります（収録している RFC 7521・RFC 7523・RFC 7591・RFC 7638・RFC 9101・RFC 9126・RFC 9449・RFC 10070 と NIST SP 800-207 の日本語訳は、上の「収録済みの日本語訳」のとおり、原文の利用条件の範囲で作成したものです）。OIDF の `private_key_jwt` 脆弱性に関する開示通知の日本語訳では、原典として OpenID Foundation の公開通知を参照しています。`test/fixtures/pdf/` の PDF はテスト用に作った架空の文書です。`vendor/pdfjs/` は Mozilla の PDF.js で、Apache License 2.0 です（`vendor/pdfjs/LICENSE`）。
+このリポジトリのコードは MIT ライセンスです。`rfcs/` と `test/fixtures/` 以下の RFC 本文は IETF Trust の著作物で、RFC の再配布条件に従って無改変で収録しています。`pdfs/` に保存した PDF の権利はそれぞれの著作者にあります。`rfcs/ja/`・`pdfs/ja/`・`texts/ja/` の翻訳ファイルは利用者が用意するもので、原文の著作権はそれぞれの権利者にあります（収録している RFC 7521・RFC 7523・RFC 7591・RFC 7638・RFC 9101・RFC 9126・RFC 9449・RFC 10070、Internet-Draft の draft-carleton-workload-authz-grant-02 と NIST SP 800-207 の日本語訳は、上の「収録済みの日本語訳」のとおり、原文の利用条件の範囲で作成したものです）。OIDF の `private_key_jwt` 脆弱性に関する開示通知の日本語訳では、原典として OpenID Foundation の公開通知を参照しています。`test/fixtures/pdf/` の PDF はテスト用に作った架空の文書です。`vendor/pdfjs/` は Mozilla の PDF.js で、Apache License 2.0 です（`vendor/pdfjs/LICENSE`）。

@@ -8,12 +8,12 @@ RFC と PDF をスマホで読むためのリーダーです（詳しくは READ
 
 ## 日本語訳の作り方
 
-RFC・PDF の日本語訳 (`rfcs/ja/rfcNNNN.json`・`pdfs/ja/<ID>.json`) を頼まれたら、毎回この手順と表記ルールに従ってください。これまでの訳 (RFC 7523、RFC 7591、NIST SP 800-207) はすべてこの型で作っています。ここに書いていないことは、既存の訳（特に `rfcs/ja/rfc7591.json`）の表現に合わせます。
+RFC・PDF・保存したテキストの日本語訳 (`rfcs/ja/rfcNNNN.json`・`pdfs/ja/<ID>.json`・`texts/ja/<ファイル名>.json`) を頼まれたら、毎回この手順と表記ルールに従ってください。これまでの訳 (RFC 7523、RFC 7591、NIST SP 800-207) はすべてこの型で作っています。ここに書いていないことは、既存の訳（特に `rfcs/ja/rfc7591.json`）の表現に合わせます。
 
 ### 手順
 
-1. **原文を確かめる。** RFC は `rfcs/rfcNNNN.txt`、PDF は `pdfs/` にあるものを訳します。RFC がなければ `node scripts/fetch-rfc.mjs NNNN` で保存します（ネットワークが使えなければ、Issue `save rfc NNNN` での保存を利用者に頼みます）。
-2. **ひな形を作る。** `node scripts/translation.mjs template rfc NNNN`（PDF は `node scripts/translation.mjs template pdf pdfs/<ファイル>.pdf`）。
+1. **原文を確かめる。** RFC は `rfcs/rfcNNNN.txt`、PDF は `pdfs/`、テキスト (Internet-Draft など) は `texts/` にあるものを訳します。RFC がなければ `node scripts/fetch-rfc.mjs NNNN` で保存します（ネットワークが使えなければ、Issue `save rfc NNNN` での保存を利用者に頼みます）。
+2. **ひな形を作る。** `node scripts/translation.mjs template rfc NNNN`（PDF は `node scripts/translation.mjs template pdf pdfs/<ファイル>.pdf`、`texts/` のテキストは `node scripts/translation.mjs template text <ファイル名>.txt`）。
    - `src` は変えません。項目の追加・削除・並べ替えもしません（アプリは `src` で原文と突き合わせます）。
    - 参考文献・コード・著者の連絡先はひな形に入りません。訳さず原文のまま表示する決まりです。
 3. **すべての `dst` を訳す。** 一部だけ訳して終えることはしません。
@@ -24,7 +24,7 @@ RFC・PDF の日本語訳 (`rfcs/ja/rfcNNNN.json`・`pdfs/ja/<ID>.json`) を頼�
    - 見てもらう点: 誤訳（否定・論理・主語の取り違えを含む）、訳し漏れ・付け足し、要件キーワードの過不足と位置、引用タグ・URL・識別子の欠落、用語の不統一、明らかに不自然な日本語。
    - 指摘は原文で確かめてから反映します。
 6. **一覧と README を更新する。**
-   - `node scripts/fetch-rfc.mjs --reindex`（PDF は `node scripts/fetch-pdf.mjs --reindex`）を実行し、`index.json` に `translations.ja`（訳した題名）を載せます。
+   - `node scripts/fetch-rfc.mjs --reindex`（PDF は `node scripts/fetch-pdf.mjs --reindex`）を実行し、`index.json` に `translations.ja`（訳した題名）を載せます。`texts/` のテキストは `index.json` に訳を載せないので、README の表の更新だけです。
    - README の「収録済みの日本語訳」の表に行を足し、本文の件数（「次の N つの日本語訳」）と「ライセンス」節の列挙も直します。
 7. **`npm test` を通す。**
 8. **コミットする。** メッセージは英語で、単位はこれまでと同じです。
@@ -63,7 +63,7 @@ t.segments.forEach((s, i) => {
 - 原文の改行で URL の途中に空白が入ったものを、訳で 1 つの URL に直したもの。
 - 他の RFC の節を指すために、訳で引用タグを補ったもの（下の「参照」）。
 
-最後にアプリで表示を確かめます。`npm run serve` を実行し、`http://localhost:8080/?rfc=NNNN&lang=ja` をスマホ幅（390px）で開きます。次の点を確認します（Playwright があればスクリーンショットで確認します）。
+最後にアプリで表示を確かめます（`texts/` のテキストの訳は、アプリではまだ切り替え表示できないので、この確認はありません）。`npm run serve` を実行し、`http://localhost:8080/?rfc=NNNN&lang=ja` をスマホ幅（390px）で開きます。次の点を確認します（Playwright があればスクリーンショットで確認します）。
 
 - 題名・見出し・目次が訳になっている。
 - 横スクロールが出ない。
