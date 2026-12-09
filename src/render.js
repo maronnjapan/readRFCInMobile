@@ -287,6 +287,13 @@ export function renderBlocks(blocks, ctx) {
       case 'tocraw':
         out += `<pre class="code">${stripIndent(b.lines).map(esc).join('\n')}</pre>`;
         break;
+      case 'imported-text':
+        out += `<p class="imported-text">${renderInline(b.text, ctx)}</p>`;
+        break;
+      case 'imported-markdown':
+        // imported-document.js が Markdown の HTML とリンク先を検査して生成する。
+        out += b.html;
+        break;
       default:
         break;
     }
@@ -307,6 +314,13 @@ function renderPdfHead(meta, ctx) {
 
 export function renderHead(meta, headerLines, ctx) {
   if (meta.kind === 'pdf') return renderPdfHead(meta, ctx);
+  if (meta.kind === 'text' || meta.kind === 'markdown') {
+    return `<header class="rfc-head">
+  <p class="chips"><span class="chip chip-num">${meta.kind === 'markdown' ? 'Markdown' : 'テキスト'}</span></p>
+  <h1 class="rfc-title">${esc(meta.title)}</h1>
+  <div class="status-slot" data-status-slot></div>
+</header>`;
+  }
   const chips = [];
   if (meta.number) chips.push(`<span class="chip chip-num">RFC ${esc(meta.number)}</span>`);
   if (meta.isDraft && meta.draftName) chips.push(`<span class="chip">${esc(meta.draftName)}</span>`);

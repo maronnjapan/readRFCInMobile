@@ -180,15 +180,34 @@ main {
 }
 .cardlist li a:active { background: var(--accent-soft); }
 .cardlist .num { font-weight: 700; color: var(--accent); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
-.cardlist .ttl { display: block; font-size: 0.95em; }
+.cardlist .ttl { display: block; font-size: 0.95em; overflow-wrap: anywhere; }
 .cardlist .when { display: block; color: var(--muted); font-size: 0.8em; margin-top: 0.15em; }
 .cardlist .tag { display: inline-block; padding: 0 0.55em; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.75em; font-weight: 600; vertical-align: 0.1em; }
 .help { font-size: 0.9em; color: var(--muted); }
-.pdf-form { margin-bottom: 0.75rem; }
-.pdf-form input { font-size: 1rem; }
+.url-form { margin-bottom: 0.75rem; }
+.url-form input { font-size: 1rem; }
 .file-btn { display: inline-block; position: relative; overflow: hidden; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .help code { font-family: var(--mono); font-size: 0.9em; background: var(--code-bg); padding: 0.05em 0.35em; border-radius: 4px; }
+.paste-panel { margin-top: 1.25rem; padding: 0.75rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); }
+.paste-panel summary { color: var(--accent); font-weight: 600; cursor: pointer; }
+.paste-form { display: grid; gap: 0.8rem; margin-top: 0.8rem; }
+.paste-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.65rem; }
+.paste-form label { display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--muted); }
+.paste-form input, .paste-form select, .paste-form textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+}
+.paste-form textarea { resize: vertical; }
+.paste-form .btn:disabled { opacity: 0.6; }
+.paste-actions .help { margin: 0.4rem 0 0; }
+.paste-actions .help:empty { margin: 0; }
 
 /* ---------- 読み込み状態 ---------- */
 .status { padding: 1rem; border-radius: 12px; background: var(--bg-elev); border: 1px solid var(--line); margin: 1rem 0; }
@@ -252,6 +271,8 @@ h1.rfc-title { font-size: 1.65rem; line-height: 1.3; margin: 0 0 0.6rem; letter-
 .rfc-body p.center { text-align: center; }
 .rfc-body p.quote { border-left: 3px solid var(--line); padding-left: 0.9em; margin-left: 0.1em; }
 .rfc-body p.lines { white-space: normal; }
+.rfc-body .imported-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rfc-body .markdown-image { max-width: 100%; height: auto; }
 .rfc-body .bcp14 { font-weight: 600; }
 .rfc-body a.cite, .rfc-body a.xref, .rfc-body a.rfc { border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent); }
 .rfc-body a.url { word-break: break-all; }

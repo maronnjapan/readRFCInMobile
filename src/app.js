@@ -3,6 +3,8 @@ import { renderDocument, renderInline } from './render.js';
 import { sourceTargetIndex } from './source-location.js';
 import { normalizePdfInput, openPdf, createRegionRenderer, completePdfMeta, sha256Hex, pdfStore, fileKey, findStoredPdf, storedPdfKey, storedPdfPath } from './pdf-reader.js';
 import { parseTranslation, applyTranslation, makeTemplate, stringifyTranslation, rfcTranslationPath, pdfTranslationPath } from './translation.js';
+import { decodeImportedText, importedDocumentType, parseImportedDocument } from './imported-document.js';
+import { deleteTextDocument, getTextDocument, listTextDocuments, saveTextDocument } from './text-storage.js';
 
 const SETTINGS_KEY = 'rfcreader:settings';
 const RECENT_KEY = 'rfcreader:recent';
@@ -79,9 +81,17 @@ const els = {
   storedList: $('#stored-list'),
   fsOut: $('#fs-out'),
   sourceInput: $('#source-input'),
-  pdfForm: $('#pdf-form'),
-  pdfInput: $('#pdf-input'),
+  urlForm: $('#url-form'),
+  urlInput: $('#url-input'),
   pdfFile: $('#pdf-file'),
+  pastePanel: $('#paste-panel'),
+  pasteForm: $('#paste-form'),
+  pasteTitle: $('#paste-title'),
+  pasteFormat: $('#paste-format'),
+  pasteBody: $('#paste-body'),
+  pasteStatus: $('#paste-status'),
+  savedTextWrap: $('#home-saved-text'),
+  savedTextList: $('#saved-text-list'),
 };
 
 // ---------- 設定 ----------
@@ -153,7 +163,7 @@ els.sourceInput.addEventListener('change', () => {
 });
 // 消すのはブラウザ側のキャッシュと履歴だけ。GitHub (rfcs/, pdfs/) に保存した RFC テキストと PDF は残し、引き続き表示する
 $('#clear-cache').addEventListener('click', async () => {
-  if (!window.confirm('ブラウザのキャッシュと最近読んだ履歴 (端末に保存した PDF を含む) を削除します。\nGitHub に保存した RFC テキストと PDF は削除されず、引き続き表示されます。よろしいですか？')) return;
+  if (!window.confirm('ブラウザのキャッシュと最近読んだ履歴 (端末に保存した PDF を含む) を削除します。よろしいですか？')) return;
   try {
     if ('caches' in window) {
       const keys = await caches.keys();
@@ -165,7 +175,7 @@ $('#clear-cache').addEventListener('click', async () => {
     await pdfStore.clear();
     renderRecent();
     renderStored();
-    showStatus('キャッシュと履歴を削除しました。GitHub に保存した RFC と PDF はそのまま表示されます。', { autoHide: true });
+    showStatus('キャッシュと履歴を削除しました。', { autoHide: true });
   } catch (e) {
     showStatus(`削除に失敗しました: ${e.message}`, { error: true });
   }
@@ -290,6 +300,7 @@ function hideStatus() {
   els.status.innerHTML = '';
 }
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const textLabel = (format) => (format === 'markdown' ? 'Markdown' : 'テキスト');
 
 // ---------- 履歴 ----------
 function loadRecent() {
@@ -300,7 +311,8 @@ function loadRecent() {
   }
 }
 function pushRecent(entry) {
-  const list = loadRecent().filter((r) => (entry.pdf ? r.pdf !== entry.pdf : r.n !== entry.n));
+  const key = ['n', 'pdf', 'url', 'text'].find((field) => entry[field]);
+  const list = loadRecent().filter((r) => r[key] !== entry[key]);
   list.unshift({ ...entry, t: Date.now() });
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
@@ -315,9 +327,20 @@ function renderRecent() {
     .map((r) => {
       const when = `<span class="when">${new Date(r.t).toLocaleString('ja-JP')}</span>`;
       if (r.pdf) return `<li><a href="?pdf=${encodeURIComponent(r.pdf)}" data-pdf="${escapeHtml(r.pdf)}"><span class="num">PDF</span><span class="ttl">${escapeHtml(r.title || r.pdf)}</span>${when}</a></li>`;
+      if (r.text || r.url) return textCard(r.text ? 'text' : 'url', r.text || r.url, r, when);
       return `<li><a href="?rfc=${r.n}" data-rfc="${r.n}"><span class="num">RFC ${r.n}</span><span class="ttl">${escapeHtml(r.title || '')}</span>${when}</a></li>`;
     })
     .join('');
+}
+
+function textCard(param, key, { title, format }, when = '') {
+  return `<li><a href="?${param}=${encodeURIComponent(key)}" data-${param}="${escapeHtml(key)}"><span class="num">${textLabel(format)}</span><span class="ttl">${escapeHtml(title || key)}</span>${when}</a></li>`;
+}
+
+async function renderSavedText() {
+  const list = await listTextDocuments().catch(() => []);
+  els.savedTextWrap.hidden = !list.length;
+  els.savedTextList.innerHTML = list.map((record) => textCard('text', record.id, record)).join('');
 }
 // GitHub に保存した RFC・PDF の一覧 (rfcs/index.json, pdfs/index.json)。
 // 保存・削除した直後でも反映されるよう、HTTP キャッシュに頼らずサーバーに確認する
@@ -359,7 +382,7 @@ async function renderStored() {
 
 // ---------- 画面遷移 ----------
 // current: 表示中の文書
-//   { kind: 'rfc' | 'pdf', n? | pdfKey?, doc (原文の構造), tr (翻訳: { path, data, ja: { doc, total, translated }, error }),
+//   { kind: 'rfc' | 'pdf' | 'imported', n? | pdfKey? | textKey? | urlKey?, doc (原文の構造), tr (翻訳: { path, data, ja: { doc, total, translated }, error }),
 //     lang ('orig' | 'ja'), posKey, notices, regions?, cleanup?, ... }
 let current = null;
 let loadToken = null; // 後から開いた文書が先に表示されないよう、読み込みごとに作り直す
@@ -385,6 +408,7 @@ function showHome() {
   hideStatus();
   renderRecent();
   renderStored();
+  renderSavedText();
   els.progress.style.width = '0';
   els.fab.classList.remove('show');
   if (headingObserver) headingObserver.disconnect();
@@ -550,10 +574,17 @@ function shownTitle() {
 }
 
 function recentEntry() {
-  return current.kind === 'rfc' ? { n: current.n, title: shownTitle() } : { pdf: current.pdfKey, title: shownTitle() };
+  const title = shownTitle();
+  if (current.kind === 'rfc') return { n: current.n, title };
+  if (current.kind === 'pdf') return { pdf: current.pdfKey, title };
+  const source = current.textKey ? { text: current.textKey } : { url: current.urlKey };
+  return { ...source, title, format: current.format };
 }
 
 function headActionsHtml(cur) {
+  if (cur.kind === 'imported') {
+    return cur.textKey ? '<p class="doc-actions"><span class="stored-badge">このブラウザに保存済み</span><button type="button" class="btn secondary small" id="delete-text">削除</button></p>' : '';
+  }
   let html = '<p class="doc-actions"><button type="button" class="btn secondary small" id="open-quiz">問題を解く</button></p>';
   if (cur.kind === 'rfc') {
     if (cur.source.local) html += '<p class="doc-actions"><span class="stored-badge">GitHub に保存済み</span></p>';
@@ -587,6 +618,11 @@ function translationFootHtml(cur) {
 }
 
 function footerHtml(cur) {
+  if (cur.kind === 'imported') {
+    if (!cur.url) return '';
+    const url = escapeHtml(cur.url);
+    return `<a href="${url}" target="_blank" rel="noopener">元の文書を開く</a>`;
+  }
   let html;
   if (cur.kind === 'rfc') {
     const n = cur.n;
@@ -631,7 +667,8 @@ function present({ hash = '', restore = true, anchor } = {}) {
   if (ja) els.doc.lang = cur.tr.data.lang;
   else if (cur.kind === 'rfc') els.doc.lang = 'en';
   else els.doc.removeAttribute('lang');
-  els.doc.innerHTML = `${rendered.html}<footer class="docfoot">${footerHtml(cur)}</footer>`;
+  const footer = footerHtml(cur);
+  els.doc.innerHTML = rendered.html + (footer ? `<footer class="docfoot">${footer}</footer>` : '');
   els.doc.hidden = false;
   anchorCache = null;
   els.doc.querySelector('.rfc-head .status-slot')?.insertAdjacentHTML('beforebegin', headActionsHtml(cur));
@@ -641,11 +678,12 @@ function present({ hash = '', restore = true, anchor } = {}) {
     els.barTitle.innerHTML = `<small>RFC ${cur.n}</small>${escapeHtml(title)}`;
     document.title = `RFC ${cur.n}${title ? `: ${title}` : ''} - RFC Reader`;
   } else {
-    els.barTitle.innerHTML = `<small>PDF</small>${escapeHtml(title)}`;
+    const label = cur.kind === 'pdf' ? 'PDF' : textLabel(cur.format);
+    els.barTitle.innerHTML = `<small>${label}</small>${escapeHtml(title)}`;
     document.title = `${title} - RFC Reader`;
   }
   els.tocBody.innerHTML = rendered.tocHtml || '<p class="empty">見出しを検出できませんでした。</p>';
-  els.btnToc.hidden = false;
+  els.btnToc.hidden = cur.kind === 'imported' && !rendered.tocHtml;
   updateLangButton();
   cur.regions?.attach(els.doc);
   observeHeadings();
@@ -659,6 +697,11 @@ function present({ hash = '', restore = true, anchor } = {}) {
 }
 
 els.doc.addEventListener('click', (e) => {
+  const removeText = e.target.closest('#delete-text');
+  if (removeText && current?.textKey) {
+    removeSavedText(current, removeText);
+    return;
+  }
   if (e.target.closest('#open-quiz') && current) {
     const url = new URL('quiz.html', location.href);
     url.searchParams.set('spec', current.kind === 'rfc' ? `rfc-${current.n}` : `pdf-${current.pdfId}`);
@@ -783,9 +826,28 @@ function restoreScroll(hash, restore) {
   });
 }
 
-// ---------- PDF ----------
+// ---------- URL・PDF ファイル ----------
 const memPdfs = new Map(); // IndexedDB を使えないときの保存先
 const isPdfBytes = (buf) => String.fromCharCode(...new Uint8Array(buf.slice(0, 1024))).includes('%PDF-');
+
+function documentUrl(value) {
+  try {
+    const url = new URL(value, location.href);
+    if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url;
+  } catch {
+    /* 無効な URL */
+  }
+  return null;
+}
+
+function fileName(url, fallback) {
+  const name = url.pathname.split('/').pop() || fallback;
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
 
 // GitHub (pdfs/) に保存した PDF。保存済みなら元のサイトに取りに行かずにここから読む (ブラウザから取得できないサイトの PDF も読める)
 async function fetchStoredPdf(entry) {
@@ -796,8 +858,9 @@ async function fetchStoredPdf(entry) {
   return { bytes, name: entry.file, url: entry.url || '', github: entry };
 }
 
-// storedP: このキーに当たる GitHub 保存済みの PDF (pdfs/index.json の項目か null)。端末に無いときだけ待つ
-async function loadPdfBytes(key, storedP) {
+// PDF は端末キャッシュ、GitHub の保存済みファイル、元の URL の順で取得する。
+// URL 入力では、同じレスポンスからテキストや Markdown も判定する。
+async function loadLinkedDocument(key, storedP, detectFormat) {
   if (key.startsWith('local:')) {
     const rec = memPdfs.get(key) || (await pdfStore.get(key));
     if (rec) return { bytes: rec.bytes, name: rec.name || 'PDF', url: '' };
@@ -805,9 +868,10 @@ async function loadPdfBytes(key, storedP) {
     if (stored) return fetchStoredPdf(stored);
     throw new Error('この端末には保存されていません。もう一度ファイルを選んで開いてください。');
   }
-  const url = new URL(key, location.href).href;
+  const url = documentUrl(key);
+  if (!url) throw new Error('HTTP または HTTPS の文書 URL を指定してください。');
   const cached = await pdfStore.get(key);
-  if (cached) return { bytes: cached.bytes, name: cached.name, url };
+  if (cached) return { bytes: cached.bytes, name: cached.name, url: url.href };
   const stored = await storedP;
   if (stored) {
     try {
@@ -820,20 +884,30 @@ async function loadPdfBytes(key, storedP) {
   try {
     res = await fetch(url);
   } catch {
-    const err = new Error('PDF を取得できませんでした (ブラウザからの取得が許可されていないか、ネットワークエラーです)。');
+    const err = new Error('ブラウザからの取得が許可されていないか、ネットワークエラーです。');
     err.cors = true;
     throw err;
   }
-  if (!res.ok) throw Object.assign(new Error(`PDF を取得できませんでした (HTTP ${res.status})。`), { http: true });
+  if (!res.ok) throw Object.assign(new Error(`取得できませんでした (HTTP ${res.status})。`), { http: true });
   const bytes = await res.arrayBuffer();
-  if (!isPdfBytes(bytes)) throw new Error('PDF ファイルではないようです。');
-  const name = decodeURIComponent(new URL(url).pathname.split('/').pop() || 'PDF');
-  await pdfStore.put({ key, name, bytes });
-  return { bytes, name, url };
+  const contentType = res.headers.get('Content-Type') || '';
+  const finalUrl = res.url ? documentUrl(res.url) || url : url;
+  const format = detectFormat ? importedDocumentType(contentType, finalUrl.href, url.href) : 'pdf';
+  const textFormat = format === 'text' || format === 'markdown';
+  if (isPdfBytes(bytes) && (!textFormat || /^%PDF-\d/.test(new TextDecoder().decode(bytes.slice(0, 8))))) {
+    const name = fileName(url, 'PDF');
+    await pdfStore.put({ key, name, bytes });
+    return { bytes, name, url: url.href };
+  }
+  if (textFormat) return { format, text: decodeImportedText(bytes, contentType), url: finalUrl.href };
+  if (format === 'pdf') throw new Error('PDF ファイルではないようです。');
+  throw new Error('PDF・テキスト・Markdown ファイルの直接 URL を指定してください。');
 }
 
-async function showPdf(key, { hash = '', restore = true, lang = null } = {}) {
-  const token = startLoading('PDF', 'PDF を読み込んでいます…');
+async function showLinkedDocument(key, { hash = '', restore = true, lang = null, detectFormat = false } = {}) {
+  const hint = detectFormat ? importedDocumentType('', key) : 'pdf';
+  const label = hint === 'pdf' ? 'PDF' : hint ? textLabel(hint) : '文書';
+  const token = startLoading(label, `${label} を読み込んでいます…`);
   const stale = () => loadToken !== token;
   const storedP = fetchIndex('pdfs/index.json').then((list) => findStoredPdf(list, key, location.href));
   let src;
@@ -842,8 +916,18 @@ async function showPdf(key, { hash = '', restore = true, lang = null } = {}) {
   let tr = null;
   let stored = null;
   try {
-    src = await loadPdfBytes(key, storedP);
+    src = await loadLinkedDocument(key, storedP, detectFormat);
     if (stale()) return;
+    if (src.format) {
+      showImported(src, { urlKey: key, hash, restore });
+      return;
+    }
+    if (detectFormat) {
+      const url = new URL(location.href);
+      url.searchParams.delete('url');
+      url.searchParams.set('pdf', key);
+      history.replaceState(history.state, '', url);
+    }
     // 日本語訳 (pdfs/ja/<SHA-256 の先頭 16 文字>.json) は解析と並行して取りに行く
     hex = await sha256Hex(src.bytes);
     const trPromise = hex ? fetchTranslation(pdfTranslationPath(hex.slice(0, 16))) : Promise.resolve(null);
@@ -857,15 +941,21 @@ async function showPdf(key, { hash = '', restore = true, lang = null } = {}) {
   } catch (e) {
     if (stale()) return;
     console.error(e);
-    const remote = !key.startsWith('local:');
+    const remote = key.startsWith('local:') ? null : documentUrl(key);
+    const mayBePdf = !hint || hint === 'pdf' || !!src?.bytes;
     // 取得に失敗した URL は、GitHub Actions に取得させて pdfs/ に保存できる
-    const viaGitHub = REPO && (e.cors || e.http) && /^https?:\/\//i.test(key);
-    const help = `${e.cors ? 'このサイトはブラウザからの直接の取得を許可していません。PDF を端末に保存してから「ファイルを選んで開く」で開いてください。' : ''}${viaGitHub ? '「GitHub に保存して読む」は Issue の作成画面を開きます。送信すると GitHub Actions が PDF を取得して保存するので、数分後にこのページを再読み込みしてください。' : ''}`;
-    showStatus(`<strong>PDF を表示できませんでした。</strong> ${escapeHtml(e.message)}`, {
+    const viaGitHub = REPO && mayBePdf && (e.cors || e.http) && /^https?:\/\//i.test(key);
+    const help = viaGitHub ? 'PDF を GitHub に保存するには、Issue を送信してから数分後にこのページを再読み込みしてください。' : '';
+    showStatus(`<strong>${src?.bytes ? 'PDF' : label} を表示できませんでした。</strong> ${escapeHtml(e.message)}`, {
       error: true,
-      actions: `${viaGitHub ? `<a class="btn" href="${escapeHtml(savePdfIssueUrl(key))}" target="_blank" rel="noopener">GitHub に保存して読む</a>` : ''}${remote ? `<a class="btn secondary" href="${escapeHtml(new URL(key, location.href).href)}" target="_blank" rel="noopener">元の PDF を開く</a>` : ''}<button class="btn secondary" id="pick-again">ファイルを選んで開く</button>${help ? `<p class="help">${help}</p>` : ''}`,
+      actions: `${viaGitHub ? `<a class="btn" href="${escapeHtml(savePdfIssueUrl(key))}" target="_blank" rel="noopener">${hint === 'pdf' ? 'GitHub に保存して読む' : 'PDF を GitHub に保存して読む'}</a>` : ''}${remote ? `<a class="btn secondary" href="${escapeHtml(remote.href)}" target="_blank" rel="noopener">元の${hint === 'pdf' ? ' PDF' : '文書'}を開く</a>` : ''}${mayBePdf ? '<button class="btn secondary" id="pick-again">PDF ファイルを選んで開く</button>' : ''}${detectFormat && hint !== 'pdf' ? '<button class="btn secondary" id="paste-instead">文章を貼り付ける</button>' : ''}${help ? `<p class="help">${help}</p>` : ''}`,
     });
     $('#pick-again')?.addEventListener('click', () => els.pdfFile.click());
+    $('#paste-instead')?.addEventListener('click', () => {
+      navigateHome();
+      els.pastePanel.open = true;
+      els.pasteBody.focus();
+    });
     return;
   }
   if (stale()) {
@@ -919,12 +1009,18 @@ function pdfActions(key, stored, name) {
   return `<a class="btn small" href="${escapeHtml(savePdfIssueUrl(key))}" target="_blank" rel="noopener">GitHub に保存</a><span class="hint">Issue の作成画面が開きます。送信すると GitHub Actions が PDF を取得して pdfs/ に保存します。${PDF_PUBLIC_NOTE}</span>`;
 }
 
-els.pdfForm.addEventListener('submit', (e) => {
+els.urlInput.addEventListener('input', () => els.urlInput.setCustomValidity(''));
+els.urlForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const url = normalizePdfInput(els.pdfInput.value);
-  if (!url) return;
-  els.pdfInput.blur();
-  navigatePdf(url);
+  const input = normalizePdfInput(els.urlInput.value);
+  const url = input && documentUrl(input);
+  if (!url) {
+    els.urlInput.setCustomValidity('文書の URL または arXiv ID を入力してください。');
+    els.urlInput.reportValidity();
+    return;
+  }
+  els.urlInput.blur();
+  navigateRoute('url', url.href);
 });
 
 els.pdfFile.addEventListener('change', async () => {
@@ -941,11 +1037,85 @@ els.pdfFile.addEventListener('change', async () => {
     const rec = { key, name: file.name, bytes };
     memPdfs.set(key, rec);
     await pdfStore.put(rec);
-    navigatePdf(key);
+    navigateRoute('pdf', key);
   } catch (e) {
     showStatus(`ファイルを読み込めませんでした: ${escapeHtml(e.message)}`, { error: true });
   }
 });
+
+// ---------- テキスト・Markdown ----------
+function showImported({ text, format, title, url }, { textKey, urlKey, hash, restore }) {
+  const doc = parseImportedDocument(text, { format, title, url });
+  current = { kind: 'imported', doc, format, url, textKey, urlKey, posKey: `${POS_PREFIX}${textKey ? `text:${textKey}` : `url:${urlKey}`}` };
+  if (!present({ hash, restore })) {
+    leaveDocument();
+    return;
+  }
+  pushRecent(recentEntry());
+}
+
+async function showSavedText(key, { hash, restore }) {
+  const token = startLoading('保存した文章', '保存した文章を読み込んでいます…');
+  try {
+    const record = await getTextDocument(key);
+    if (loadToken !== token) return;
+    if (!record) throw new Error('このブラウザには保存されていません。');
+    showImported(record, { textKey: key, hash, restore });
+  } catch (e) {
+    if (loadToken !== token) return;
+    showStatus(`<strong>文章を開けませんでした。</strong> ${escapeHtml(e.message)}`, { error: true });
+  }
+}
+
+els.pasteForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const button = els.pasteForm.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  const text = els.pasteBody.value;
+  if (!text.trim()) {
+    els.pasteStatus.textContent = '本文を入力してください。';
+    els.pasteBody.focus();
+    return;
+  }
+  const format = els.pasteFormat.value;
+  const title = els.pasteTitle.value.trim() || text.trimStart().split(/\r?\n/, 1)[0].replace(/^#{1,6}\s+/, '').trim().slice(0, 160) || '貼り付けた文章';
+  const origin = location.href;
+  button.disabled = true;
+  els.pasteStatus.textContent = '保存しています…';
+  try {
+    const { id } = await saveTextDocument({ title, text, format });
+    if (els.pasteBody.value === text) els.pasteForm.reset();
+    els.pasteStatus.textContent = '';
+    if (location.href === origin) navigateRoute('text', id);
+  } catch (e) {
+    els.pasteStatus.textContent = `保存できませんでした。${e.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function removeSavedText(cur, button) {
+  if (!window.confirm(`「${cur.doc.meta.title}」をこのブラウザから削除しますか？`)) return;
+  button.disabled = true;
+  try {
+    await deleteTextDocument(cur.textKey);
+  } catch (e) {
+    button.disabled = false;
+    if (current === cur) showStatus(`削除できませんでした。${escapeHtml(e.message)}`, { error: true });
+    return;
+  }
+  try {
+    localStorage.removeItem(cur.posKey);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(loadRecent().filter((entry) => entry.text !== cur.textKey)));
+  } catch {
+    /* 履歴を保存できなくても本文の削除は完了している */
+  }
+  if (current === cur) navigateHome();
+  else if (!els.home.hidden) {
+    renderRecent();
+    renderSavedText();
+  }
+}
 
 function observeHeadings() {
   if (headingObserver) headingObserver.disconnect();
@@ -1007,6 +1177,9 @@ function parseLocation() {
   const lang = langParam(params.get('lang'));
   const pdf = params.get('pdf');
   if (pdf) return { n: null, pdf, hash: location.hash, lang };
+  const url = params.get('url');
+  const text = params.get('text');
+  if (url || text) return { url, text, hash: location.hash, lang };
   let n = params.get('rfc');
   if (!n) {
     const m = /^#\/?rfc\/?(\d+)/i.exec(location.hash) || /^#rfc(\d+)$/i.exec(location.hash);
@@ -1019,9 +1192,9 @@ function parseLocation() {
 
 function route({ restore = true } = {}) {
   closeDrawers();
-  const { n, pdf, hash, lang } = parseLocation();
+  const { n, pdf, url, text, hash, lang } = parseLocation();
   // 同じ文書の中のリンク (目次・節の参照) で戻る・進むときは、読み込み直さずにその位置へ移る
-  if (current && ((pdf && current.pdfKey === pdf) || (!pdf && n && current.n === n))) {
+  if (current && ((pdf && current.pdfKey === pdf) || (url && current.urlKey === url) || (text && current.textKey === text) || (n && current.n === n))) {
     if (lang && lang !== current.lang && current.tr?.ja) {
       const anchor = hash ? undefined : readingAnchor();
       current.lang = lang;
@@ -1033,20 +1206,20 @@ function route({ restore = true } = {}) {
     else if (!hash) window.scrollTo(0, 0);
     return;
   }
-  if (pdf) showPdf(pdf, { hash, restore, lang });
+  if (pdf || url) showLinkedDocument(pdf || url, { hash, restore, lang, detectFormat: !pdf });
+  else if (text) showSavedText(text, { hash, restore });
   else if (n) showRfc(n, { hash, restore, lang });
   else showHome();
 }
 
-function navigatePdf(key, hash = '') {
-  history.pushState(null, '', `?pdf=${encodeURIComponent(key)}${hash}`);
+function navigateRoute(param, key, hash = '') {
+  history.pushState(null, '', `?${param}=${encodeURIComponent(key)}${hash}`);
   route({ restore: !hash });
 }
 
-function navigate(n, hash = '') {
-  const url = `?rfc=${n}${hash}`;
-  history.pushState(null, '', url);
-  route({ restore: !hash });
+function navigateHome() {
+  history.pushState(null, '', location.pathname);
+  route();
 }
 
 els.form.addEventListener('submit', (e) => {
@@ -1054,18 +1227,20 @@ els.form.addEventListener('submit', (e) => {
   const n = Number(els.input.value.replace(/\D/g, ''));
   if (!n) return;
   els.input.blur();
-  navigate(n);
+  navigateRoute('rfc', n);
 });
 
 document.addEventListener('click', (e) => {
-  const p = e.target.closest('a[data-pdf]');
-  if (p && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const link = e.target.closest('a[data-pdf], a[data-url], a[data-text]');
+  if (link) {
+    const param = ['pdf', 'url', 'text'].find((name) => link.hasAttribute(`data-${name}`));
     e.preventDefault();
-    navigatePdf(p.dataset.pdf);
+    navigateRoute(param, link.dataset[param]);
     return;
   }
   const a = e.target.closest('a[data-rfc]');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  if (!a) return;
   const n = Number(a.dataset.rfc);
   if (!n) return;
   e.preventDefault();
@@ -1079,13 +1254,10 @@ document.addEventListener('click', (e) => {
       return;
     }
   }
-  navigate(n, u.hash);
+  navigateRoute('rfc', n, u.hash);
 });
 
-els.btnHome.addEventListener('click', () => {
-  history.pushState(null, '', location.pathname);
-  route();
-});
+els.btnHome.addEventListener('click', navigateHome);
 window.addEventListener('popstate', () => route());
 
 applySettings();

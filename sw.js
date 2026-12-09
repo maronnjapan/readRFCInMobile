@@ -1,10 +1,15 @@
 // Service Worker: アプリ本体と日本語訳 (rfcs/ja/・pdfs/ja/、書き直すことがある) はネットワーク優先 + キャッシュフォールバック、
 // RFC 本文 (不変) はキャッシュ優先で保存し、オフラインでも再読できるようにする。
-const VERSION = 'v8';
+const VERSION = 'v9';
 const SHELL_CACHE = `rfcreader-shell-${VERSION}`;
 const TEXT_CACHE = 'rfcreader-texts';
 // pdf.js (vendor/) は PDF を初めて開いたときに取得し、下のネットワーク優先の処理でキャッシュする
-const SHELL = ['./', './index.html', './styles.css', './manifest.webmanifest', './src/app.js', './src/rfc-parser.js', './src/render.js', './src/source-location.js', './src/pdf-reader.js', './src/pdf-extract.js', './src/pdf-layout.js', './src/translation.js', './icons/icon.svg'];
+const SHELL = [
+  './', './index.html', './styles.css', './manifest.webmanifest', './icons/icon.svg',
+  './src/app.js', './src/rfc-parser.js', './src/render.js', './src/source-location.js', './src/translation.js',
+  './src/pdf-reader.js', './src/pdf-extract.js', './src/pdf-layout.js',
+  './src/imported-document.js', './src/text-storage.js', './vendor/marked/marked.esm.js',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

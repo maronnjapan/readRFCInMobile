@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="RFC や論文・NIST の PDF をスマートフォンで読みやすく表示するリーダー">
+  <meta name="description" content="RFC・PDF・テキスト・Markdown をスマートフォンで読みやすく表示するリーダー">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="RFC Reader">
@@ -42,20 +42,41 @@
   <main id="main">
     <section class="home" id="home">
       <h1>RFC Reader</h1>
-      <p class="lead">RFC 番号や PDF を、スマートフォンでも読みやすいレイアウトで表示します。</p>
+      <p class="lead">RFC・PDF・テキスト・Markdown を、スマートフォンで読みやすく表示します。</p>
       <p><a href="quiz.html">仕様・PR の理解度を確認する</a></p>
       <form class="rfc-form" id="rfc-form" autocomplete="off">
         <span class="prefix">RFC</span>
         <input id="rfc-input" name="rfc" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="例: 9110" aria-label="RFC 番号" required>
         <button class="btn" type="submit">読む</button>
       </form>
-      <h2>PDF を読む</h2>
-      <form class="rfc-form pdf-form" id="pdf-form" autocomplete="off">
-        <input id="pdf-input" name="pdf" type="text" inputmode="url" placeholder="PDF の URL または arXiv ID" aria-label="PDF の URL または arXiv ID" required>
+      <h2>URL から読む</h2>
+      <form class="rfc-form url-form" id="url-form" autocomplete="off">
+        <input id="url-input" name="url" type="text" inputmode="url" placeholder="文書の URL または arXiv ID" aria-label="文書の URL または arXiv ID" required>
         <button class="btn" type="submit">開く</button>
       </form>
       <label class="btn secondary file-btn">PDF ファイルを選ぶ<input type="file" id="pdf-file" accept="application/pdf,.pdf"></label>
-      <p class="help">NIST SP や論文の PDF を、段組を解いてスマホ向けに組み直します。arXiv は URL か ID (例: 1706.03762) で開けます。ブラウザからの取得を許可していないサイトの PDF は、端末に保存してからファイルとして開くか、開けなかった画面の「GitHub に保存して読む」で GitHub Actions に取得させてください。</p>
+      <p class="help">PDF・テキスト・Markdown の直接 URL を使えます。arXiv は ID (例: 1706.03762) でも開けます。</p>
+      <details class="paste-panel" id="paste-panel">
+        <summary>文章を貼り付けて保存</summary>
+        <form class="paste-form" id="paste-form">
+          <div class="paste-fields">
+            <label>題名 (任意)<input id="paste-title" type="text" maxlength="160"></label>
+            <label>形式<select id="paste-format">
+              <option value="text">テキスト</option>
+              <option value="markdown">Markdown</option>
+            </select></label>
+          </div>
+          <label>本文<textarea id="paste-body" rows="6" required></textarea></label>
+          <div class="paste-actions">
+            <button class="btn" type="submit">このブラウザに保存して開く</button>
+            <p class="help" id="paste-status" role="status"></p>
+          </div>
+        </form>
+      </details>
+      <div id="home-saved-text" hidden>
+        <h2>このブラウザに保存済み</h2>
+        <ul class="cardlist" id="saved-text-list"></ul>
+      </div>
       <div id="home-recent" hidden>
         <h2>最近読んだもの</h2>
         <ul class="cardlist" id="recent-list"></ul>
@@ -141,7 +162,7 @@
         </div>
         <div class="setting">
           <button class="btn secondary" id="clear-cache">キャッシュを削除</button>
-          <p class="hint">ブラウザに保存した本文キャッシュと最近読んだ履歴 (端末に保存した PDF を含む) を消します。GitHub に保存した RFC テキストと PDF は削除されず、引き続き表示されます。</p>
+          <p class="hint">本文キャッシュと最近読んだ履歴 (端末に保存した PDF を含む) を消します。貼り付けて保存した文章は閲覧画面から個別に削除できます。</p>
         </div>
       </div>
     </div>
