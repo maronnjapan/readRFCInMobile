@@ -1,5 +1,13 @@
 [
   {
+    "file": "draft-ietf-oauth-identity-assertion-authz-grant-06.txt",
+    "title": "Identity Assertion JWT Authorization Grant",
+    "url": "https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.txt",
+    "sha256": "1699586519ecb5333fb48ee0443f57d56e95f0b745e25b70e925fb85a6efcfc0",
+    "format": "text",
+    "contentType": "text/plain; charset=utf-8"
+  },
+  {
     "file": "draft-carleton-workload-authz-grant-02.txt",
     "title": "Workload Authorization Grant",
     "url": "https://www.ietf.org/archive/id/draft-carleton-workload-authz-grant-02.txt",
