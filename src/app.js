@@ -3,7 +3,7 @@ import { renderDocument, renderInline } from './render.js';
 import { sourceTargetIndex } from './source-location.js';
 import { normalizePdfInput, openPdf, createRegionRenderer, completePdfMeta, sha256Hex, pdfStore, fileKey, findStoredPdf, storedPdfKey, storedPdfPath } from './pdf-reader.js';
 import { parseTranslation, applyTranslation, makeTemplate, stringifyTranslation, rfcTranslationPath, pdfTranslationPath } from './translation.js';
-import { decodeImportedText, importedDocumentType, parseImportedDocument } from './imported-document.js';
+import { alternateImportedSource, decodeImportedText, importedDocumentType, parseImportedDocument } from './imported-document.js';
 import { deleteTextDocument, getTextDocument, listTextDocuments, saveTextDocument } from './text-storage.js';
 
 const SETTINGS_KEY = 'rfcreader:settings';
@@ -621,6 +621,7 @@ function footerHtml(cur) {
   if (cur.kind === 'imported') {
     if (!cur.url) return '';
     const url = escapeHtml(cur.url);
+    if (cur.originalUrl) return `<a href="${escapeHtml(cur.originalUrl)}" target="_blank" rel="noopener">IETF のテキストを開く</a><a href="${url}" target="_blank" rel="noopener">著者の Markdown 原稿を開く</a>`;
     return `<a href="${url}" target="_blank" rel="noopener">元の文書を開く</a>`;
   }
   let html;
@@ -880,10 +881,17 @@ async function loadLinkedDocument(key, storedP, detectFormat) {
       /* 元の URL から取得する */
     }
   }
-  let res;
-  try {
-    res = await fetch(url);
-  } catch {
+  let res = await fetch(url).catch(() => null);
+  let alternate;
+  const candidate = detectFormat ? alternateImportedSource(url) : null;
+  if (candidate && (!res?.ok || !importedDocumentType(res.headers.get('Content-Type'), res.url, url.href))) {
+    const fallback = await fetch(candidate.url, { credentials: 'omit' }).catch(() => null);
+    if (fallback?.ok) {
+      res = fallback;
+      alternate = candidate;
+    }
+  }
+  if (!res) {
     const err = new Error('ブラウザからの取得が許可されていないか、ネットワークエラーです。');
     err.cors = true;
     throw err;
@@ -891,7 +899,7 @@ async function loadLinkedDocument(key, storedP, detectFormat) {
   if (!res.ok) throw Object.assign(new Error(`取得できませんでした (HTTP ${res.status})。`), { http: true });
   const bytes = await res.arrayBuffer();
   const contentType = res.headers.get('Content-Type') || '';
-  const finalUrl = res.url ? documentUrl(res.url) || url : url;
+  const finalUrl = documentUrl(res.url || alternate?.url || url.href) || url;
   const format = detectFormat ? importedDocumentType(contentType, finalUrl.href, url.href) : 'pdf';
   const textFormat = format === 'text' || format === 'markdown';
   if (isPdfBytes(bytes) && (!textFormat || /^%PDF-\d/.test(new TextDecoder().decode(bytes.slice(0, 8))))) {
@@ -899,7 +907,16 @@ async function loadLinkedDocument(key, storedP, detectFormat) {
     await pdfStore.put({ key, name, bytes });
     return { bytes, name, url: url.href };
   }
-  if (textFormat) return { format, text: decodeImportedText(bytes, contentType), url: finalUrl.href };
+  if (textFormat) {
+    return {
+      format,
+      text: decodeImportedText(bytes, contentType),
+      url: finalUrl.href,
+      title: alternate?.title,
+      originalUrl: alternate ? url.href : undefined,
+      sourceNotice: alternate?.notice,
+    };
+  }
   if (format === 'pdf') throw new Error('PDF ファイルではないようです。');
   throw new Error('PDF・テキスト・Markdown ファイルの直接 URL を指定してください。');
 }
@@ -907,7 +924,7 @@ async function loadLinkedDocument(key, storedP, detectFormat) {
 async function showLinkedDocument(key, { hash = '', restore = true, lang = null, detectFormat = false } = {}) {
   const hint = detectFormat ? importedDocumentType('', key) : 'pdf';
   const label = hint === 'pdf' ? 'PDF' : hint ? textLabel(hint) : '文書';
-  const token = startLoading(label, `${label} を読み込んでいます…`);
+  const token = startLoading(label, `${label}を読み込んでいます…`);
   const stale = () => loadToken !== token;
   const storedP = fetchIndex('pdfs/index.json').then((list) => findStoredPdf(list, key, location.href));
   let src;
@@ -946,7 +963,7 @@ async function showLinkedDocument(key, { hash = '', restore = true, lang = null,
     // 取得に失敗した URL は、GitHub Actions に取得させて pdfs/ に保存できる
     const viaGitHub = REPO && mayBePdf && (e.cors || e.http) && /^https?:\/\//i.test(key);
     const help = viaGitHub ? 'PDF を GitHub に保存するには、Issue を送信してから数分後にこのページを再読み込みしてください。' : '';
-    showStatus(`<strong>${src?.bytes ? 'PDF' : label} を表示できませんでした。</strong> ${escapeHtml(e.message)}`, {
+    showStatus(`<strong>${src?.bytes ? 'PDF' : label}を表示できませんでした。</strong> ${escapeHtml(e.message)}`, {
       error: true,
       actions: `${viaGitHub ? `<a class="btn" href="${escapeHtml(savePdfIssueUrl(key))}" target="_blank" rel="noopener">${hint === 'pdf' ? 'GitHub に保存して読む' : 'PDF を GitHub に保存して読む'}</a>` : ''}${remote ? `<a class="btn secondary" href="${escapeHtml(remote.href)}" target="_blank" rel="noopener">元の${hint === 'pdf' ? ' PDF' : '文書'}を開く</a>` : ''}${mayBePdf ? '<button class="btn secondary" id="pick-again">PDF ファイルを選んで開く</button>' : ''}${detectFormat && hint !== 'pdf' ? '<button class="btn secondary" id="paste-instead">文章を貼り付ける</button>' : ''}${help ? `<p class="help">${help}</p>` : ''}`,
     });
@@ -1044,9 +1061,13 @@ els.pdfFile.addEventListener('change', async () => {
 });
 
 // ---------- テキスト・Markdown ----------
-function showImported({ text, format, title, url }, { textKey, urlKey, hash, restore }) {
+function showImported({ text, format, title, url, originalUrl, sourceNotice }, { textKey, urlKey, hash, restore }) {
   const doc = parseImportedDocument(text, { format, title, url });
-  current = { kind: 'imported', doc, format, url, textKey, urlKey, posKey: `${POS_PREFIX}${textKey ? `text:${textKey}` : `url:${urlKey}`}` };
+  current = {
+    kind: 'imported', doc, format, url, originalUrl, textKey, urlKey,
+    posKey: `${POS_PREFIX}${textKey ? `text:${textKey}` : `url:${urlKey}`}`,
+    notices: sourceNotice ? `<div class="notice">${escapeHtml(sourceNotice)}</div>` : '',
+  };
   if (!present({ hash, restore })) {
     leaveDocument();
     return;

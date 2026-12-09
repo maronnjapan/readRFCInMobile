@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decodeImportedText, importedDocumentType, parseImportedDocument } from '../src/imported-document.js';
+import { alternateImportedSource, decodeImportedText, importedDocumentType, parseImportedDocument } from '../src/imported-document.js';
 import { renderDocument } from '../src/render.js';
+
+test('the archived workload draft falls back to the matching author revision', () => {
+  const source = 'https://www.ietf.org/archive/id/draft-carleton-workload-authz-grant-02.txt';
+  const fallback = alternateImportedSource(new URL(source));
+  assert.match(fallback.url, /^https:\/\/raw\.githubusercontent\.com\/pcarleton\/draft-carleton-workload-authz-grant\/85437ecb4fdb4af1a8558aacdcd90b41c5b8048f\/.+\.md$/);
+  assert.equal(alternateImportedSource(new URL(source + '#introduction')), fallback);
+  assert.equal(alternateImportedSource(new URL(source.replace('-02.txt', '-03.txt'))), undefined);
+  assert.equal(alternateImportedSource(new URL(source.replace('www.ietf.org', 'example.test'))), undefined);
+});
 
 test('external documents are identified using their Content-Type and URL paths', () => {
   const origin = 'https://example.test/';

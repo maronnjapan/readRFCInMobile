@@ -3,6 +3,19 @@ import { Marked, Renderer } from '../vendor/marked/marked.esm.js';
 const genericTypes = new Set(['', 'application/octet-stream', 'binary/octet-stream']);
 const markdownTypes = new Set(['text/markdown', 'text/x-markdown', 'application/markdown', 'application/x-markdown']);
 
+// Datatracker が案内する著者リポジトリの -02 タグが指す原稿。
+const alternateSources = new Map([
+  ['https://www.ietf.org/archive/id/draft-carleton-workload-authz-grant-02.txt', {
+    url: 'https://raw.githubusercontent.com/pcarleton/draft-carleton-workload-authz-grant/85437ecb4fdb4af1a8558aacdcd90b41c5b8048f/draft-carleton-workload-authz-grant.md',
+    title: 'Workload Authorization Grant',
+    notice: '著者が公開した第02版の Markdown 原稿を表示しています。',
+  }],
+]);
+
+export function alternateImportedSource(url) {
+  return alternateSources.get(url.origin + url.pathname);
+}
+
 const mediaType = (contentType) => (contentType || '').split(';', 1)[0].trim().toLowerCase();
 
 function filenameOf(url) {
