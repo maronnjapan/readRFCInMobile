@@ -1,20 +1,25 @@
 #!/usr/bin/env node
-// GitHub Issue のタイトル (環境変数 ISSUE_TITLE) をコマンドとして実行する。PDF の保存では本文 (ISSUE_BODY) の添付ファイルも使う。
+// GitHub Issue のタイトル (環境変数 ISSUE_TITLE) をコマンドとして実行する。PDF とテキストの保存では本文 (ISSUE_BODY) の添付ファイルも使う。
 // GitHub Actions (store-rfc.yml) から呼ばれ、結果を $GITHUB_OUTPUT に書き出す。
-//   action  : save | delete | clear | save-pdf | delete-pdf | clear-pdf | none
+//   action  : save | delete | clear | save-pdf | delete-pdf | clear-pdf | save-text | none
 //   ok      : true | false
-//   changed : true | false   (rfcs/ か pdfs/ に変更があったか)
+//   changed : true | false   (rfcs/・pdfs/・texts/ に変更があったか)
 //   commit_message, summary (Issue へのコメント本文)
 import { appendFileSync } from 'node:fs';
 import { parseIssueTitle, storeRfcs, deleteRfcs, clearRfcs } from './lib/rfc-store.mjs';
 import { parsePdfIssue, storePdfs, deletePdfs, clearPdfs } from './lib/pdf-store.mjs';
+import { parseTextIssue, storeTexts } from './lib/text-store.mjs';
 import { storedPdfKey } from '../src/pdf-reader.js';
+import { storedTextKey } from '../src/imported-document.js';
 
 const title = process.env.ISSUE_TITLE ?? process.argv.slice(2).join(' ');
 const body = process.env.ISSUE_BODY ?? '';
 const siteUrl = (process.env.SITE_URL || '').replace(/\/?$/, '/');
 const pdf = parsePdfIssue(title, body);
-const { action, numbers } = pdf.action === 'none' ? parseIssueTitle(title) : { action: `${pdf.action}-pdf`, numbers: [] };
+const text = parseTextIssue(title, body);
+const rfc = parseIssueTitle(title);
+const action = text.action === 'save' ? 'save-text' : pdf.action === 'none' ? rfc.action : `${pdf.action}-pdf`;
+const { numbers } = rfc;
 const log = (s) => console.log(s);
 const link = (n) => (siteUrl ? `[RFC ${n}](${siteUrl}?rfc=${n})` : `RFC ${n}`);
 const pdfLink = (e) => {
@@ -22,13 +27,29 @@ const pdfLink = (e) => {
   return `${siteUrl ? `[${label}](${siteUrl}?pdf=${encodeURIComponent(storedPdfKey(e))})` : label} (\`pdfs/${e.file}\`)`;
 };
 const code = (s) => `\`${String(s).replace(/`/g, '')}\``;
+function textLink(entry) {
+  const label = (entry.title || entry.file).replace(/[[\]\\]/g, '\\$&');
+  const param = entry.url ? `url=${encodeURIComponent(entry.url)}` : `text=${encodeURIComponent(storedTextKey(entry))}`;
+  return `[${label}](${siteUrl}?${param}) (${code(`texts/${entry.file}`)})`;
+}
 
 let ok = true;
 let changed = false;
 let commitMessage = '';
 const lines = [];
 
-if (action === 'save-pdf') {
+if (action === 'save-text') {
+  const result = await storeTexts(text.targets, { log });
+  const stored = [...result.saved, ...result.linked];
+  changed = stored.length > 0;
+  ok = text.targets.length > 0 && result.failed.length === 0;
+  commitMessage = `Store text: ${stored.map((entry) => entry.file).join(', ')}`;
+  if (!text.targets.length) lines.push('保存する文書の URL をタイトルに書くか、本文にテキストまたは Markdown ファイルを添付してください。この Issue を編集すると、もう一度処理します。');
+  if (stored.length) lines.push(`保存しました: ${stored.map(textLink).join(', ')}`);
+  if (result.skipped.length) lines.push(`既に保存済みでした: ${result.skipped.map(textLink).join(', ')}`);
+  if (result.failed.length) lines.push(`取得・保存に失敗しました: ${result.failed.map(({ target, error }) => `${target} (${error})`).join(', ')}`);
+  if (changed) lines.push('', 'サイトの再デプロイが終わると（数分後）、上のリンクから読めるようになります。');
+} else if (action === 'save-pdf') {
   const r = await storePdfs(pdf.targets, { log });
   const stored = [...r.saved, ...r.linked];
   changed = stored.length > 0;

@@ -9,6 +9,8 @@ on:
       - 'scripts/build-assets.mjs'
       - 'rfcs/**'
       - 'pdfs/**'
+      - 'texts/**'
+      - 'scripts/lib/text-store.mjs'
       - 'icons/**'
       - 'vendor/**'
       - 'index.html'

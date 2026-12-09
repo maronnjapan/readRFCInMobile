@@ -1,4 +1,8 @@
 import { Marked, Renderer } from '../vendor/marked/marked.esm.js';
+import { parseRfc } from './rfc-parser.js';
+
+export const IMPORTED_TEXT_MAX_BYTES = 10 * 1024 * 1024;
+export const storedTextKey = ({ sha256, format }) => `local:${sha256.slice(0, 16)}:${format}`;
 
 const genericTypes = new Set(['', 'application/octet-stream', 'binary/octet-stream']);
 const markdownTypes = new Set(['text/markdown', 'text/x-markdown', 'application/markdown', 'application/x-markdown']);
@@ -16,6 +20,59 @@ export function alternateImportedSource(url) {
   return alternateSources.get(url.origin + url.pathname);
 }
 
+// Datatracker の紹介ページと版別の URL を、本文を配信する URL にそろえる。
+export function normalizeImportedUrl(input) {
+  let url;
+  try {
+    url = new URL(input);
+  } catch {
+    return '';
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return '';
+  url.hash = '';
+  if (url.port) return url.href;
+
+  const host = url.hostname;
+  const path = url.pathname.toLowerCase();
+  const datatracker = host === 'datatracker.ietf.org';
+  const ietf = host === 'www.ietf.org' || host === 'ietf.org';
+  const rfcEditor = host === 'www.rfc-editor.org' || host === 'rfc-editor.org';
+  const rfc = datatracker
+    ? /^\/doc\/(?:html\/)?rfc(\d{1,5})(?:\.(?:txt|html))?\/?$/.exec(path)
+    : (ietf || rfcEditor) && /^\/(?:rfc|info)\/rfc(\d{1,5})(?:\.(?:txt|html))?\/?$/.exec(path);
+  if (rfc) return `https://www.rfc-editor.org/rfc/rfc${Number(rfc[1])}.txt`;
+
+  const draft = datatracker
+    ? /^\/doc\/(?:(?:html|id)\/)?(draft-[a-z0-9-]+)(?:\.(?:txt|html))?(?:\/(\d{2}))?\/?$/.exec(path)
+    : ietf && /^\/(?:archive\/)?id\/(draft-[a-z0-9-]+)\.txt$/.exec(path);
+  if (draft) {
+    const name = draft[2] ? `${draft[1]}-${draft[2]}` : draft[1];
+    const directory = /-\d{2}$/.test(name) ? 'archive/id' : 'id';
+    return `https://www.ietf.org/${directory}/${name}.txt`;
+  }
+  return url.href;
+}
+
+export function ietfDraftTextUrls(url) {
+  const name = /^https:\/\/www\.ietf\.org\/(?:archive\/)?id\/(draft-[a-z0-9-]+)\.txt$/.exec(url)?.[1];
+  return name ? [url, `https://datatracker.ietf.org/doc/id/${name}.txt`] : [];
+}
+
+export async function resolveIetfDraftUrl(url, fetcher = fetch) {
+  const name = /^https:\/\/www\.ietf\.org\/id\/(draft-[a-z0-9-]+)\.txt$/.exec(url)?.[1];
+  if (!name) return url;
+  try {
+    const result = await fetcher(`https://datatracker.ietf.org/api/v1/doc/document/${name}/?format=json`, { signal: AbortSignal.timeout(5000) });
+    if (result.ok) {
+      const { rev } = await result.json();
+      if (typeof rev === 'string' && /^\d{2}$/.test(rev)) return `https://www.ietf.org/archive/id/${name}-${rev}.txt`;
+    }
+  } catch {
+    // 版情報を取得できないときは、入力された最新版の URL を使う。
+  }
+  return url;
+}
+
 const mediaType = (contentType) => (contentType || '').split(';', 1)[0].trim().toLowerCase();
 
 function filenameOf(url) {
@@ -30,7 +87,7 @@ function filenameOf(url) {
 function formatFromFilename(name) {
   if (/\.pdf$/i.test(name)) return 'pdf';
   if (/\.(?:md|markdown|mdown|mkd)$/i.test(name)) return 'markdown';
-  if (/\.(?:txt|text)$/i.test(name)) return 'text';
+  if (/\.(?:txt|text|log|csv|tsv|rst|adoc)$/i.test(name)) return 'text';
   return null;
 }
 
@@ -39,7 +96,7 @@ export function importedDocumentType(contentType, ...urls) {
   if (type === 'application/pdf' || type === 'application/x-pdf') return 'pdf';
   if (markdownTypes.has(type)) return 'markdown';
   const pathFormat = urls.map((url) => formatFromFilename(filenameOf(url))).find(Boolean);
-  if (type === 'text/plain') return pathFormat === 'markdown' ? 'markdown' : 'text';
+  if (type.startsWith('text/') && type !== 'text/html') return type === 'text/plain' && pathFormat === 'markdown' ? 'markdown' : 'text';
   return genericTypes.has(type) ? pathFormat || null : null;
 }
 
@@ -141,6 +198,10 @@ function renderMarkdown(text, sourceUrl) {
 export function parseImportedDocument(text, { format = 'text', title = '', url } = {}) {
   if (!text.trim()) throw new Error('本文が空です。');
   const markdown = format === 'markdown' ? renderMarkdown(text, url) : null;
+  if (!title && format === 'text' && ietfDraftTextUrls(normalizeImportedUrl(url)).length) {
+    const meta = parseRfc(text.slice(0, 4096)).meta;
+    if (meta.isDraft && meta.title !== 'RFC') title = meta.title;
+  }
   return {
     meta: {
       kind: format,

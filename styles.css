@@ -271,7 +271,6 @@ h1.rfc-title { font-size: 1.65rem; line-height: 1.3; margin: 0 0 0.6rem; letter-
 .rfc-body p.center { text-align: center; }
 .rfc-body p.quote { border-left: 3px solid var(--line); padding-left: 0.9em; margin-left: 0.1em; }
 .rfc-body p.lines { white-space: normal; }
-.rfc-body .imported-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .rfc-body .markdown-image { max-width: 100%; height: auto; }
 .rfc-body .bcp14 { font-weight: 600; }
 .rfc-body a.cite, .rfc-body a.xref, .rfc-body a.rfc { border-bottom: 1px dotted color-mix(in srgb, var(--accent) 50%, transparent); }
@@ -295,6 +294,21 @@ pre {
 }
 pre.art { font-size: 0.74em; line-height: 1.3; }
 :root[data-wrap="on"] pre.code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.imported-text pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.88em;
+  line-height: 1.55;
+  font-variant-ligatures: none;
+  tab-size: 8;
+  unicode-bidi: plaintext;
+}
+:root[data-wrap="on"] .imported-text .text-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.text-page-break { border-top: 1px dashed var(--line); margin: 0.75rem 0; }
 figure.fig { margin: 0 0 1.25em; }
 figure.fig pre, figure.fig .tablewrap { margin-bottom: 0.35em; }
 figcaption { font-size: 0.85em; color: var(--muted); text-align: center; }

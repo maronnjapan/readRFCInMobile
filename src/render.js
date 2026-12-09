@@ -243,6 +243,39 @@ export function renderToc(toc) {
   return renderTocTree(toc);
 }
 
+const TEXT_LAYOUT_LINE_RE = /\S {3,}\S|\S\t+\S|\.{4,}|\+[-=]|[-=]\+|<-{2,}|-{2,}>|(?:\|.*){2}|[\u2500-\u257f]/;
+const TEXT_INDENT_OR_CODE_RE = /^(?: {8,}\S|\t|[ \t]*(?:\||[{}[\]]\s*$|[A-Za-z][\w.-]*\s*(?:::=|=\/?)(?:\s|$)))/;
+
+function isFixedTextBlock(block) {
+  let columnLines = 0;
+  for (const line of block.split('\n')) {
+    if (TEXT_LAYOUT_LINE_RE.test(line) || TEXT_INDENT_OR_CODE_RE.test(line)) return true;
+    // 文末記号の後に入る 2 つの空白は列揃えとはみなさない。
+    if (/[^\s.!?:;"')\]] {2}\S/.test(line) && ++columnLines >= 2) return true;
+  }
+  return false;
+}
+
+function renderImportedText(text, ctx) {
+  const renderBlock = (block) => {
+    const fixed = isFixedTextBlock(block);
+    // pre の直後にある改行は HTML パーサーが捨てるため、本文を span に入れる。
+    return `<pre class="${fixed ? 'text-layout' : 'text-prose'}"${fixed ? ' tabindex="0"' : ''}><span>${renderInline(block, ctx, 'pre')}</span></pre>`;
+  };
+  const pages = text.replace(/\r\n?/g, '\n').split('\f');
+  const html = pages.map((page) => {
+    let out = '';
+    let start = 0;
+    for (const gap of page.matchAll(/\n(?:[ \t]*\n)+/g)) {
+      const end = gap.index + gap[0].length;
+      out += renderBlock(page.slice(start, end));
+      start = end;
+    }
+    return start < page.length ? out + renderBlock(page.slice(start)) : out;
+  }).join('<div class="text-page-break" aria-hidden="true"></div>');
+  return `<div class="imported-text">${html}</div>`;
+}
+
 export function renderBlocks(blocks, ctx) {
   let out = '';
   for (const b of blocks) {
@@ -288,7 +321,7 @@ export function renderBlocks(blocks, ctx) {
         out += `<pre class="code">${stripIndent(b.lines).map(esc).join('\n')}</pre>`;
         break;
       case 'imported-text':
-        out += `<p class="imported-text">${renderInline(b.text, ctx)}</p>`;
+        out += renderImportedText(b.text, ctx);
         break;
       case 'imported-markdown':
         // imported-document.js が Markdown の HTML とリンク先を検査して生成する。

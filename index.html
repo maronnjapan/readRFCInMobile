@@ -55,7 +55,7 @@
         <button class="btn" type="submit">開く</button>
       </form>
       <label class="btn secondary file-btn">PDF ファイルを選ぶ<input type="file" id="pdf-file" accept="application/pdf,.pdf"></label>
-      <p class="help">PDF・テキスト・Markdown の直接 URL を使えます。arXiv は ID (例: 1706.03762) でも開けます。</p>
+      <p class="help">PDF・テキスト・Markdown の直接 URL や IETF Datatracker の文書 URL を開けます。arXiv は ID (例: 1706.03762) も使えます。</p>
       <details class="paste-panel" id="paste-panel">
         <summary>文章を貼り付けて保存</summary>
         <form class="paste-form" id="paste-form">
@@ -92,7 +92,7 @@
         <li><a href="?rfc=8259" data-rfc="8259"><span class="num">RFC 8259</span>The JavaScript Object Notation (JSON) Data Interchange Format</a></li>
         <li><a href="?rfc=2119" data-rfc="2119"><span class="num">RFC 2119</span>Key words for use in RFCs to Indicate Requirement Levels</a></li>
       </ul>
-      <p class="help">本文は rfc-editor.org から直接取得します。閲覧画面の「GitHub に保存」を押すと、RFC はリポジトリの <code>rfcs/</code> に、PDF は <code>pdfs/</code> に保存され、以後はそこから読み込みます（詳しくは README を参照）。</p>
+      <p class="help">閲覧画面の「GitHub に保存」から、RFC・PDF・テキスト・Markdown をサイトに保存できます。</p>
     </section>
 
     <article id="doc" hidden></article>
@@ -140,12 +140,12 @@
           </div>
         </div>
         <div class="setting">
-          <span class="label">コードブロック</span>
-          <div class="seg" id="wrap-seg" role="group" aria-label="コードの折り返し">
+          <span class="label">コードとテキストの表示</span>
+          <div class="seg" id="wrap-seg" role="group" aria-label="コードとテキストの折り返し">
             <button data-wrap="on" aria-pressed="true">折り返す</button>
             <button data-wrap="off" aria-pressed="false">横スクロール</button>
           </div>
-          <p class="hint">図表 (ASCII アート) は常に横スクロールで原文のまま表示します。</p>
+          <p class="hint">列の位置に意味がある図表は、横スクロールで配置を保ちます。</p>
         </div>
         <div class="setting">
           <span class="label">日本語訳がある文書</span>

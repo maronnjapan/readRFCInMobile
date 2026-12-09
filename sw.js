@@ -1,6 +1,6 @@
 // Service Worker: アプリ本体と日本語訳 (rfcs/ja/・pdfs/ja/、書き直すことがある) はネットワーク優先 + キャッシュフォールバック、
 // RFC 本文 (不変) はキャッシュ優先で保存し、オフラインでも再読できるようにする。
-const VERSION = 'v10';
+const VERSION = 'v11';
 const SHELL_CACHE = `rfcreader-shell-${VERSION}`;
 const TEXT_CACHE = 'rfcreader-texts';
 // pdf.js (vendor/) は PDF を初めて開いたときに取得し、下のネットワーク優先の処理でキャッシュする

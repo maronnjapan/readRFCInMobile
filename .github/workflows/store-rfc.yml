@@ -1,8 +1,8 @@
-name: Store RFC / PDF via issue
+name: Store RFC / PDF / text via issue
 
 # アプリの「GitHub に保存」「キャッシュを削除」から開いた Issue を受け取り、
 # タイトルをコマンドとして実行する (save rfc 9110 / delete rfc 9110 / clear rfcs /
-# save pdf <URL> / delete pdf <ファイル名> / clear pdfs)。save pdf は本文に添付した PDF ファイルも保存する。
+# save pdf <URL> / delete pdf <ファイル名> / clear pdfs / save text <URL>)。save pdf / save text は本文の添付ファイルも保存する。
 # リポジトリのオーナー・メンバー・コラボレーターが作成した Issue だけを処理する。
 # 開いている Issue を編集したとき (PDF の添付し忘れを直したときなど) も、もう一度処理する。
 on:
@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rfcs pdfs
+          git add rfcs pdfs texts
           git commit -m "$COMMIT_MESSAGE" -m "Requested in #$ISSUE_NUMBER"
           git pull --rebase origin main
           git push origin HEAD:main
