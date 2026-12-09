@@ -3,13 +3,14 @@
 //
 //   node scripts/translation.mjs template rfc 7591          rfcs/ja/rfc7591.json のひな形を作る
 //   node scripts/translation.mjs template pdf paper.pdf     PDF (ファイルか URL) から pdfs/ja/<ID>.json のひな形を作る
-//   node scripts/translation.mjs check                      rfcs/ja/・pdfs/ja/ の翻訳ファイルを検査し、訳した数を表示する
+//   node scripts/translation.mjs template text draft.txt    texts/ に保存した RFC 形式のテキスト (Internet-Draft など) から texts/ja/draft.json のひな形を作る
+//   node scripts/translation.mjs check                      rfcs/ja/・pdfs/ja/・texts/ja/ の翻訳ファイルを検査し、訳した数を表示する
 //
 // ひな形は原文の見出し・段落などを "src" に、空の訳文を "dst" に並べたもの。既にファイルがあれば訳文を引き継いで、
 // 原文に足りない項目だけ足す (アプリを更新して解析結果が変わったときに使う)。
 // --lang <code> で ja 以外の言語、--out <path> で書き出し先を指定できる。依存パッケージなし (Node 18 以降)。
 import { relative } from 'node:path';
-import { rfcTemplate, pdfTemplate, checkTranslations } from './lib/translation-store.mjs';
+import { rfcTemplate, pdfTemplate, textTemplate, checkTranslations } from './lib/translation-store.mjs';
 import { repoRoot } from './lib/rfc-store.mjs';
 
 const args = process.argv.slice(2);
@@ -27,7 +28,7 @@ const [cmd, kind, ...rest] = args;
 const rel = (f) => relative(process.cwd(), f) || f;
 const log = (s) => console.log(s);
 const usage = () => {
-  console.error('使い方: node scripts/translation.mjs template rfc <番号...> | template pdf <ファイル|URL...> | check [--verbose]');
+  console.error('使い方: node scripts/translation.mjs template rfc <番号...> | template pdf <ファイル|URL...> | template text <texts/ のファイル名...> | check [--verbose]');
   process.exit(1);
 };
 
@@ -43,6 +44,17 @@ if (cmd === 'template' && kind === 'rfc' && rest.length) {
   for (const input of rest) {
     const r = await pdfTemplate(input, { lang, out, log });
     log(`${rel(r.file)}: ${r.segments} 項目 (訳文あり ${r.translated})${r.previous ? ' — 既存の訳文を引き継ぎました' : ''}`);
+  }
+} else if (cmd === 'template' && kind === 'text' && rest.length) {
+  if (out && rest.length > 1) usage();
+  for (const input of rest) {
+    try {
+      const r = await textTemplate(input, { lang, out, log });
+      log(`${rel(r.file)}: ${r.segments} 項目 (訳文あり ${r.translated})${r.previous ? ' — 既存の訳文を引き継ぎました' : ''}`);
+    } catch (e) {
+      console.error(e.message);
+      process.exitCode = 1;
+    }
   }
 } else if (cmd === 'check' && !kind) {
   const results = checkTranslations(repoRoot);

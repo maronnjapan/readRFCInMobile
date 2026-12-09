@@ -1,4 +1,4 @@
-// GitHub に置く翻訳ファイル (rfcs/<lang>/rfcNNNN.json、pdfs/<lang>/<ID>.json) のひな形作りと検査。
+// GitHub に置く翻訳ファイル (rfcs/<lang>/rfcNNNN.json、pdfs/<lang>/<ID>.json、texts/<lang>/<ファイル名>.json) のひな形作りと検査。
 // CLI (translation.mjs) とテストの両方から使う。
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,13 @@ import { layoutPdf } from '../../src/pdf-layout.js';
 import { completePdfMeta } from '../../src/pdf-reader.js';
 import { makeTemplate, parseTranslation, stringifyTranslation, translationCoverage, rfcTranslationPath, pdfTranslationPath } from '../../src/translation.js';
 import { repoRoot, fetchText } from './rfc-store.mjs';
+import { loadTextIndex } from './text-store.mjs';
 import { translationLangs } from './translation-index.mjs';
+
+// texts/ に保存したテキストの翻訳ファイル。ファイル名から拡張子を除いたものが名前になる (draft-x-01.txt → texts/ja/draft-x-01.json)
+export const textTranslationPath = (file, lang = 'ja') => `texts/${lang}/${basename(file).replace(/\.(?:txt|text|md|markdown|mdown|mkd)$/i, '')}.json`;
+const TEXT_SOURCE_RE = /\.(?:txt|text)$/i;
+const sha256Of = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
@@ -45,6 +51,25 @@ export async function rfcTemplate(n, { root = repoRoot, lang = 'ja', out, log = 
   const file = out || join(root, rfcTranslationPath(n, lang));
   const previous = readPrevious(file);
   const template = makeTemplate(doc, { source: { type: 'rfc', number: n, title: doc.meta.title || '' }, lang, previous });
+  writeTemplate(file, template);
+  return { file, ...summarize(template, previous) };
+}
+
+// texts/ に保存した RFC 形式のテキスト (Internet-Draft など) を RFC と同じ解析で読み、texts/<lang>/<ファイル名>.json のひな形を書き出す。
+// input は texts/ の中のファイル名 (またはそのパス)。Markdown は対象外
+export async function textTemplate(input, { root = repoRoot, lang = 'ja', out, log = () => {} } = {}) {
+  const name = basename(input);
+  const dir = join(root, 'texts');
+  const path = join(dir, name);
+  if (!TEXT_SOURCE_RE.test(name)) throw new Error(`${input}: 翻訳できるのは texts/ に保存した .txt のテキストです`);
+  if (!existsSync(path)) throw new Error(`${input}: texts/${name} が見つかりません (node scripts/fetch-text.mjs で保存してください)`);
+  const bytes = readFileSync(path);
+  const doc = parseRfc(bytes.toString('utf8'), {});
+  const entry = loadTextIndex(dir).find((e) => e.file === name);
+  const source = { type: 'text', file: name, sha256: sha256Of(bytes), ...(entry?.url ? { url: entry.url } : {}), title: doc.meta.title || entry?.title || '' };
+  const file = out || join(root, textTranslationPath(name, lang));
+  const previous = readPrevious(file);
+  const template = makeTemplate(doc, { source, lang, previous });
   writeTemplate(file, template);
   return { file, ...summarize(template, previous) };
 }
@@ -89,10 +114,10 @@ export async function pdfTemplate(input, { root = repoRoot, lang = 'ja', out, lo
   return { file, id, ...summarize(template, previous) };
 }
 
-// rfcs/<lang>/、pdfs/<lang>/ にある翻訳ファイルの一覧
+// rfcs/<lang>/、pdfs/<lang>/、texts/<lang>/ にある翻訳ファイルの一覧
 export function listTranslationFiles(root = repoRoot) {
   const out = [];
-  for (const kind of ['rfc', 'pdf']) {
+  for (const kind of ['rfc', 'pdf', 'text']) {
     const base = join(root, `${kind}s`);
     for (const lang of translationLangs(base)) {
       for (const f of readdirSync(join(base, lang)).filter((x) => x.endsWith('.json')).sort()) {
@@ -131,6 +156,17 @@ export function checkTranslations(root = repoRoot) {
       }
       const cov = translationCoverage(parseRfc(readFileSync(txt, 'utf8'), { number: n }), tr);
       Object.assign(r, cov);
+    } else if (t.kind === 'text') {
+      // source.file (なければ <名前>.txt) の原文と照合する。原文が更新されていれば sha256 の違いで気づける
+      const file = tr.source?.file || `${t.name.replace(/\.json$/, '')}.txt`;
+      const txt = join(root, 'texts', basename(file));
+      if (!TEXT_SOURCE_RE.test(file) || !existsSync(txt)) {
+        r.warnings.push(`texts/${basename(file)} がないので原文と照合していません`);
+        return r;
+      }
+      const bytes = readFileSync(txt);
+      if (tr.source?.sha256 && tr.source.sha256 !== sha256Of(bytes)) r.warnings.push(`source.sha256 が texts/${basename(file)} の SHA-256 と違います (原文が更新された可能性があります)`);
+      Object.assign(r, translationCoverage(parseRfc(bytes.toString('utf8'), {}), tr));
     } else {
       const m = /^([0-9a-f]{16})\.json$/.exec(t.name);
       if (!m) r.errors.push('ファイル名は PDF の SHA-256 の先頭 16 文字 (小文字の 16 進) + .json にしてください');

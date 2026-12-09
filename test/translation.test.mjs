@@ -22,7 +22,7 @@ import {
 } from '../src/translation.js';
 import { reindex } from '../scripts/lib/rfc-store.mjs';
 import { reindexPdfs, loadPdfIndex } from '../scripts/lib/pdf-store.mjs';
-import { rfcTemplate, pdfTemplate, checkTranslations } from '../scripts/lib/translation-store.mjs';
+import { rfcTemplate, pdfTemplate, textTemplate, textTranslationPath, checkTranslations } from '../scripts/lib/translation-store.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), 'utf8');
@@ -212,6 +212,8 @@ test('templates carry over existing translations and are written one segment per
 test('translation file paths', () => {
   assert.equal(rfcTranslationPath(7591), 'rfcs/ja/rfc7591.json');
   assert.equal(pdfTranslationPath('0123456789abcdef'), 'pdfs/ja/0123456789abcdef.json');
+  assert.equal(textTranslationPath('draft-example-01.txt'), 'texts/ja/draft-example-01.json');
+  assert.equal(textTranslationPath('texts/draft-example-01.txt', 'en'), 'texts/en/draft-example-01.json');
 });
 
 // rfcs/・pdfs/ を一時ディレクトリに作って、ひな形の作成・検査・index.json を確かめる
@@ -307,4 +309,55 @@ test('pdfs/index.json marks stored PDFs that have a translation in pdfs/ja/', as
   } finally {
     console.log = log;
   }
+});
+
+test('textTemplate and checkTranslations work on a text saved in texts/', async () => {
+  const dir = join(root, 'texts');
+  mkdirSync(dir, { recursive: true });
+  copyFileSync(join(here, 'fixtures/v3-sample.txt'), join(dir, 'draft-sample-01.txt'));
+  writeFileSync(join(dir, 'notes.md'), '# Notes\n');
+  writeFileSync(join(dir, 'index.json'), JSON.stringify([{ file: 'draft-sample-01.txt', title: 'Sample', url: 'https://www.ietf.org/archive/id/draft-sample-01.txt', sha256: '0', format: 'text' }]));
+
+  const r1 = await textTemplate('draft-sample-01.txt', { root });
+  assert.equal(r1.file, join(root, 'texts/ja/draft-sample-01.json'));
+  assert.equal(r1.translated, 0);
+  const doc = parseRfc(read('fixtures/v3-sample.txt'));
+  assert.equal(r1.segments, collectSegments(doc).length, 'the same segments as the app gets from parsing the text like an RFC');
+  const tr1 = JSON.parse(readFileSync(r1.file, 'utf8'));
+  assert.equal(tr1.source.type, 'text');
+  assert.equal(tr1.source.file, 'draft-sample-01.txt');
+  assert.equal(tr1.source.url, 'https://www.ietf.org/archive/id/draft-sample-01.txt');
+  assert.match(tr1.source.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(tr1.source.title, 'A Sample Protocol in RFCXML v3 Text');
+
+  // 訳文は作り直しても引き継がれる。パスで渡しても同じファイルになる
+  tr1.segments.find((s) => s.src === 'Abstract').dst = '概要';
+  writeFileSync(r1.file, stringifyTranslation(tr1));
+  const r2 = await textTemplate(join(dir, 'draft-sample-01.txt'), { root });
+  assert.equal(r2.file, r1.file);
+  assert.equal(r2.translated, 1);
+  assert.ok(r2.previous);
+
+  // texts/ja/ の翻訳ファイルも、原文と照合して検査される
+  let check = checkTranslations(root).find((c) => c.kind === 'text');
+  assert.equal(check.name, 'draft-sample-01.json');
+  assert.deepEqual(check.errors, []);
+  assert.deepEqual(check.warnings, []);
+  assert.equal(check.translated, 1);
+  assert.equal(check.total, r1.segments);
+  assert.deepEqual(check.unused, []);
+
+  // 保存した原文が変わると、sha256 の違いで気づける
+  writeFileSync(join(dir, 'draft-sample-01.txt'), `${read('fixtures/v3-sample.txt')}\n`);
+  check = checkTranslations(root).find((c) => c.kind === 'text');
+  assert.match(check.warnings[0], /source\.sha256/);
+
+  // 原文がない翻訳ファイルは、照合できないことを知らせる
+  rmSync(join(dir, 'draft-sample-01.txt'));
+  check = checkTranslations(root).find((c) => c.kind === 'text');
+  assert.match(check.warnings[0], /ないので原文と照合していません/);
+
+  // 翻訳できるのは .txt の原文だけ (Markdown と、ないファイルは分かりやすく断る)
+  await assert.rejects(textTemplate('notes.md', { root }), /\.txt/);
+  await assert.rejects(textTemplate('missing.txt', { root }), /見つかりません/);
 });
