@@ -54,7 +54,10 @@
         <input id="url-input" name="url" type="text" inputmode="url" placeholder="文書の URL または arXiv ID" aria-label="文書の URL または arXiv ID" required>
         <button class="btn" type="submit">開く</button>
       </form>
-      <label class="btn secondary file-btn">PDF ファイルを選ぶ<input type="file" id="pdf-file" accept="application/pdf,.pdf"></label>
+      <div class="home-actions">
+        <button class="btn secondary" id="url-save-github" type="submit" form="url-form" hidden>URL を GitHub に保存</button>
+        <label class="btn secondary file-btn">PDF ファイルを選ぶ<input type="file" id="pdf-file" accept="application/pdf,.pdf"></label>
+      </div>
       <p class="help">PDF・テキスト・Markdown の直接 URL や IETF Datatracker の文書 URL を開けます。arXiv は ID (例: 1706.03762) も使えます。</p>
       <details class="paste-panel" id="paste-panel">
         <summary>文章を貼り付けて保存</summary>
@@ -70,6 +73,14 @@
           <div class="paste-actions">
             <button class="btn" type="submit">このブラウザに保存して開く</button>
             <p class="help" id="paste-status" role="status"></p>
+            <details id="paste-github" hidden>
+              <summary>GitHub に保存</summary>
+              <p class="help">本文をファイルとしてダウンロードし、GitHub の Issue に添付して送信してください。</p>
+              <div class="home-actions">
+                <button class="btn secondary small" type="button" id="download-paste">添付用ファイルをダウンロード</button>
+                <a class="btn small" id="paste-github-issue" target="_blank" rel="noopener">GitHub で Issue を作成</a>
+              </div>
+            </details>
           </div>
         </form>
       </details>
@@ -82,7 +93,7 @@
         <ul class="cardlist" id="recent-list"></ul>
       </div>
       <div id="home-stored" hidden>
-        <h2>このサイトに保存済み</h2>
+        <h2>GitHub に保存済み</h2>
         <ul class="cardlist" id="stored-list"></ul>
       </div>
       <h2>例</h2>

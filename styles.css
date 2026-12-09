@@ -186,6 +186,7 @@ main {
 .help { font-size: 0.9em; color: var(--muted); }
 .url-form { margin-bottom: 0.75rem; }
 .url-form input { font-size: 1rem; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .file-btn { display: inline-block; position: relative; overflow: hidden; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .help code { font-family: var(--mono); font-size: 0.9em; background: var(--code-bg); padding: 0.05em 0.35em; border-radius: 4px; }
@@ -208,6 +209,8 @@ main {
 .paste-form .btn:disabled { opacity: 0.6; }
 .paste-actions .help { margin: 0.4rem 0 0; }
 .paste-actions .help:empty { margin: 0; }
+.paste-actions details { margin-top: 0.75rem; }
+.paste-actions details .home-actions { margin-top: 0.5rem; }
 
 /* ---------- 読み込み状態 ---------- */
 .status { padding: 1rem; border-radius: 12px; background: var(--bg-elev); border: 1px solid var(--line); margin: 1rem 0; }

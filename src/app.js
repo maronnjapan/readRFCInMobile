@@ -41,6 +41,12 @@ function saveTextIssueUrl(url) {
   const body = `「Submit new issue」を押すと、GitHub Actions が文書を取得して \`texts/\` に保存し、サイトを再デプロイします。\n\n${TEXT_PUBLIC_NOTE}`;
   return title.length <= 250 ? issueUrl(title, body) : issueUrl('save text', `${body}\n\n${url}`);
 }
+function saveLinkedIssueUrl(url) {
+  const rfcNumber = officialRfcNumber(url);
+  if (rfcNumber) return saveIssueUrl(rfcNumber);
+  if (url.startsWith('https://arxiv.org/pdf/') || importedDocumentType('', url) === 'pdf') return savePdfIssueUrl(url);
+  return saveTextIssueUrl(url);
+}
 function savePdfIssueUrl(url) {
   const title = `save pdf ${url}`;
   // Issue のタイトルは 256 文字まで。収まらない URL は本文に書く (タイトルに URL が無ければ本文の URL を取得する)
@@ -92,6 +98,7 @@ const els = {
   sourceInput: $('#source-input'),
   urlForm: $('#url-form'),
   urlInput: $('#url-input'),
+  urlSaveGithub: $('#url-save-github'),
   pdfFile: $('#pdf-file'),
   pastePanel: $('#paste-panel'),
   pasteForm: $('#paste-form'),
@@ -99,6 +106,9 @@ const els = {
   pasteFormat: $('#paste-format'),
   pasteBody: $('#paste-body'),
   pasteStatus: $('#paste-status'),
+  pasteGithub: $('#paste-github'),
+  pasteGithubIssue: $('#paste-github-issue'),
+  downloadPaste: $('#download-paste'),
   savedTextWrap: $('#home-saved-text'),
   savedTextList: $('#saved-text-list'),
 };
@@ -602,8 +612,13 @@ function headActionsHtml(cur) {
   if (cur.kind === 'imported') {
     const actions = [];
     if (cur.localText) actions.push('<span class="stored-badge">このブラウザに保存済み</span><button type="button" class="btn secondary small" id="delete-text">削除</button>');
-    if (cur.github || cur.rfcSource?.local) actions.push('<span class="stored-badge">GitHub に保存済み</span>');
-    else if (REPO && cur.rfcNumber) actions.push(importedSaveLink(saveIssueUrl(cur.rfcNumber)));
+    if (cur.github || cur.rfcSource?.local) {
+      actions.push('<span class="stored-badge">GitHub に保存済み</span>');
+      if (REPO) {
+        const path = cur.github ? storedTextPath(cur.github) : `rfcs/rfc${cur.rfcNumber}.txt`;
+        actions.push(`<a class="btn secondary small" id="open-stored-github" href="https://github.com/${REPO}/blob/main/${escapeHtml(path)}" target="_blank" rel="noopener">保存済みファイルを GitHub で開く</a>`);
+      }
+    } else if (REPO && cur.rfcNumber) actions.push(importedSaveLink(saveIssueUrl(cur.rfcNumber)));
     else if (REPO && cur.urlKey) actions.push(importedSaveLink(saveTextIssueUrl(normalizeImportedUrl(documentUrl(cur.urlKey)?.href))));
     else if (REPO && cur.localText) {
       actions.push(`<button type="button" class="btn secondary small" id="download-text">添付用ファイルをダウンロード</button>${importedSaveLink(saveTextIssueUrl(), 'GitHub に保存', 'ダウンロードしたファイルを Issue に添付して送信してください。')}`);
@@ -726,7 +741,7 @@ function present({ hash = '', restore = true, anchor } = {}) {
 
 els.doc.addEventListener('click', (e) => {
   if (e.target.closest('#download-text') && current?.localText) {
-    downloadTextAttachment(current);
+    downloadTextAttachment({ ...current.localText, title: current.doc.meta.title });
     return;
   }
   const removeText = e.target.closest('#delete-text');
@@ -1110,17 +1125,23 @@ function pdfActions(key, stored, name) {
 }
 
 els.urlInput.addEventListener('input', () => els.urlInput.setCustomValidity(''));
+if (REPO && els.urlSaveGithub) els.urlSaveGithub.hidden = false;
 els.urlForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const input = normalizePdfInput(els.urlInput.value);
-  const url = input && documentUrl(input);
-  if (!url) {
+  const save = REPO && e.submitter?.id === 'url-save-github';
+  const canonical = normalizeImportedUrl(save ? input : (input && documentUrl(input)?.href));
+  if (!canonical) {
     els.urlInput.setCustomValidity('文書の URL または arXiv ID を入力してください。');
     els.urlInput.reportValidity();
     return;
   }
+  if (save) {
+    openInNewTab(saveLinkedIssueUrl(canonical));
+    return;
+  }
   els.urlInput.blur();
-  navigateRoute('url', normalizeImportedUrl(url.href));
+  navigateRoute('url', canonical);
 });
 
 els.pdfFile.addEventListener('change', async () => {
@@ -1148,10 +1169,10 @@ function importedSaveLink(href, label = 'GitHub に保存', hint = 'Issue を送
   return `<a class="btn small" id="save-github" href="${escapeHtml(href)}" target="_blank" rel="noopener">${label}</a>${hint ? `<span class="hint">${hint}${TEXT_PUBLIC_NOTE}</span>` : ''}`;
 }
 
-function downloadTextAttachment(cur) {
-  const name = cur.doc.meta.title.replace(/[\u0000-\u001f<>:"/\\|?*]/g, '-').slice(0, 80).replace(/[. ]+$/, '') || 'document';
-  const extension = cur.format === 'markdown' ? 'md.txt' : 'txt';
-  downloadFile(cur.localText.text, 'text/plain;charset=utf-8', `${name}.${extension}`);
+function downloadTextAttachment({ text, title, format }) {
+  const name = title.replace(/[\u0000-\u001f<>:"/\\|?*]/g, '-').slice(0, 80).replace(/[. ]+$/, '') || 'document';
+  const extension = format === 'markdown' ? 'md.txt' : 'txt';
+  downloadFile(text, 'text/plain;charset=utf-8', `${name}.${extension}`);
 }
 
 function showImported({ text, format, title, url, originalUrl, sourceNotice, github, rfcNumber, rfcSource }, { textKey, urlKey, localText, hash, restore }) {
@@ -1195,24 +1216,41 @@ async function showSavedText(key, { hash, restore }) {
   }
 }
 
-els.pasteForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const button = els.pasteForm.querySelector('button[type="submit"]');
-  if (button.disabled) return;
+function pastedDocument() {
   const text = els.pasteBody.value;
   if (!text.trim()) {
     els.pasteStatus.textContent = '本文を入力してください。';
     els.pasteBody.focus();
-    return;
+    return null;
   }
   const format = els.pasteFormat.value;
   const title = els.pasteTitle.value.trim() || text.trimStart().split(/\r?\n/, 1)[0].replace(/^#{1,6}\s+/, '').trim().slice(0, 160) || '貼り付けた文章';
+  return { text, format, title };
+}
+
+if (REPO && els.pasteGithub) {
+  els.pasteGithub.hidden = false;
+  els.pasteGithubIssue.href = saveTextIssueUrl();
+  els.downloadPaste.addEventListener('click', () => {
+    const doc = pastedDocument();
+    if (!doc) return;
+    els.pasteStatus.textContent = '';
+    downloadTextAttachment(doc);
+  });
+}
+
+els.pasteForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const button = els.pasteForm.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  const doc = pastedDocument();
+  if (!doc) return;
   const origin = location.href;
   button.disabled = true;
   els.pasteStatus.textContent = '保存しています…';
   try {
-    const { id } = await saveTextDocument({ title, text, format });
-    if (els.pasteBody.value === text) els.pasteForm.reset();
+    const { id } = await saveTextDocument(doc);
+    if (els.pasteBody.value === doc.text) els.pasteForm.reset();
     els.pasteStatus.textContent = '';
     if (location.href === origin) navigateRoute('text', id);
   } catch (e) {
