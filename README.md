@@ -182,11 +182,12 @@ node scripts/translation.mjs template rfc 7591   # 既存のファイルの訳�
 
 ### 収録済みの日本語訳
 
-このリポジトリには、次の 11 件の日本語訳を収録しています。OIDF の通知は、本文と付録をすべて日本語で読めます。画像になっている図（付録 A の判断フロー図と付録 B の図 1 ～ 4）はリーダーでは原文のまま表示し、図の中の文字の訳は別のページにまとめています。
+このリポジトリには、次の 12 件の日本語訳を収録しています。OIDF の通知は、本文と付録をすべて日本語で読めます。画像になっている図（付録 A の判断フロー図と付録 B の図 1 ～ 4）はリーダーでは原文のまま表示し、図の中の文字の訳は別のページにまとめています。
 
 | 文書 | 翻訳ファイル | 原文の利用条件 |
 | --- | --- | --- |
 | [RFC 7521](https://www.rfc-editor.org/rfc/rfc7521) Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants | `rfcs/ja/rfc7521.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
+| [RFC 7522](https://www.rfc-editor.org/rfc/rfc7522) Security Assertion Markup Language (SAML) 2.0 Profile for OAuth 2.0 Client Authentication and Authorization Grants | `rfcs/ja/rfc7522.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [RFC 7523](https://www.rfc-editor.org/rfc/rfc7523) JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants | `rfcs/ja/rfc7523.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [RFC 7591](https://www.rfc-editor.org/rfc/rfc7591) OAuth 2.0 Dynamic Client Registration Protocol | `rfcs/ja/rfc7591.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
 | [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638) JSON Web Key (JWK) Thumbprint | `rfcs/ja/rfc7638.json` | IETF Trust の Legal Provisions Relating to IETF Documents の条件で公開された文書で、翻訳を作ることが認められています |
@@ -357,4 +358,4 @@ test/                 パーサー・レンダラー・保存処理・PDF 解析
 
 ## ライセンス
 
-このリポジトリのコードは MIT ライセンスです。`rfcs/` と `test/fixtures/` 以下の RFC 本文は IETF Trust の著作物で、RFC の再配布条件に従って無改変で収録しています。`pdfs/` に保存した PDF の権利はそれぞれの著作者にあります。`rfcs/ja/`・`pdfs/ja/`・`texts/ja/` の翻訳ファイルは利用者が用意するもので、原文の著作権はそれぞれの権利者にあります（収録している RFC 7521・RFC 7523・RFC 7591・RFC 7638・RFC 9101・RFC 9126・RFC 9449・RFC 10070、Internet-Draft の draft-carleton-workload-authz-grant-02 と NIST SP 800-207 の日本語訳は、上の「収録済みの日本語訳」のとおり、原文の利用条件の範囲で作成したものです）。OIDF の `private_key_jwt` 脆弱性に関する開示通知の日本語訳では、原典として OpenID Foundation の公開通知を参照しています。`test/fixtures/pdf/` の PDF はテスト用に作った架空の文書です。`vendor/pdfjs/` は Mozilla の PDF.js で、Apache License 2.0 です（`vendor/pdfjs/LICENSE`）。
+このリポジトリのコードは MIT ライセンスです。`rfcs/` と `test/fixtures/` 以下の RFC 本文は IETF Trust の著作物で、RFC の再配布条件に従って無改変で収録しています。`pdfs/` に保存した PDF の権利はそれぞれの著作者にあります。`rfcs/ja/`・`pdfs/ja/`・`texts/ja/` の翻訳ファイルは利用者が用意するもので、原文の著作権はそれぞれの権利者にあります（収録している RFC 7521・RFC 7522・RFC 7523・RFC 7591・RFC 7638・RFC 9101・RFC 9126・RFC 9449・RFC 10070、Internet-Draft の draft-carleton-workload-authz-grant-02 と NIST SP 800-207 の日本語訳は、上の「収録済みの日本語訳」のとおり、原文の利用条件の範囲で作成したものです）。OIDF の `private_key_jwt` 脆弱性に関する開示通知の日本語訳では、原典として OpenID Foundation の公開通知を参照しています。`test/fixtures/pdf/` の PDF はテスト用に作った架空の文書です。`vendor/pdfjs/` は Mozilla の PDF.js で、Apache License 2.0 です（`vendor/pdfjs/LICENSE`）。
