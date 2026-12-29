@@ -106,7 +106,7 @@ export async function describePdf(buf) {
     const pdf = await task.promise;
     let title = '';
     try {
-      title = layoutPdf(await extractPdf(pdf)).meta.title;
+      title = layoutPdf(await extractPdf(pdf, { OPS: lib.OPS })).meta.title;
     } catch {
       /* 題名が分からなくても保存はする */
     }

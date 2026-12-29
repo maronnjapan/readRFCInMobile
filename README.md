@@ -86,7 +86,8 @@ GitHub Pages や `npm run serve` では静的な閲覧機能を利用できま�
 - 毎ページ同じ位置に出る行（ランニングヘッダー、ページ番号、NIST の「This publication is available free of charge…」）は取り除きます。
 - 段・ページをまたいだ段落をつなぎ、行末のハイフンで分かれた語を直します（`attacker-controlled` のような複合語は残します）。
 - 参考文献（`[1]` `[SP800-63]` など）を解析し、本文の `[3]` `[3, 12]` から飛べるようにします。脚注は小さな注として表示します。
-- 図・表・数式は、キャプション（`Figure 1:` `Table 2.` など）と周りの余白から範囲を決め、元のページを切り出した画像で表示します。ページの先頭や末尾にある図は、ほかのページで本文が始まる・終わる位置までを範囲にします。本文の幅からはみ出した図は、はみ出した分まで広げて切り出します。画像はタップで拡大できます。Tagged PDF の表は HTML の表にします。
+- 図・表は、ページに描かれた線・塗り・画像の位置をまとめて範囲を決め、元のページを切り出した画像で表示します。図の中のラベルは本文に混ぜず、1 枚の図は 1 枚の画像にして、キャプション（`Figure 1:` `Table 2.` `図 1:` など）と組にします。リンクの下線、見出しの帯、文中のコードの背景色のような飾りは図にしません。
+- 数式と、描かれた線や画像の位置が分からない図は、キャプションと周りの余白から範囲を決めます。ページの先頭や末尾にある図は、ほかのページで本文が始まる・終わる位置までを範囲にします。本文の幅からはみ出した図は、はみ出した分まで広げて切り出します。画像はタップで拡大できます。Tagged PDF の表は HTML の表にします。
 
 苦手なもの:
 
@@ -101,7 +102,7 @@ PDF の読み込みには [PDF.js](https://mozilla.github.io/pdf.js/)（`vendor/
 ```sh
 node scripts/pdf-extract.mjs --text paper.pdf          # 解析結果をテキストで表示
 node scripts/pdf-extract.mjs --html paper.pdf > a.html # HTML で出力
-node scripts/pdf-extract.mjs paper.pdf > paper.json    # 文字の位置情報 (テスト用データ)
+node scripts/pdf-extract.mjs paper.pdf > paper.json    # 文字と絵の位置情報 (テスト用データ)
 ```
 
 ## テキスト・Markdown を読む、保存する
@@ -315,8 +316,9 @@ GitHub の画面（`pdfs/` を開いて **Add file → Upload files**）や git 
 index.html            アプリのシェル (ホーム画面・リーダー・設定シート)
 styles.css            モバイルファーストのスタイル (ライト / ダーク / セピア)
 src/rfc-parser.js     RFC テキスト → 構造 (見出し・段落・リスト・図表・参考文献)
-src/pdf-extract.js    PDF (PDF.js) → 文字の位置・大きさ・書体、タグ構造、しおり
-src/pdf-layout.js     文字の位置 → RFC と同じ構造 (段組・見出し・段落・図表・参考文献の判定)
+src/pdf-extract.js    PDF (PDF.js) → 文字の位置・大きさ・書体、絵の位置、タグ構造、しおり
+src/pdf-graphics.js   PDF.js の描画命令 → 線・塗り・画像の位置 (図の範囲を決める手がかり)
+src/pdf-layout.js     文字と絵の位置 → RFC と同じ構造 (段組・見出し・段落・図表・参考文献の判定)
 src/pdf-reader.js     PDF.js の遅延読み込み、図の切り出し描画、端末内への保存 (IndexedDB)
 src/render.js         構造 → HTML (リンク化、目次生成)
 src/translation.js    翻訳ファイルの検査・ひな形の作成と、構造の文字列だけを訳文に置き換える処理

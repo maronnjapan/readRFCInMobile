@@ -43,7 +43,7 @@ export async function openPdf(bytes, { onProgress } = {}) {
     verbosity: 0,
   });
   const pdf = await task.promise;
-  const data = await extractPdf(pdf, { onPage: (i, n) => onProgress?.(i, n) });
+  const data = await extractPdf(pdf, { OPS: lib.OPS, onPage: (i, n) => onProgress?.(i, n) });
   const chars = data.pages.reduce((a, p) => a + p.items.reduce((b, it) => b + it.s.length, 0), 0);
   if (chars < data.numPages * 20) {
     await task.destroy();

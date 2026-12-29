@@ -1,6 +1,7 @@
-// PDF.js で読み込んだ PDF から、ページごとの文字列・位置・フォント・タグ構造・しおりを取り出し、
+// PDF.js で読み込んだ PDF から、ページごとの文字列・位置・フォント・絵の位置・タグ構造・しおりを取り出し、
 // レイアウト解析 (pdf-layout.js) に渡す素朴なデータ (JSON 化できる形) にする。
-// pdf.js の PDFDocumentProxy を受け取るだけなので、ブラウザでも Node (テスト用データの生成) でも動く。
+// pdf.js の PDFDocumentProxy と描画命令の番号の表 (OPS) を受け取るだけなので、ブラウザでも Node (テスト用データの生成) でも動く。
+import { readGraphics } from './pdf-graphics.js';
 
 const r1 = (v) => Math.round(v * 10) / 10;
 const mul = (a, b) => [
@@ -17,12 +18,15 @@ const mul = (a, b) => [
 //   numPages, info: { title, author },
 //   fonts: [{ id, family }],                 family は pdf.js の推定 (serif / sans-serif / monospace)
 //   elems: [{ r: 役割, p: 親の番号 }],        Tagged PDF の構造要素 (H1, P, LI, TD など。無ければ空)
-//   pages: [{ w, h, items: [{ s, x, y, w, h, f, e?, a? }] }],
+//   pages: [{ w, h, items: [{ s, x, y, w, h, f, e?, a? }], g? }],
 //            x: 左端, y: ベースライン (ページ上端からの距離), w: 幅, h: 文字サイズ, f: フォント番号,
 //            e: 構造要素の番号, a: 1 ならヘッダー・フッターなどの装飾 (Artifact)
+//            g: 絵の位置 (pdf-graphics.js。取り出せなかったページにはない)
 //   outline: [{ t: 題名, d: 深さ, p: ページ番号 (0 始まり), y: 位置 (上端からの距離) | null }],
 // }
-export async function extractPdf(pdf, { onPage } = {}) {
+export async function extractPdf(pdf, { OPS, onPage } = {}) {
+  // OPS がないと図の範囲が分からず、アプリと違う解析結果になる
+  if (!OPS) throw new TypeError('extractPdf: pdf.js の OPS を渡してください');
   const fonts = [];
   const fontIndex = new Map();
   const elems = [];
@@ -57,6 +61,20 @@ export async function extractPdf(pdf, { onPage } = {}) {
       /* 構造ツリーが壊れていても本文の取り出しは続ける */
     }
 
+    let graphics = null;
+    try {
+      // 注釈 (リンクの枠など) は図ではないので含めない (annotationMode: 0)
+      graphics = readGraphics(await page.getOperatorList({ annotationMode: 0 }), OPS, vp);
+    } catch {
+      /* 描画命令を読めなくても、文字の位置だけで解析を続ける */
+    }
+    // 切り抜いて取り込んだ図の、枠の外にある (画面に出ない) 文字か
+    const hidden = (font, x, y, w, h) => {
+      const clips = graphics?.clips.get(font);
+      const mid = y - h * 0.3;
+      return !!clips && clips.every((c) => x + w < c[0] || x > c[2] || mid < c[1] || mid > c[3]);
+    };
+
     const items = [];
     const stack = [];
     for (const it of tc.items) {
@@ -81,6 +99,7 @@ export async function extractPdf(pdf, { onPage } = {}) {
         if (prev && Math.abs(prev.y - y) < size * 0.3 && !/\s$/.test(prev.s)) prev.s += ' ';
         continue;
       }
+      if (hidden(it.fontName, x, y, it.width || 0, size)) continue;
       let f = fontIndex.get(it.fontName);
       if (f === undefined) {
         f = fonts.length;
@@ -97,7 +116,9 @@ export async function extractPdf(pdf, { onPage } = {}) {
       if (stack.some((s) => s.tag === 'Artifact')) item.a = 1;
       items.push(item);
     }
-    pages.push({ w: r1(vp.width), h: r1(vp.height), items });
+    const out = { w: r1(vp.width), h: r1(vp.height), items };
+    if (graphics) out.g = graphics.boxes;
+    pages.push(out);
     page.cleanup();
   }
 

@@ -102,7 +102,7 @@ export async function pdfTemplate(input, { root = repoRoot, lang = 'ja', out, lo
   let doc;
   try {
     const pdf = await task.promise;
-    doc = layoutPdf(await extractPdf(pdf));
+    doc = layoutPdf(await extractPdf(pdf, { OPS: pdfjs.OPS }));
   } finally {
     await task.destroy();
   }

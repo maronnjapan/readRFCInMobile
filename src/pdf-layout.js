@@ -1,6 +1,6 @@
 // PDF から取り出した文字の位置情報 (pdf-extract.js の出力) を、RFC パーサー (rfc-parser.js) と
 // 同じブロック構造に組み立てる。render.js でそのまま HTML にできる。
-// 段組の検出 → 行の組み立て → ヘッダー・フッターの除去 → 段落への分割 → 見出し・リスト・図表・参考文献の判定 の順に処理する。
+// 図の範囲の検出 → 段組の検出 → 行の組み立て → ヘッダー・フッターの除去 → 段落への分割 → 見出し・リスト・図表・参考文献の判定 の順に処理する。
 // 論文 (2 段組の LaTeX) と NIST SP のような Word 由来の文書 (Tagged PDF) を主な対象にしている。
 // DOM に依存しないので Node のテストからも、ブラウザからも同じコードを使う。
 
@@ -8,8 +8,10 @@ const SUP_MAP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '�
 // 行頭の箇条書き記号 (Word の Symbol / Wingdings フォントの記号は私用領域 U+F0xx になる)
 const BULLET_RE = /^([•◦▪▫‣⁃∙●○■□►▶➢➤✓✔❖◆◇–—\-*·\uf000-\uf0ff])\s*(?=\S)/;
 const ENUM_RE = /^(\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)])\s+(?=\S)/;
-const CAPTION_RE = /^(Figure|Fig\.|FIGURE|Table|TABLE|Listing|Algorithm|Exhibit)\s+((?:\d+|[IVXL]+|[A-Z])(?:[.-]\d+)?[a-z]?)(?:\s*[.:—–-]\s*|\s+(?=[A-Z])|$)/;
-const REFS_HEAD_RE = /^(?:\d+(?:\.\d+)*\.?\s+|[IVX]+\.\s+)?(references|bibliography|works cited|literature cited|citations)$/i;
+const CAPTION_RE = /^(?:(Figure|Fig\.|FIGURE|Table|TABLE|Listing|Algorithm|Exhibit)\s+((?:\d+|[IVXL]+|[A-Z])(?:[.-]\d+)?[a-z]?)(?:\s*[.:—–-]\s*|\s+(?=[A-Z])|$)|([図表])\s*(\d+(?:[.-]\d+)?)\s*[.:：]\s*)/;
+// キャプションの 1 行目 (番号の後に区切りの記号があるもの)
+const CAPTION_LINE_RE = /^(?:(?:Figure|Fig\.|FIGURE|Table|TABLE|Listing|Algorithm|Exhibit)\s+(?:\d+|[IVXL]+|[A-Z])|[図表]\s*\d+)(?:[.-]\d+)*[a-z]?\s*[.:|：—–]/;
+const REFS_HEAD_RE = /^(?:\d+(?:\.\d+)*\.?\s+|[IVX]+\.\s+|(?:Appendix|Annex)\s+[A-Z]\s*[.:—–-]\s*)?(references|bibliography|works cited|literature cited|citations)$/i;
 const KNOWN_HEAD_RE = /^(abstract|introduction|related work|background|conclusions?|discussion|acknowledg(?:e)?ments?|references|bibliography|appendix|appendices|executive summary|keywords|index terms|foreword|preface|glossary|summary|table of contents|contents|list of figures|list of tables|acronyms|abbreviations)$/i;
 const NUM_HEAD_RE = /^((?:\d+\.)*\d+)\.?\s+(\S.*)$/;
 const ROMAN_HEAD_RE = /^([IVX]{1,5})\.\s+(\S.*)$/;
@@ -61,6 +63,7 @@ export function layoutPdf(data, options = {}) {
   const pages = prepared.map((pp) => buildPageLines(pp, ctx));
   removeRunningLines(pages, ctx);
   ctx.bodyBox = bodyBoxes(pages);
+  ctx.pageLines = pages.map((pg) => pg.lines);
   computeGeometry(pages, ctx);
   matchOutline(pages, ctx);
   let blocks = [];
@@ -76,6 +79,7 @@ function makeContext(data, options) {
   const elems = data.elems || [];
   const sizeVotes = [];
   const fontVotes = [];
+  const page0 = data.pages[0];
   for (const p of data.pages) {
     for (const it of p.items) {
       if (it.a) continue;
@@ -84,6 +88,7 @@ function makeContext(data, options) {
     }
   }
   const bodySize = mode(sizeVotes) || 10;
+  const titleSize = Math.max(0, ...(page0?.items || []).filter((it) => it.y < page0.h * 0.5 && it.s.trim().length > 1).map((it) => it.h));
   for (const p of data.pages) {
     for (const it of p.items) if (!it.a && Math.abs(it.h - bodySize) < 0.6) fontVotes.push([it.f, it.s.trim().length]);
   }
@@ -92,6 +97,9 @@ function makeContext(data, options) {
     options,
     fonts,
     elems,
+    // 1 ページ目の上半分でいちばん大きい文字 (題名)。本文と変わらない大きさなら題名とみなさない
+    titleSize: titleSize >= bodySize * 1.25 ? titleSize : Infinity,
+    repeated: repeatedBoxes(data),
     tagged: elems.length > 0,
     bodySize,
     bodyFont: mode(fontVotes),
@@ -168,7 +176,10 @@ function buildRows(items) {
         const dy = it.y - n.y;
         if (dy < -0.65 * n.h || dy > 0.45 * n.h) continue;
         const near = n.items.some((m) => (it.x >= m.x + m.w - 0.3 * n.h && it.x <= m.x + m.w + 0.8 * n.h) || (it.x + it.w >= m.x - 0.8 * n.h && it.x + it.w <= m.x + 0.3 * n.h));
-        if (near) {
+        // 脚注の先頭の記号は、字下げの分だけ本文から離れていることがある
+        const first = Math.min(...n.items.map((m) => m.x));
+        const mark = /^[*∗†‡§¶\d]{1,2}$/.test(it.s.trim()) && it.y < n.y && it.x + it.w <= first && first - it.x - it.w < 1.6 * n.h;
+        if (near || mark) {
           target = n;
           break;
         }
@@ -264,13 +275,15 @@ function makeLine(items, pageIndex, col, ctx) {
   let text = '';
   let prevEnd = null;
   let gaps = 0;
+  let wide = 0;
   const cells = [[]];
   for (const it of items) {
     let s = it.sup ? supText(it.s) : it.s;
     if (prevEnd !== null) {
       const gap = it.x - prevEnd;
       // 行頭の箇条書き記号・番号の後の空きは、表の列の区切りとは数えない
-      const marker = cells.length === 1 && /^\s*(?:[•◦▪▫‣⁃∙●○■□►▶➢➤✓✔❖◆◇–—\-*·\uf000-\uf0ff]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)])\s*$/.test(text);
+      const marker = cells.length === 1 && /^\s*(?:[•◦▪▫‣⁃∙●○■□►▶➢➤✓✔❖◆◇–—\-*·\uf000-\uf0ff]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]|\[[\w.+-]{1,20}\])\s*$/.test(text);
+      if (gap > size * 0.8 && !marker) wide++;
       if (gap > size * 1.2 && !marker) {
         gaps++;
         cells.push([]);
@@ -302,6 +315,7 @@ function makeLine(items, pageIndex, col, ctx) {
     text: text.replace(/\s+/g, ' ').trim(),
     gaps,
     cells: cells.length,
+    wide,
     elem: elem ?? undefined,
     art: base.every((it) => it.a),
   };
@@ -309,9 +323,414 @@ function makeLine(items, pageIndex, col, ctx) {
 
 function preparePage(page, pageIndex, ctx) {
   const items = page.items.filter((it) => it.s && it.s.trim() !== '');
-  const tables = ctx.tagged ? takeTaggedTables(items, pageIndex, ctx) : [];
+  const tables = (ctx.tagged ? takeTaggedTables(items, pageIndex, ctx) : []).filter((t) => {
+    // 見出し行にしかタグがなく、縦の罫線が下の行へ続いている表は、文字だけの表にせず、罫線の範囲ごと 1 枚の図にする
+    const below = (b) => b.y0 >= t.bottom && b.y0 < t.bottom + ctx.bodySize && b.y1 - b.y0 > ctx.bodySize && b.x1 - b.x0 < 3 && b.x0 > t.x0 - ctx.bodySize && b.x0 < t.x1 + ctx.bodySize;
+    const partial = t.header.length + t.rows.length === 1 && (page.g || []).some(below);
+    if (partial) t.items.forEach((it) => delete it.taken);
+    delete t.items;
+    return !partial;
+  });
+  const graphics = page.g ? takeGraphics(items, tables, page, pageIndex, ctx) : [];
   const rows = buildRows(items.filter((it) => !it.taken));
-  return { page, pageIndex, tables, rows, gutter: findGutter(rows, page, ctx) };
+  return { page, pageIndex, tables, graphics, rows, gutter: findGutter(rows, page, ctx) };
+}
+
+// ---------- 図の範囲 (絵の位置から) ----------
+// 線・塗り・画像の位置 (page.g) をまとめて図や表の範囲を決め、その中の文字を本文の流れから外す。
+// 文字だけを見て段組や段落を組むと、1 枚の図がラベルごとの断片に分かれてしまうため
+
+const touches = (a, b, gap = 0) => a.x0 <= b.x1 + gap && a.x1 >= b.x0 - gap && a.y0 <= b.y1 + gap && a.y1 >= b.y0 - gap;
+const inBox = (b, x, y, pad = 0) => x >= b.x0 - pad && x <= b.x1 + pad && y >= b.y0 - pad && y <= b.y1 + pad;
+const cx = (it) => it.x + it.w / 2;
+const cy = (it) => it.y - it.h * 0.3;
+const boxArea = (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
+
+function growBox(a, b) {
+  a.x0 = Math.min(a.x0, b.x0);
+  a.y0 = Math.min(a.y0, b.y0);
+  a.x1 = Math.max(a.x1, b.x1);
+  a.y1 = Math.max(a.y1, b.y1);
+}
+
+// 近い (gap 以内の) 範囲どうしを、変わらなくなるまでまとめる
+function mergeBoxes(list, gap) {
+  let out = list;
+  for (let changed = true; changed; ) {
+    changed = false;
+    const next = [];
+    for (const b of out) {
+      const hit = next.find((o) => touches(o, b, gap));
+      if (hit) {
+        growBox(hit, b);
+        hit.parts.push(...b.parts);
+        changed = true;
+      } else next.push({ ...b, parts: b.parts.slice() });
+    }
+    out = next;
+  }
+  return out;
+}
+
+// 多くのページの同じ位置にある絵 (ヘッダー・フッターの罫線やロゴ、余白の線)
+function repeatedBoxes(data) {
+  const counts = new Map();
+  const key = (b) => [b.x0, b.y0, b.x1, b.y1].map(Math.round).join(',');
+  for (const p of data.pages) new Set((p.g || []).map(key)).forEach((k) => counts.set(k, (counts.get(k) || 0) + 1));
+  const need = Math.max(3, data.pages.length * 0.25);
+  // 画像は、ページの中ほどにあっても (透かしなど) 同じ位置に繰り返すなら図ではない
+  return (b, page) => (b.k !== 'p' || b.y1 < page.h * 0.1 || b.y0 > page.h * 0.9 || b.x1 < page.w * 0.1 || b.x0 > page.w * 0.9) && counts.get(key(b)) >= need;
+}
+
+const analysisRows = (items) => buildRows(items.map((it) => ({ ...it })));
+const analysisLines = (items, pageIndex, ctx) => analysisRows(items).map((r) => makeLine(r.items, pageIndex, 'F', ctx));
+
+// 行を大きな隙間で区切った断片 (段組が分かる前でも、左右の段の行を分けて見られる)
+function analysisSegments(items, pageIndex, ctx) {
+  const out = [];
+  for (const r of analysisRows(items)) {
+    const sorted = r.items.slice().sort((a, b) => a.x - b.x);
+    let cur = [];
+    let end = -Infinity;
+    for (const it of sorted) {
+      if (cur.length && it.x - end > r.h * 0.9) {
+        out.push(makeLine(cur, pageIndex, 'F', ctx));
+        cur = [];
+      }
+      cur.push(it);
+      end = Math.max(end, it.x + it.w);
+    }
+    if (cur.length) out.push(makeLine(cur, pageIndex, 'F', ctx));
+  }
+  return markCaptions(out);
+}
+
+const captionText = (s) => CAPTION_LINE_RE.test(s) || (CAPTION_RE.test(s) && s.length > 24);
+
+// キャプションの 1 行目に印を付ける。段落の途中の行がたまたま "Figure 2." で始まることもあるので、すぐ上に文章の行があるものは除く
+function markCaptions(lines) {
+  for (const l of lines) {
+    if (l.kind || !captionText(l.text)) continue;
+    l.cap = !lines.some((p) => !p.kind && p.y < l.y && l.y - p.y < l.size * 1.45 && Math.abs(p.size - l.size) < 0.3 && p.x0 < l.x1 && p.x1 > l.x0 && wordCount(p.text) >= 3);
+  }
+  return lines;
+}
+// 語の数。空白で区切らない日本語などは 3 文字を 1 語と数える
+const wordCount = (s) => s.split(/\s+/).filter((w) => /^[A-Za-z][A-Za-z,.;:'’()-]*$/.test(w)).length + Math.floor([...s].filter((c) => CJK_RE.test(c)).length / 3);
+
+function takeGraphics(items, tables, page, pageIndex, ctx) {
+  const free = items.filter((it) => !it.taken);
+  const pageBox = page.w * page.h;
+  const boxes = page.g.filter((b) => {
+    if (boxArea(b) > pageBox * 0.75 || ctx.repeated(b, page)) return false;
+    // タグ付きの表 (文字を取り出して表にする) の罫線や塗り
+    return !tables.some((t) => inBox({ x0: t.x0, x1: t.x1, y0: t.top, y1: t.bottom }, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, ctx.bodySize * 1.5));
+  });
+  if (!boxes.length) return [];
+  const segs = analysisSegments(free, pageIndex, ctx);
+  // 文の一部に付いた飾り (リンクの下線、文中のコードの背景色など)。表の罫線は文字から離れていて、セルの背景色は文字全体を囲む
+  const decoration = (b) =>
+    b.k === 'p' &&
+    b.y1 - b.y0 < ctx.bodySize * 2 &&
+    segs.some((l) => {
+      if (b.y1 - b.y0 < 2) return b.y0 >= l.y - 0.5 && b.y1 <= l.y + l.size * 0.28 && b.x0 >= l.x0 - 2 && b.x1 <= l.x1 + 2;
+      const mid = l.y - l.size * 0.3;
+      return b.y0 < mid && b.y1 > mid && b.x0 < l.x1 && b.x1 > l.x0 && (l.x0 < b.x0 - l.size || l.x1 > b.x1 + l.size) && wordCount(l.text) >= 3;
+    });
+  let regions = mergeBoxes(boxes.filter((b) => !decoration(b)).map((b) => ({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, parts: [b] })), 3);
+  regions = joinRules(regions, free, segs, pageIndex, ctx);
+  regions = regions.flatMap((r) => splitAtCaptions(r, segs, ctx));
+
+  const out = [];
+  for (const r of regions) {
+    // 図の枠の端に重なったキャプションは、図に含めない
+    for (const l of segs) {
+      const edge = (r.y1 - r.y0) * 0.15;
+      if (!l.cap || !inBox(r, (l.x0 + l.x1) / 2, l.y - l.size * 0.3)) continue;
+      if (l.top > r.y1 - edge) r.y1 = l.top;
+      else if (l.bottom < r.y0 + edge) r.y0 = l.bottom;
+    }
+    const inside = free.filter((it) => !it.taken && inBox(r, cx(it), cy(it), 1));
+    // 小さな絵 (行の中の記号や罫線) は図にしない。ただし、文字を持たない横長の画像は、1 行分の高さでも載せる (太字の行を画像にした PDF がある)
+    const strip = !inside.length && r.parts.some((p) => p.k === 'i' && p.y1 - p.y0 > ctx.bodySize * 0.7 && p.x1 - p.x0 > ctx.bodySize * 8);
+    if (!strip && (r.y1 - r.y0 < ctx.bodySize * 1.8 || r.x1 - r.x0 < ctx.bodySize * 3)) continue;
+    const own = analysisLines(inside, pageIndex, ctx);
+    if (!isFigure(r, inside, own, segs, ctx, pageIndex)) continue;
+    inside.forEach((it) => {
+      it.taken = true;
+    });
+    out.push({ kind: 'graphic', page: pageIndex, x0: r.x0, x1: r.x1, top: r.y0, bottom: r.y1, y: r.y0, size: ctx.bodySize, text: '', lines: own });
+  }
+  return out;
+}
+
+// 列に分かれた行か。本文の行の語間より広い隙間が 2 つ以上あれば、詰まった表の行とみなす
+const tableRow = (l) => l.cells >= 2 || l.wide >= 2;
+// 2 列目以降のセルだけの行 (左端が表の左端から大きく離れている行) か。本文の段落は左端から始まる
+const innerCell = (l, x0, width) => l.x0 > x0 + width * 0.12;
+
+// 表の横罫線をつなぐ: 左右の端がそろった罫線の間に、表の行 (列に分かれた行や小さい字の行) だけがあれば 1 つの範囲にする
+function joinRules(regions, items, segs, pageIndex, ctx) {
+  const list = regions.slice().sort((a, b) => a.y0 - b.y0);
+  const minW = ctx.bodySize * 6;
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    if (!a || a.x1 - a.x0 < minW) continue;
+    for (let j = i + 1; j < list.length; j++) {
+      const b = list[j];
+      if (!b || b.y0 < a.y1 || Math.abs(a.x0 - b.x0) > 4 || Math.abs(a.x1 - b.x1) > 4) continue;
+      const gap = { x0: a.x0, x1: a.x1, y0: a.y1, y1: b.y0 };
+      const between = analysisLines(items.filter((it) => inBox(gap, cx(it), cy(it), 1)), pageIndex, ctx);
+      const width = a.x1 - a.x0;
+      const ruled = (r) => r.parts.some((p) => p.y1 - p.y0 < 3 && p.x1 - p.x0 > width * 0.9);
+      if (!between.length || !ruled(a) || !ruled(b) || segs.some((l) => l.cap && inBox(gap, (l.x0 + l.x1) / 2, l.y))) break;
+      // 罫線の間が大きく空いていれば、別の表の罫線
+      const ys = [a.y1, ...between.map((l) => l.y), b.y0];
+      if (ys.some((y, k) => k && y - ys[k - 1] > ctx.bodySize * 4)) break;
+      const cells = between.filter((l) => tableRow(l) || innerCell(l, a.x0, width) || l.size < ctx.bodySize * 0.88 || (l.x1 - l.x0 < width * 0.5 && l.text.length < 40));
+      const prose = between.filter((l) => !cells.includes(l) && wordCount(l.text) >= 8);
+      const captioned = captionNear(a, segs, ctx, 'above', /^(Table|Algorithm|表)/i);
+      if ((cells.length < between.length * 0.6 || prose.length > between.length * 0.25) && !captioned) break;
+      growBox(a, b);
+      a.parts.push(...b.parts);
+      list[j] = null;
+    }
+  }
+  return mergeBoxes(list.filter(Boolean), 0);
+}
+
+// 範囲のすぐ上・下にあるキャプションの行
+function captionNear(r, segs, ctx, side, re = /./) {
+  const L = ctx.bodySize * 1.2;
+  return segs.some((l) => {
+    if (!l.cap || !re.test(l.text) || l.x1 < r.x0 || l.x0 > r.x1) return false;
+    if (side !== 'below' && l.bottom <= r.y0 + 3 && r.y0 - l.bottom < L * 2) return true;
+    return side !== 'above' && l.top >= r.y1 - 3 && l.top - r.y1 < L * 2;
+  });
+}
+
+// 線で囲んだ範囲にキャプションの行が入っているとき (上下の罫線の間に題名を置くアルゴリズムなど) は、キャプションの上と下に分ける
+function splitAtCaptions(r, segs, ctx) {
+  if (r.parts.some((p) => p.k !== 'p' && boxArea(p) > boxArea(r) * 0.5)) return [r];
+  const inside = segs.filter((l) => inBox(r, (l.x0 + l.x1) / 2, l.y - l.size * 0.3));
+  const cap = inside.find((l) => l.cap && l.size >= ctx.bodySize * 0.85);
+  if (!cap) return [r];
+  // キャプションが何行か続くときは最後の行まで
+  let bottom = cap.bottom;
+  let last = cap;
+  for (const l of inside) {
+    if (l.y > last.y && l.y - last.y < cap.size * 1.4 && Math.abs(l.size - cap.size) < 0.3 && last.x1 > r.x1 - (r.x1 - r.x0) * 0.15) {
+      bottom = l.bottom;
+      last = l;
+    }
+  }
+  const cut = (y0, y1) => {
+    const parts = r.parts.filter((p) => (p.y0 + p.y1) / 2 >= y0 && (p.y0 + p.y1) / 2 <= y1);
+    if (!parts.length) return [];
+    const box = { ...parts[0], parts };
+    parts.forEach((p) => growBox(box, p));
+    box.y0 = Math.max(box.y0, y0);
+    box.y1 = Math.min(box.y1, y1);
+    return [box];
+  };
+  return [...cut(r.y0, cap.top), ...cut(bottom, r.y1).flatMap((b) => splitAtCaptions(b, segs, ctx))];
+}
+
+// 絵のある範囲が図・表か。本文の装飾 (下線、文字の背景、段落を囲む枠) なら文字のまま読めるように false にする
+function isFigure(r, items, own, segs, ctx, pageIndex) {
+  const W = r.x1 - r.x0;
+  const media = r.parts.filter((p) => p.k !== 'p');
+  const hasMedia = media.some((p) => boxArea(p) > boxArea(r) * 0.2);
+  // 1 ページ目の題名を含む飾りや、キャプションのない表紙の飾りは図にしない
+  if (pageIndex === 0 && (items.some((it) => it.h >= ctx.titleSize - 0.1) || (own.length && !segs.some((l) => l.cap)))) return false;
+  if (!own.length) return hasMedia || r.parts.length >= 3;
+
+  const prose = own.filter((l) => !tableRow(l) && !(!hasMedia && innerCell(l, r.x0, W)) && !l.mono && l.size >= ctx.bodySize * 0.92 && wordCount(l.text) >= 5 && l.x1 - l.x0 > W * 0.55 && (!hasMedia || l.font === ctx.bodyFont));
+  if (prose.length > own.length * 0.5) return false;
+  if (hasMedia) return true;
+
+  // 段落の一部だけに掛かる飾り: 範囲の外まで文字が続いている
+  const spill = own.filter((l) => segs.some((o) => Math.abs(o.y - l.y) < 1 && o.x0 < l.x1 && o.x1 > l.x0 && (o.x0 < r.x0 - ctx.bodySize || o.x1 > r.x1 + ctx.bodySize)));
+  if (spill.length >= own.length * 0.5) return false;
+
+  const mono = own.filter((l) => l.mono).length > own.length * 0.5;
+  const frame = r.parts.every((p) => p.x1 - p.x0 > W * 0.9 || (p.x1 - p.x0 < 3 && (p.x0 - r.x0 < 3 || r.x1 - p.x1 < 3)));
+  if (frame) {
+    if (mono) return false;
+    if (captionNear(r, segs, ctx, 'both', /^(Table|Algorithm|表)/i)) return true;
+    // 仕切りの罫線がなく、背景を塗っただけの帯や箱 (見出しの帯、囲み記事) は、中が列に分かれていなければ文字のまま読む
+    const H = r.y1 - r.y0;
+    const ruled = r.parts.some((p) => p.x1 - p.x0 > W * 0.9 && p.y1 - p.y0 < 3 && p.y0 - r.y0 > H * 0.08 && r.y1 - p.y1 > H * 0.08);
+    const filled = r.parts.some((p) => p.x1 - p.x0 > W * 0.9 && p.y1 - p.y0 >= 3);
+    const rows = own.filter(tableRow).length;
+    if (!ruled && (!rows || (filled && (own.length < 3 || rows < own.length * 0.5)))) return false;
+    return own.filter((l) => tableRow(l) || innerCell(l, r.x0, W) || (l.size < ctx.bodySize * 0.85 && wordCount(l.text) < 6)).length >= own.length * 0.5;
+  }
+  return !mono || captionNear(r, segs, ctx, 'both', /^(Fig|Table|Exhibit|[図表])/i);
+}
+
+// 1 段組のページで、図・キャプションと、ほかの図・キャプション・本文が左右に並んでいる帯を探す。
+// 帯の中だけを 2 段組とみなして左右に分ける。返り値: [{ y0, y1, x }]  x は左右の境目
+function sideBySide(rows, graphics, pageIndex, ctx) {
+  // 2 つのキャプションが狭い間隔で左右に並ぶときの、右のキャプションの左端
+  let pair = null;
+  const units = rows.flatMap((r) => {
+    const segs = [];
+    let cur = [];
+    let end = -Infinity;
+    if (pair && r.y - pair.y > r.h * 1.6) pair = null;
+    const second = r.items.find((it) => CAPTION_LINE_RE.test(it.s) && r.items.some((o) => o.x < it.x && CAPTION_LINE_RE.test(o.s)));
+    if (second) pair = { x: second.x, y: r.y };
+    else if (pair && r.items.some((it) => Math.abs(it.x - pair.x) < 2)) pair.y = r.y;
+    for (const it of r.items.slice().sort((a, b) => a.x - b.x)) {
+      if (cur.length && it.x - end > (pair && Math.abs(it.x - pair.x) < 2 ? r.h * 0.2 : r.h * 0.9)) {
+        segs.push(cur);
+        cur = [];
+      }
+      cur.push(it);
+      end = Math.max(end, it.x + it.w);
+    }
+    segs.push(cur);
+    return segs.map((items) => makeLine(items, pageIndex, 'F', ctx));
+  });
+  markCaptions(units);
+  units.push(...graphics);
+  units.sort((a, b) => a.top - b.top);
+  const L = ctx.bodySize * 1.2;
+  const text = (u) => u.kind !== 'graphic' && (u.cap || wordCount(u.text) >= 4);
+  const bands = [];
+  for (const u of units) {
+    if (!u.cap && u.kind !== 'graphic') continue;
+    if (bands.some((b) => u.top < b.y1 && u.bottom > b.y0)) continue;
+    // 左右に並ぶ相手: どちらかがキャプションか、図の横の文章
+    const v = units.find((o) => o !== u && text(o) && o.top < u.bottom - 1 && o.bottom > u.top + 1 && (o.x0 > u.x1 + 4 || o.x1 < u.x0 - 4));
+    if (!v) continue;
+    const [left, right] = u.x0 < v.x0 ? [u, v] : [v, u];
+    const st = { lo: left.x1, hi: right.x0, members: [] };
+    // 境目の空白をまたぐものが現れるまで、上下に広げる
+    const add = (o) => {
+      const lo = o.x0 + o.x1 < st.lo + st.hi ? Math.max(st.lo, o.x1) : st.lo;
+      const hi = o.x0 + o.x1 < st.lo + st.hi ? st.hi : Math.min(st.hi, o.x0);
+      if (hi - lo < 4) return false;
+      Object.assign(st, { lo, hi });
+      st.members.push(o);
+      return true;
+    };
+    const start = units.filter((o) => o.top < Math.max(u.bottom, v.bottom) && o.bottom > Math.min(u.top, v.top));
+    if (!start.every(add)) continue;
+    let y0 = Math.min(...st.members.map((o) => o.top));
+    let y1 = Math.max(...st.members.map((o) => o.bottom));
+    for (const o of units.filter((o) => o.top >= y1 - 1 && !st.members.includes(o))) {
+      if (o.top - y1 > L * (o.kind === 'graphic' ? 2.5 : 1.5) || !add(o)) break;
+      y1 = Math.max(y1, o.bottom);
+    }
+    for (const o of units.filter((o) => o.bottom <= y0 + 1 && !st.members.includes(o)).sort((a, b) => b.bottom - a.bottom)) {
+      if (y0 - o.bottom > L * (o.kind === 'graphic' ? 2.5 : 1.5) || !add(o)) break;
+      y0 = Math.min(y0, o.top);
+    }
+    // 片側にしか文字のない端の行 (帯の後の見出しなど) は、その側の行の続きでなければ外す
+    const x = (st.lo + st.hi) / 2;
+    const side = (o) => (o.x0 + o.x1) / 2 < x;
+    const a = st.members.filter(side);
+    const b = st.members.filter((o) => !side(o));
+    const tail = (mine, other) => {
+      let end = Math.min(Math.max(...mine.map((o) => o.bottom)), Math.max(...other.map((o) => o.bottom)));
+      for (const o of mine.slice().sort((p, q) => p.top - q.top)) if (o.bottom > end && o.top - end < ctx.bodySize * 0.6) end = o.bottom;
+      return end;
+    };
+    const head = (mine, other) => {
+      let begin = Math.max(Math.min(...mine.map((o) => o.top)), Math.min(...other.map((o) => o.top)));
+      for (const o of mine.slice().sort((p, q) => q.top - p.top)) if (o.top < begin && begin - o.bottom < ctx.bodySize * 0.6) begin = o.top;
+      return begin;
+    };
+    bands.push({ y0: Math.min(head(a, b), head(b, a)) - 0.5, y1: Math.max(tail(a, b), tail(b, a)) + 0.5, x });
+  }
+  return bands;
+}
+
+// 行の並びができた後の仕上げ: 図の横や間に残ったラベルを図に含め、1 つのキャプションに付く複数の絵を 1 枚の図にまとめる
+function mergeGraphicLines(lines, gutter, ctx) {
+  let out = markCaptions(lines);
+  const L = ctx.bodySize * 1.2;
+  const sameCol = (a, b) => a.col === b.col || a.col === 'F' || b.col === 'F';
+  const absorb = (g, o) => {
+    if (o.kind === 'graphic') g.lines.push(...o.lines);
+    else g.lines.push(o);
+    g.lines.sort((a, b) => a.y - b.y || a.x0 - b.x0);
+    g.x0 = Math.min(g.x0, o.x0);
+    g.x1 = Math.max(g.x1, o.x1);
+    g.top = Math.min(g.top, o.top);
+    g.bottom = Math.max(g.bottom, o.bottom);
+    g.y = g.top;
+    if (o.col === 'F' || o.col !== g.col) g.col = 'F';
+    out = out.filter((l) => l !== o);
+  };
+  const beside = () => {
+    for (let k = 0; k < out.length; k++) {
+      const g = out[k];
+      if (g.kind !== 'graphic') continue;
+      const near = out.filter((l) => l !== g && l.kind !== 'table' && sameCol(l, g) && (l.kind === 'graphic' ? l.top < g.bottom && l.bottom > g.top : l.y - l.size * 0.3 > g.top - 1 && l.y - l.size * 0.3 < g.bottom + 1));
+      const text = near.filter((l) => l.kind !== 'graphic');
+      // 文章が横に回り込んでいる図は、図の幅だけを切り出す
+      const wrapped = text.some((l) => l.cap || wordCount(l.text) >= 5);
+      if (wrapped) g.tight = true;
+      const take = near.filter((l) => l.kind === 'graphic' || !wrapped);
+      if (take.length) {
+        take.forEach((l) => absorb(g, l));
+        return true;
+      }
+    }
+    return false;
+  };
+  while (beside());
+
+  // キャプションから上 (下) へ、絵と短いラベルが続くところまでを 1 枚にする
+  const titles = new Set((ctx.data.outline || []).filter((o) => out[0] && o.p === out[0].page).map((o) => normTitle(o.t)));
+  const headed = (l) => /^(?:[1-9]\d?|[A-Z])(?:\.\d{1,2})+\.?\s+[A-Z]/.test(l.text) || (l.text.length > 3 && titles.has(normTitle(l.text)));
+  const label = (l) => l.text.length < 140 && !headed(l) && (/^\(?[a-z]\)\s/.test(l.text) || ((l.size < ctx.bodySize * 0.85 || l.cells >= 2 || wordCount(l.text) < 5) && !SENT_END_RE.test(l.text)));
+  const groupFrom = (c, dir) => {
+    const scope = out.filter((l) => l !== c && (c.col === 'F' || sameCol(l, c)) && (dir < 0 ? l.bottom <= c.top + 3 : l.top >= c.bottom - 3));
+    scope.sort((a, b) => (dir < 0 ? b.bottom - a.bottom : a.top - b.top));
+    let edge = dir < 0 ? c.top : c.bottom;
+    let from = 0;
+    if (dir > 0) {
+      // キャプションの 2 行目以降を飛ばす
+      while (scope[from] && !scope[from].kind && scope[from].top - edge < c.size * 0.5 && Math.abs(scope[from].size - c.size) < 0.3) edge = scope[from++].bottom;
+    }
+    const group = [];
+    let count = 0;
+    for (const l of scope.slice(from)) {
+      const gap = dir < 0 ? edge - l.bottom : l.top - edge;
+      if (gap > L * 3 || l.kind === 'table') break;
+      if (l.kind !== 'graphic' && (l.cap || !label(l))) break;
+      group.push(l);
+      if (l.kind === 'graphic') count = group.length;
+      edge = dir < 0 ? Math.min(edge, l.top) : Math.max(edge, l.bottom);
+    }
+    return group.slice(0, count);
+  };
+  for (const c of out.filter((l) => l.cap)) {
+    const sides = [groupFrom(c, -1), groupFrom(c, 1)];
+    for (const k of [0, 1]) {
+      let members = sides[k];
+      if (members.length < 2 || !out.includes(c) || members.some((l) => !out.includes(l))) continue;
+      // 別のキャプションが付いた絵はまとめない。このキャプションの反対側にも絵があれば、こちら側は別のキャプションの絵とみなす。
+      // 絵の並びの両端にキャプションがあれば (上にある表の題名と、下にある図の題名など)、間がいちばん空いたところで分ける
+      const others = out.filter((l) => l.cap && l !== c && members.some((m) => l.x0 < m.x1 && l.x1 > m.x0 && l.top - m.bottom < L * 2 && m.top - l.bottom < L * 2));
+      if (sides[1 - k].length && others.length) continue;
+      const far = others.find((l) => groupFrom(l, k ? 1 : -1).length === 0 && groupFrom(l, k ? -1 : 1).length);
+      if (far) {
+        const gaps = members.map((m, i) => (i ? (k ? m.top - Math.max(...members.slice(0, i).map((o) => o.bottom)) : Math.min(...members.slice(0, i).map((o) => o.top)) - m.bottom) : -Infinity));
+        members = members.slice(0, gaps.indexOf(Math.max(...gaps)));
+        if (members.length < 2) continue;
+      }
+      const g = members.find((l) => l.kind === 'graphic');
+      members.filter((l) => l !== g).forEach((l) => absorb(g, l));
+      if (c.col === 'F' && gutter && g.x0 < gutter[0] && g.x1 > gutter[1]) g.col = 'F';
+    }
+  }
+  while (beside());
+  return out;
 }
 
 // 段間が見つかったページが少ない (1 段組の文書で、表などが偶然谷を作った) 場合は使わない。
@@ -337,11 +756,19 @@ function decideGutters(prepared, ctx) {
 }
 
 function buildPageLines(pp, ctx) {
-  const { page, pageIndex, tables, rows, gutter } = pp;
+  const { page, pageIndex, tables, graphics, rows, gutter } = pp;
   const lines = [];
+  const bands = !gutter && graphics.length ? sideBySide(rows, graphics, pageIndex, ctx) : [];
+  const bandAt = (y) => bands.find((b) => y > b.y0 && y < b.y1);
   for (const r of rows) {
     if (!gutter) {
-      lines.push(makeLine(r.items, pageIndex, 'F', ctx));
+      const band = bandAt(r.y - r.h * 0.3);
+      if (band) {
+        const left = r.items.filter((it) => cx(it) < band.x);
+        const right = r.items.filter((it) => cx(it) >= band.x);
+        if (left.length) lines.push(makeLine(left, pageIndex, 'L', ctx));
+        if (right.length) lines.push(makeLine(right, pageIndex, 'R', ctx));
+      } else lines.push(makeLine(r.items, pageIndex, 'F', ctx));
       continue;
     }
     const [gL, gR] = gutter;
@@ -402,8 +829,38 @@ function buildPageLines(pp, ctx) {
       if (right.length) lines.push(makeLine(right, pageIndex, 'R', ctx));
     }
   }
+  if (gutter) spanningTails(lines, gutter);
   for (const t of tables) lines.push(t);
-  return { index: pageIndex, w: page.w, h: page.h, gutter, lines: orderLines(lines, gutter) };
+  if (!graphics.length) return { index: pageIndex, w: page.w, h: page.h, gutter, lines: orderLines(lines, gutter) };
+  for (const g of graphics) {
+    g.col = 'F';
+    if (gutter) {
+      const left = Math.max(0, Math.min(g.x1, gutter[0]) - g.x0);
+      const right = Math.max(0, g.x1 - Math.max(g.x0, gutter[1]));
+      if (Math.min(left, right) < Math.max(left, right) * 0.15) g.col = left > right ? 'L' : 'R';
+    } else {
+      const band = bandAt((g.top + g.bottom) / 2);
+      if (band) {
+        g.col = (g.x0 + g.x1) / 2 < band.x ? 'L' : 'R';
+        g.tight = true;
+      }
+    }
+    lines.push(g);
+  }
+  return { index: pageIndex, w: page.w, h: page.h, gutter, lines: orderLines(mergeGraphicLines(lines, gutter, ctx), gutter || bands.length) };
+}
+
+// 全幅の段落 (キャプションなど) の最後の行は短く、左の段だけに収まることがある。上の行に続いていれば全幅の行とみなす
+function spanningTails(lines, [, gR]) {
+  const sorted = lines.slice().sort((a, b) => a.y - b.y);
+  for (let i = 1; i < sorted.length; i++) {
+    const l = sorted[i];
+    const p = sorted[i - 1];
+    if (l.col !== 'L' || p.col !== 'F' || p.x1 < gR + (p.x1 - p.x0) * 0.3) continue;
+    if (Math.abs(l.x0 - p.x0) > 2 || Math.abs(l.size - p.size) > 0.3 || l.y - p.y > p.size * 1.35) continue;
+    if (sorted.some((o) => o.col === 'R' && o.top < l.bottom && o.bottom > l.top)) continue;
+    l.col = 'F';
+  }
 }
 
 // 読み順: 上から順に、全幅の行の帯と 2 段の帯を交互にたどり、2 段の帯は左の段 → 右の段の順に読む
@@ -474,6 +931,7 @@ function takeTaggedTables(items, pageIndex, ctx) {
       text: '',
       header: ordered.slice(0, headerCount).map((r) => r.map((c) => c.text)),
       rows: ordered.slice(headerCount).map((r) => r.map((c) => c.text)),
+      items: t.items,
     });
   }
   return out;
@@ -489,7 +947,7 @@ function cellText(items, ctx) {
 function removeRunningLines(pages, ctx) {
   const key = (t) => t.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().toLowerCase();
   const counts = new Map();
-  const candidates = (pg) => pg.lines.filter((l) => l.kind !== 'table' && (l.top < pg.h * 0.1 || l.bottom > pg.h * 0.9));
+  const candidates = (pg) => pg.lines.filter((l) => !l.kind && (l.top < pg.h * 0.1 || l.bottom > pg.h * 0.9));
   for (const pg of pages) {
     const seen = new Set();
     for (const l of candidates(pg)) seen.add(key(l.text));
@@ -527,7 +985,7 @@ function computeGeometry(pages, ctx) {
   for (const pg of pages) {
     pg.cols = {};
     for (const col of ['F', 'L', 'R']) {
-      const ls = pg.lines.filter((l) => l.col === col && l.kind !== 'table');
+      const ls = pg.lines.filter((l) => l.col === col && !l.kind);
       const body = ls.filter((l) => Math.abs(l.size - ctx.bodySize) < 0.6 && l.text.length > 20);
       if (!ls.length) continue;
       const left = body.length ? mode(body.map((l) => [round(l.x0, 1), 1])) : Math.min(...ls.map((l) => l.x0));
@@ -561,8 +1019,8 @@ const norm = (s) =>
     .toLowerCase()
     .normalize('NFKC')
     .replace(/[^a-z0-9\u3040-\u9fff]+/g, '');
-// 見出し番号 ("3.2" "IV." "A." "Appendix B") を除いて比べる
-const normTitle = (s) => norm(s.replace(/^\s*(?:(?:\d+\.)*\d+\.?|[IVXLC]+\.|[A-Z]\.?|(?:Appendix|Annex)\s+[A-Z](?:\.\d+)*[.:]?)\s+(?=\S)/i, ''));
+// 見出し番号 ("3.2" "IV." "A." "A.4" "Appendix B") を除いて比べる
+const normTitle = (s) => norm(s.replace(/^\s*(?:(?:\d+\.)*\d+\.?|[IVXLC]+\.|[A-Z](?:\.\d+)*\.?|(?:Appendix|Annex)\s+[A-Z](?:\.\d+)*[.:]?)\s+(?=\S)/i, ''));
 
 function matchOutline(pages, ctx) {
   const outline = (ctx.data.outline || []).filter((o) => o.p >= 0 && o.p < pages.length);
@@ -577,7 +1035,7 @@ function matchOutline(pages, ctx) {
       if (!pg) continue;
       for (let i = 0; i < pg.lines.length && !hit; i++) {
         const l = pg.lines[i];
-        if (l.kind === 'table' || l.heading) continue;
+        if (l.kind || l.heading) continue;
         if (pi === o.p && o.y !== null && (l.y < o.y - 12 || l.y > o.y + 80)) continue;
         if (pi !== o.p && l.y > pg.h * 0.4) continue;
         const one = normTitle(l.text);
@@ -621,6 +1079,11 @@ function pageBlocks(pg, ctx) {
       continue;
     }
     const geo = pg.cols[l.col] || { left: l.x0, right: l.x1, width: l.x1 - l.x0 };
+    if (l.kind === 'graphic') {
+      close();
+      out.push({ type: 'zone', graphic: true, tight: !!l.tight, floatLike: true, page: pg.index, col: l.col, top: l.top, bottom: l.bottom, x0: l.x0, x1: l.x1, lines: l.lines, geo });
+      continue;
+    }
     if (cur && !breakBetween(cur, l, lines[i + 1], geo, ctx)) {
       cur.lines.push(l);
       cur.bottom = l.bottom;
@@ -640,6 +1103,7 @@ function breakBetween(block, b, next, geo, ctx) {
   if (b.col !== a.col) return true;
   if (b.heading || a.heading) return !(a.heading && b.headingCont);
   if (b.headingCont) return false;
+  if (a.headingCont) return true;
   const L = ctx.lineGap;
   const dy = b.y - a.y;
   if (dy <= 0 || dy > Math.max(L, a.size * 1.1) * 1.45) return true;
@@ -852,6 +1316,11 @@ function nonProse(l, geo, ctx) {
   return false;
 }
 
+// 数式の行か (記号や式番号を含む行)
+function mathLine(l) {
+  return l.text.search(MATH_CHAR_RE) >= 0 || /[=≤≥<>+^]/.test(l.text) || /\(\d{1,3}(?:\.\d+)?[a-z]?\)$/.test(l.text);
+}
+
 function classify(blocks, ctx) {
   ctx.vocab = buildVocab(blocks);
   ctx.romanSections = blocks.some((b) => b.type === 'raw' && b.lines.length === 1 && /^I\.\s+[A-Z]/.test(b.lines[0].text) && b.lines[0].font !== ctx.bodyFont);
@@ -863,15 +1332,27 @@ function classify(blocks, ctx) {
     if (refBuf.length) out.push(...splitRefs(refBuf, ctx));
     refBuf = [];
   };
-  for (const b of blocks) {
+  let front = true;
+  let inToc = false;
+  const tocTag = (l) => ctx.tagged && tagRole(ctx, l.elem)?.kind === 'toc';
+  const isToc = (b, re) => b.lines.every((l) => TOC_LINE_RE.test(l.text)) && re.test(joinText(b.lines, ctx));
+  for (const [i, b] of blocks.entries()) {
     if (b.type !== 'raw') {
-      out.push(b);
+      // 本文が始まる前の、文字のない絵 (表紙のロゴや飾り) は、キャプションがなければ載せない
+      const captioned = [blocks[i - 1], blocks[i + 1]].some((n) => n && n.type === 'raw' && n.page === b.page && captionText(n.lines[0].text));
+      // 目次の行の間にある、文字のない画像 (目次の行を画像にした PDF がある) も、目次と一緒に捨てる
+      const next = inToc && blocks.slice(i + 1).find((n) => n.type === 'raw');
+      const toc = next && next.page === b.page && (tocTag(next.lines[0]) || isToc(next, /(?:\.\s?){4,}/));
+      if (!(b.graphic && !b.lines.length && !captioned && (front || toc))) out.push(b);
       continue;
     }
     const first = b.lines[0];
     const text = joinText(b.lines, ctx);
     const tag = ctx.tagged ? tagRole(ctx, first.elem) : null;
-    if (tag && tag.kind === 'toc') continue;
+    if (tag && tag.kind === 'toc') {
+      inToc = true;
+      continue;
+    }
     // 見出し
     let heading = null;
     if (first.heading) heading = first.heading;
@@ -883,16 +1364,20 @@ function classify(blocks, ctx) {
       const info = headingInfo(text, ctx, first);
       // 1 ページ目の大きな番号なしの「見出し」は題名かもしれないので、前付け (著者など) の扱いを続ける
       if (info.number || KNOWN_HEAD_RE.test(info.text) || b.page > 0 || first.size < ctx.bodySize * 1.25) seenHeading = true;
+      if (info.number || KNOWN_HEAD_RE.test(info.text)) front = false;
       inRefs = REFS_HEAD_RE.test(text);
       out.push({ type: 'heading', level: heading.level, info, text, size: first.size, page: b.page, col: b.col, top: b.top, bottom: b.bottom, from: heading.from });
       continue;
     }
-    if (TOC_LINE_RE.test(first.text) && b.lines.every((l) => TOC_LINE_RE.test(l.text)) && /\.{4,}/.test(text)) {
-      continue; // 元の目次 (点線と頁番号)。見出しから目次を作るので捨てる
+    // 元の目次 (点線と頁番号)。見出しから目次を作るので捨てる。題名が長くて点線が短い行も、目次の行に続いていれば捨てる
+    if (isToc(b, inToc ? /(?:\.\s?){2,}\S+$/ : /(?:\.\s?){4,}/)) {
+      inToc = true;
+      continue;
     }
+    inToc = false;
     let m;
     if ((m = CAPTION_RE.exec(text)) && (!tag || tag.kind === 'caption' || tag.kind === 'p')) {
-      const label = `${m[1] === 'Fig.' || m[1] === 'FIGURE' ? 'Figure' : m[1] === 'TABLE' ? 'Table' : m[1]} ${m[2]}`;
+      const label = m[3] ? `${m[3]} ${m[4]}` : `${m[1] === 'Fig.' || m[1] === 'FIGURE' ? 'Figure' : m[1] === 'TABLE' ? 'Table' : m[1]} ${m[2]}`;
       out.push({ ...b, type: 'caption', label, text: text.slice(m[0].length).trim(), raw: text, floatLike: true });
       continue;
     }
@@ -996,10 +1481,13 @@ function mergeZones(blocks, ctx) {
     }
   }
   const out = [];
-  for (const b of list) {
+  const caption = (a, b) => a && a.type === 'caption' && a.page === b.page && a.col === b.col;
+  for (const [i, b] of list.entries()) {
     const prev = out[out.length - 1];
-    if (b.type === 'zone' && prev && prev.type === 'zone' && close(prev, b)) {
-      out[out.length - 1] = { ...prev, lines: [...prev.lines, ...b.lines], bottom: Math.max(prev.bottom, b.bottom), top: Math.min(prev.top, b.top), x0: Math.min(prev.x0, b.x0), x1: Math.max(prev.x1, b.x1) };
+    // 上にも下にもキャプションがある 2 枚の絵は、別々の図表なので分けておく (attachFloats で組にする)
+    const apart = b.graphic && prev && prev.graphic && caption(out[out.length - 2], prev) && caption(list[i + 1], b);
+    if (b.type === 'zone' && prev && prev.type === 'zone' && close(prev, b) && !apart) {
+      out[out.length - 1] = { ...prev, graphic: prev.graphic || b.graphic, tight: prev.tight || b.tight, lines: [...prev.lines, ...b.lines], bottom: Math.max(prev.bottom, b.bottom), top: Math.min(prev.top, b.top), x0: Math.min(prev.x0, b.x0), x1: Math.max(prev.x1, b.x1) };
       continue;
     }
     out.push(b);
@@ -1007,87 +1495,149 @@ function mergeZones(blocks, ctx) {
   return out;
 }
 
-// キャプションと、その上下にある「段落として読めない行」や空白をまとめて、ページの一部を切り出す図にする
+// キャプションと、その上下にある図 (絵の範囲、段落として読めない行、空白) を組にして、ページの一部を切り出す図にする
 function attachFloats(blocks, ctx) {
   const out = blocks.slice();
+  const L = ctx.lineGap;
   const pageOf = (b) => ctx.data.pages[b.page];
-  const regionFor = (zoneTop, zoneBottom, b) => {
+  const sameCol = (a, b) => a && b && a.page === b.page && a.col === b.col;
+  const regionFor = (zoneTop, zoneBottom, b, zones = []) => {
     const pg = pageOf(b);
     const geo = b.geo || { left: 0, right: pg.w };
     // ページに本文の行が少ないと段の幅を狭く見積もるので、文書全体の段の幅まで広げる
     const doc = ctx.colGeo[b.col] || geo;
-    const left = Math.min(geo.left, doc.left);
-    const right = Math.max(geo.right, doc.right);
     const full = b.col === 'F';
-    const x0 = full ? Math.min(left, b.x0) : left;
-    const x1 = full ? Math.max(right, b.x1) : right;
+    const own = zones.length ? zones : [b];
+    let x0 = Math.min(geo.left, doc.left, ...own.filter((z) => full || z.graphic).map((z) => z.x0), full ? b.x0 : Infinity);
+    let x1 = Math.max(geo.right, doc.right, ...own.filter((z) => full || z.graphic).map((z) => z.x1), full ? b.x1 : -Infinity);
+    // 文章が横に回り込んでいる図は、図の幅だけにする
+    if (own.some((z) => z.tight)) {
+      x0 = Math.min(...own.map((z) => z.x0));
+      x1 = Math.max(...own.map((z) => z.x1));
+    }
     return { page: b.page, x0: Math.max(0, x0 - 4), x1: Math.min(pg.w, x1 + 4), y0: Math.max(0, zoneTop), y1: Math.min(pg.h, zoneBottom) };
   };
-  const sameCol = (a, b) => a && b && a.page === b.page && a.col === b.col;
-  const L = ctx.lineGap;
+  // 同じ段 (全幅の行は両方の段) にある行のうち、y より上でいちばん下の行の下端・y より下でいちばん上の行の上端。
+  // 段落は前の段・ページの続きとしてつなぐと元の位置から消えるので、ブロックではなく行で調べる
+  const facing = (l, c) => l.col === c.col || l.col === 'F' || c.col === 'F';
+  const above = (c, y, taken = []) => {
+    const ys = ctx.pageLines[c.page].filter((l) => facing(l, c) && l.bottom <= y + 1 && !taken.some((z) => l.top >= z.top - 1 && l.bottom <= z.bottom + 1)).map((l) => l.bottom);
+    return ys.length ? Math.max(...ys) : ctx.bodyBox[c.page].top - 2;
+  };
+  const below = (c, y, taken = []) => {
+    const ys = ctx.pageLines[c.page].filter((l) => facing(l, c) && l.top >= y - 1 && !taken.some((z) => l.top >= z.top - 1 && l.bottom <= z.bottom + 1)).map((l) => l.top);
+    return ys.length ? Math.min(...ys) : ctx.bodyBox[c.page].bottom + 2;
+  };
+  // 空白に絵があるか。絵の位置が分からないページでは、空白があれば画像の図があるとみなす
+  const inked = (c, y0, y1) => {
+    const { g, w, h } = pageOf(c);
+    if (!g) return true;
+    const { x0, x1 } = regionFor(y0, y1, c);
+    return g.some((p) => boxArea(p) < w * h * 0.75 && Math.min(p.x1, x1) - Math.max(p.x0, x0) > (x1 - x0) * 0.1 && Math.min(p.y1, y1) - Math.max(p.y0, y0) > L);
+  };
+  // キャプションの上 (dir = -1) か下 (dir = 1) に続く図
+  const zonesFrom = (i, dir) => {
+    const taken = [];
+    let k = i + dir;
+    for (; k >= 0 && k < out.length && sameCol(out[k], out[i]) && out[k].type === 'zone'; k += dir) taken.push(k);
+    // 図の並びの両端にキャプションがあれば (上にある表の題名と、下にある図の題名など)、間がいちばん空いたところで分ける
+    const far = out[k];
+    const beyond = out[k + dir];
+    if (taken.length < 2 || !sameCol(far, out[i]) || far.type !== 'caption' || (sameCol(beyond, far) && beyond.type === 'zone' && beyond.graphic)) return taken;
+    const gaps = taken.map((t, n) => (n ? (dir > 0 ? out[t].top - out[taken[n - 1]].bottom : out[taken[n - 1]].top - out[t].bottom) : -Infinity));
+    return taken.slice(0, gaps.indexOf(Math.max(...gaps)));
+  };
+  const tryAbove = (i) => {
+    const c = out[i];
+    const taken = zonesFrom(i, -1);
+    const zones = taken.map((k) => out[k]);
+    const graphic = zones.some((z) => z.graphic);
+    let top = zones.length ? Math.min(...zones.map((z) => z.top)) : null;
+    const limit = above(c, top ?? c.top, zones);
+    if (top === null && c.top - limit > L * 2.5 && inked(c, limit, c.top)) top = limit + 2;
+    if (top === null) return null;
+    // 文字の位置から決めた範囲では、図の線が文字より外に広がっていることが多いので、前の段落との間の余白まで広げる
+    const pad = zones.some((z) => z.graphic && z.top <= top) ? 3 : L * 0.8;
+    return { region: regionFor(Math.min(Math.max(limit + 1, top - pad), top - 1), c.top - 2, c, zones), taken, dir: -1, graphic, gap: zones.length ? c.top - Math.max(...zones.map((z) => z.bottom)) : 0 };
+  };
+  const tryBelow = (i) => {
+    const c = out[i];
+    const taken = zonesFrom(i, 1);
+    const zones = taken.map((k) => out[k]);
+    const graphic = zones.some((z) => z.graphic);
+    let bottom = zones.length ? Math.max(...zones.map((z) => z.bottom)) : null;
+    const limit = below(c, bottom ?? c.bottom, zones);
+    if (bottom === null && limit - c.bottom > L * 2.5 && inked(c, c.bottom, limit)) bottom = limit - 2;
+    if (bottom === null) return null;
+    return { region: regionFor(c.bottom + 2, Math.max(Math.min(limit - 1, bottom + L * 0.5), bottom + 1), c, zones), taken, dir: 1, graphic, gap: zones.length ? Math.min(...zones.map((z) => z.top)) - c.bottom : 0 };
+  };
+
+  // 図・表のキャプションを上に置くか下に置くかは文書ごとに決まっている。上下の一方にだけ図があるキャプションから読み取る
+  const kindOf = (c) => c.label.split(' ')[0];
+  const sides = {};
+  out.forEach((c, i) => {
+    if (c.type !== 'caption') return;
+    const found = (dir) => zonesFrom(i, dir).some((k) => out[k].graphic || !pageOf(c).g);
+    const up = found(-1);
+    const down = found(1);
+    if (up !== down) sides[kindOf(c)] = (sides[kindOf(c)] || 0) + (up ? 1 : -1);
+  });
+  // 図とキャプションが交互に続くとき、図で始まりキャプションで終わる並びならキャプションは図の下、その逆なら図の上にある
+  const runSide = (i) => {
+    const member = (k) => sameCol(out[k], out[i]) && (out[k].type === 'caption' || (out[k].type === 'zone' && out[k].graphic));
+    let lo = i;
+    let hi = i;
+    while (member(lo - 1)) lo--;
+    while (member(hi + 1)) hi++;
+    const starts = out[lo].type === 'zone';
+    const ends = out[hi].type === 'zone';
+    return starts === ends ? 0 : starts ? -1 : 1;
+  };
+  const runSides = out.map((c, i) => (c.type === 'caption' ? runSide(i) : 0));
+  const prefersAbove = (c) => (sides[kindOf(c)] ? sides[kindOf(c)] > 0 : !/^(Table|Algorithm|Listing|表)/.test(c.label));
+
   for (let i = 0; i < out.length; i++) {
     const c = out[i];
     if (!c || c.type !== 'caption') continue;
-    const prefersBelow = /^(Table|Algorithm|Listing)/.test(c.label);
-    const tryAbove = () => {
-      // 直前の zone をまとめて取り込む
-      let k = i - 1;
-      let top = null;
-      const taken = [];
-      while (k >= 0 && sameCol(out[k], c) && out[k].type === 'zone') {
-        top = out[k].top;
-        taken.push(k);
-        k--;
-      }
-      const prev = k >= 0 && sameCol(out[k], c) ? out[k] : null;
-      const limit = prev ? prev.bottom : ctx.bodyBox[c.page].top - 2;
-      if (top === null && c.top - limit > L * 2.5) top = limit + 2;
-      if (top === null) return null;
-      // 図の線は文字より外に広がっていることが多いので、前の段落との間の余白まで広げる
-      return { region: regionFor(Math.min(Math.max(limit + 1, top - L * 0.8), top - 1), c.top - 2, c), taken };
-    };
-    const tryBelow = () => {
-      let k = i + 1;
-      let bottom = null;
-      const taken = [];
-      while (k < out.length && sameCol(out[k], c) && out[k].type === 'zone') {
-        bottom = out[k].bottom;
-        taken.push(k);
-        k++;
-      }
-      const next = k < out.length && sameCol(out[k], c) ? out[k] : null;
-      const limit = next ? next.top : ctx.bodyBox[c.page].bottom + 2;
-      if (bottom === null && limit - c.bottom > L * 2.5) bottom = limit - 2;
-      if (bottom === null) return null;
-      return { region: regionFor(c.bottom + 2, Math.max(Math.min(limit - 1, bottom + L * 0.5), bottom + 1), c), taken };
-    };
     // 直前・直後のコードや表 (Tagged PDF) に付くキャプション
     const firstInCol = !sameCol(out[i - 1], c);
     const near = [i - 1, i + 1]
       .map((k) => out[k])
       .filter((n) => n && (n.type === 'code' || n.type === 'table') && !n.captionBlock && ((n.page === c.page && n.top - c.bottom < L * 3 && c.top - n.bottom < L * 3) || (n === out[i - 1] && firstInCol)));
-    const target = near.find((n) => n.type === (/^Table/.test(c.label) ? 'table' : 'code')) || (/^(Listing|Algorithm|Table)/.test(c.label) ? near[0] : null);
+    // 見出しの行を縦書きにした表は、文字を取り出せる行がキャプションから離れているので、すぐ下に続く表なら離れていても組にする
+    const next = out[i + 1];
+    if (/^(Table|表)/.test(c.label) && next && next.type === 'table' && next.page === c.page && !next.captionBlock && !near.includes(next) && below(c, c.bottom + 1) >= next.top) near.push(next);
+    // 絵のある図が隣にあれば、コードよりそちらを優先する
+    const beside = [i - 1, i + 1].some((k) => sameCol(out[k], c) && out[k].graphic);
+    const target = near.filter((n) => n.type === 'table' || !beside).find((n) => n.type === (/^(Table|表)/.test(c.label) ? 'table' : 'code')) || (!beside && /^(Listing|Algorithm|Table|表)/.test(c.label) ? near[0] : null);
     if (target) {
       target.captionBlock = c;
       c.attached = true;
       continue;
     }
-    const hit = prefersBelow ? tryBelow() || tryAbove() : tryAbove() || tryBelow();
+    const hits = (prefersAbove(c) ? [tryAbove(i), tryBelow(i)] : [tryBelow(i), tryAbove(i)]).filter(Boolean);
+    // 絵のある図、文字だけの図、空白から推測した図の順に優先する。上下のどちらにも図があるときは、明らかに近い方にする
+    const rank = (h) => (h.graphic ? 2 : h.taken.length ? 1 : 0);
+    let [hit, other] = hits;
+    if (runSides[i] && hits.some((h) => h.graphic && h.dir === runSides[i])) hit = hits.find((h) => h.dir === runSides[i]);
+    else if (other && (rank(other) > rank(hit) || (rank(other) === 2 && rank(hit) === 2 && other.gap < hit.gap * 0.7))) hit = other;
     if (hit && hit.region.y1 - hit.region.y0 > 8) {
       c.region = hit.region;
-      c.zoneText = hit.taken.map((k) => out[k]).flatMap((z) => z.lines.map((l) => l.text));
+      c.zoneText = hit.taken.map((k) => out[k]).sort((a, b) => a.top - b.top).flatMap((z) => z.lines.map((l) => l.text));
       hit.taken.forEach((k) => {
         out[k] = null;
       });
     }
   }
-  const kept = out.filter((b) => b && !b.attached);
-  return kept.map((b, i) => {
+  return out.filter((b) => b && !b.attached).map((b) => {
     if (b.type !== 'zone') return b;
-    const prev = sameCol(kept[i - 1], b) ? kept[i - 1].bottom : ctx.bodyBox[b.page].top - 2;
-    const next = sameCol(kept[i + 1], b) ? kept[i + 1].top : ctx.bodyBox[b.page].bottom + 2;
-    const y0 = Math.min(Math.max(prev + 1, b.top - L * 0.4), b.top - 1);
-    const y1 = Math.max(Math.min(next - 1, b.bottom + L * 0.4), b.bottom + 1);
+    // 絵がなく、数式でもない 1、2 行 (列のように空いた見出しや、短い連絡先など) は、画像にせず文字のまま載せる
+    if (!b.graphic && pageOf(b).g && b.lines.length <= 2 && !b.lines.some(mathLine)) {
+      return { ...b, type: b.lines[0].size < ctx.bodySize * 0.92 ? 'note' : 'para', text: joinText(b.lines, ctx) };
+    }
+    const pad = b.graphic ? 3 : L * 0.4;
+    const y0 = Math.min(Math.max(above(b, b.top, [b]) + 1, b.top - pad), b.top - 1);
+    const y1 = Math.max(Math.min(below(b, b.bottom, [b]) - 1, b.bottom + pad), b.bottom + 1);
     return { ...b, type: 'figure', region: regionFor(y0, y1, b), zoneText: b.lines.map((l) => l.text) };
   });
 }
@@ -1129,7 +1679,10 @@ function assemble(rawBlocks, ctx) {
   if (!meta.title && infoTitle && !/^(untitled|microsoft word|document\d*)\b|\.(docx?|pdf|tex|dvi)$/i.test(infoTitle)) meta.title = infoTitle;
 
   // 見出しの階層: 番号の深さ → しおり・タグの階層 → 文字の大きさの順位
-  const captionOf = (c) => ({ label: c.label, text: c.text, id: uniqueId(ctx, `${c.label.split(' ')[0].toLowerCase()}-${c.label.split(' ')[1]}`) });
+  const captionOf = (c) => {
+    const [kind, number] = c.label.split(' ');
+    return { label: c.label, text: c.text, id: uniqueId(ctx, `${{ 図: 'figure', 表: 'table' }[kind] || kind.toLowerCase()}-${number}`) };
+  };
   // 番号付きの見出しの文字の大きさ → 階層。番号のない見出しは同じ大きさの番号付き見出しに合わせる
   const sizeLevel = new Map();
   blocks.filter((b) => b.type === 'heading' && b.info.depth && !b.info.letter).forEach((b) => {

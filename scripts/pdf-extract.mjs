@@ -25,7 +25,7 @@ if (file.endsWith('.json')) {
   const pdfjs = await import(pathToFileURL(join(root, 'vendor/pdfjs/pdf.min.mjs')).href);
   pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(join(root, 'vendor/pdfjs/pdf.worker.min.mjs')).href;
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(readFileSync(file)), verbosity: 0 }).promise;
-  data = await extractPdf(pdf);
+  data = await extractPdf(pdf, { OPS: pdfjs.OPS });
   await pdf.loadingTask.destroy();
 }
 
